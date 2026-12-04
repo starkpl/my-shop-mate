@@ -1,5 +1,6 @@
 import {
   type Announcements,
+  type CollisionDetection,
   DndContext,
   type DragEndEvent,
   KeyboardSensor,
@@ -15,6 +16,7 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
+import { useRef } from 'react';
 import {
   addItem,
   copyItemToList,
@@ -38,6 +40,22 @@ const screenReaderInstructions = {
 
 // Both lines restrict a drag: up and down only, and never outside the list card.
 const modifiers = [restrictToVerticalAxis, restrictToParentElement];
+
+/**
+ * Which row the dragged item is over. With a pointer, it's the row whose centre is nearest the
+ * pointer, not the dragged row's own centre: the row stops at the card's edge, so the centre of a
+ * tall row (a long name that wraps) could never get near the first or last row's, and it couldn't be
+ * dropped there. The pointer itself isn't held back, so dragging past the edge reaches the end.
+ * The keyboard has no pointer (`pointerCoordinates` is null) and moves row by row with the
+ * centre-based check.
+ */
+const collisionDetection: CollisionDetection = (args) => {
+  const pointer = args.pointerCoordinates;
+  if (!pointer) return closestCenter(args);
+  const { x, y } = pointer;
+  const atPointer = { top: y, bottom: y, left: x, right: x, width: 0, height: 0 };
+  return closestCenter({ ...args, collisionRect: atPointer });
+};
 
 type ListViewProps = {
   listId: string;
@@ -76,13 +94,24 @@ export function ListView({ listId, currentListId }: ListViewProps) {
   );
 
   // Screen-reader messages with the item's name and position, e.g. "Milk moved to position 2 of 5".
+  // A ref, not state: it's only read inside dnd-kit's callbacks and must not cause a re-render.
+  const justPickedUp = useRef(false);
   const nameOf = (id: UniqueIdentifier) => items.find((item) => item.id === id)?.name ?? 'Item';
   const positionOf = (id: UniqueIdentifier) =>
     `position ${items.findIndex((item) => item.id === id) + 1} of ${items.length}`;
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
-    onDragOver: ({ active, over }) =>
-      over ? `${nameOf(active.id)} moved to ${positionOf(over.id)}.` : undefined,
+    onDragStart: ({ active }) => {
+      justPickedUp.current = true;
+      return `Picked up ${nameOf(active.id)}.`;
+    },
+    onDragOver: ({ active, over }) => {
+      // Right after a pick-up, dnd-kit reports the item as over itself. Saying "moved to" then
+      // would replace "Picked up" in the live region before it's read.
+      const isFirst = justPickedUp.current;
+      justPickedUp.current = false;
+      if (!over || (isFirst && over.id === active.id)) return undefined;
+      return `${nameOf(active.id)} moved to ${positionOf(over.id)}.`;
+    },
     onDragEnd: ({ active, over }) =>
       over
         ? `${nameOf(active.id)} dropped at ${positionOf(over.id)}.`
@@ -124,7 +153,7 @@ export function ListView({ listId, currentListId }: ListViewProps) {
         // it the rows' ids in their current order, so the others can make room for the dragged row.
         <DndContext
           sensors={sensors}
-          collisionDetection={closestCenter}
+          collisionDetection={collisionDetection}
           modifiers={modifiers}
           accessibility={{ announcements, screenReaderInstructions }}
           onDragEnd={handleDragEnd}

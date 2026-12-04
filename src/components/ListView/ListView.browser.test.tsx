@@ -54,8 +54,7 @@ describe('reorder items by dragging (real browser)', () => {
 
     (await screen.findByRole('button', { name: 'Reorder Milk' })).focus();
     await user.keyboard(' ');
-    // "Picked up", which dnd-kit may at once replace with the move onto its own place.
-    expect(status().textContent).toMatch(/^(Picked up Milk\.|Milk moved to position 1 of 3\.)$/);
+    await expect.poll(() => status().textContent).toBe('Picked up Milk.');
     await user.keyboard('{ArrowDown}');
     await expect.poll(() => status().textContent).toBe('Milk moved to position 2 of 3.');
     await user.keyboard(' ');
@@ -111,6 +110,29 @@ describe('reorder items by dragging (real browser)', () => {
       expect(status()).toHaveTextContent('Milk dropped at position 3 of 4.');
     },
   );
+
+  it('a tall row (a long, wrapping name) can be dragged to the very top and bottom', async () => {
+    await page.viewport(375, 812);
+    const long = 'Extra virgin olive oil from the little shop on the corner by the station, 1 l';
+    await seedLists({ '2026-11-28': ['Milk', 'Bread', 'Eggs', long], '2026-12-01': [] });
+    renderRoute('/lists/2026-11-28');
+
+    const handle = await screen.findByRole('button', { name: `Reorder ${long}` });
+    const tall = screen.getByRole('checkbox', { name: long }).closest('li');
+    // Taller than two normal rows: its centre can't reach the first row's centre.
+    expect(tall?.getBoundingClientRect().height).toBeGreaterThan(2 * 56);
+    const card = screen.getByRole('list', { name: 'Items' }).getBoundingClientRect();
+
+    await pointerDrag(handle, card.top - 40, 'mouse');
+    await expect.poll(itemNames).toEqual([long, 'Milk', 'Bread', 'Eggs']);
+
+    await pointerDrag(
+      screen.getByRole('button', { name: `Reorder ${long}` }),
+      card.bottom + 40,
+      'touch',
+    );
+    await expect.poll(itemNames).toEqual(['Milk', 'Bread', 'Eggs', long]);
+  });
 
   it('a touch drag that starts on the row (not the handle) does not reorder; only the handle blocks scrolling', async () => {
     await page.viewport(375, 812);
