@@ -267,6 +267,19 @@ describe('shopping mode order: ticked items move to the bottom (R11, D-24)', () 
     expect(rows()).toEqual(['Milk', 'Bread', 'Eggs']);
   });
 
+  it('unticking a pending item does not restart the timer for the others', async () => {
+    await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'] });
+    const user = await openShop();
+
+    await user.click(screen.getByRole('checkbox', { name: 'Milk' }));
+    await user.click(screen.getByRole('checkbox', { name: 'Bread' }));
+    await waitOut(900);
+    await user.click(screen.getByRole('checkbox', { name: 'Bread' }));
+    // 1 s after the last tick, Milk moves; Bread (unticked) stays.
+    await waitOut(100);
+    expect(rows()).toEqual(['Bread', 'Eggs', 'In the basket · 1', 'Milk']);
+  });
+
   it('unticking an item in the bottom group moves it back to its original place at once', async () => {
     await seedLists({
       '2026-12-04': [
