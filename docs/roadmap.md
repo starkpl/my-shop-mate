@@ -17,7 +17,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |
 | [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
 | [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
-| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Not started |
+| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done        |
 
 ---
 

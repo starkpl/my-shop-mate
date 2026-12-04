@@ -83,6 +83,19 @@ export function toggleItem(id: string): void {
   });
 }
 
+/**
+ * Renames an item (R15). Writes only `name`, trimmed (R6), so the item keeps its id, checked state
+ * and position. Ignores an empty or whitespace-only name. Callers decide with `editedName` whether
+ * there's anything to write.
+ */
+export function renameItem(id: string, name: string): void {
+  const trimmed = name.trim();
+  if (!trimmed) return;
+  itemsCollection.update(id, (draft) => {
+    draft.name = trimmed;
+  });
+}
+
 /** Removes an item (R8). */
 export function deleteItem(id: string): void {
   itemsCollection.delete(id);

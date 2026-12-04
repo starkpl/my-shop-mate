@@ -2,7 +2,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../data/collections';
-import { moveItem } from '../data/items';
+import { moveItem, renameItem } from '../data/items';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -414,5 +414,23 @@ describe('shopping mode order: ticked items move to the bottom (R11, D-24)', () 
     await waitOut(2000);
     expect(error).not.toHaveBeenCalled();
     expect(warn).not.toHaveBeenCalled();
+  });
+  it('has no editing (R15): a long press just ticks, as a tap does, and a renamed item shows its new name', async () => {
+    await seedLists({ '2026-12-04': ['Milk', 'Bread'] });
+    renameItem(
+      itemsCollection.toArray.find((item) => item.name === 'Bread')?.id ?? '',
+      'Rye bread',
+    );
+    const user = await openShop();
+    expect(rows()).toEqual(['Milk', 'Rye bread']);
+
+    const milk = screen.getByText('Milk');
+    await user.pointer({ keys: '[MouseLeft>]', target: milk });
+    await waitOut(600);
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    await user.pointer({ keys: '[/MouseLeft]', target: milk });
+
+    expect(screen.queryByRole('textbox')).not.toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Milk' })).toBeChecked();
   });
 });

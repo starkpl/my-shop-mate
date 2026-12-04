@@ -2,6 +2,7 @@ import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../data/collections';
+import { renameItem } from '../data/items';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -243,6 +244,35 @@ describe('copy to the current list (R9, R10)', () => {
 
     expect(
       await screen.findByRole('button', { name: 'Copy Milk to current list' }),
+    ).toBeInTheDocument();
+  });
+
+  it('renaming updates Copy / "On list" live, on a previous list and from the current list (R15)', async () => {
+    await seedLists({ '2026-11-28': ['Eggs', 'Butter'], '2026-12-01': ['Milk', 'Bread'] });
+    renderRoute('/lists/2026-11-28');
+    const user = userEvent.setup();
+    const eggs = await screen.findByRole('checkbox', { name: 'Eggs' });
+
+    // Edit on the previous list (R5): F2, as a long press needs fake timers (see ListView.test.tsx).
+    eggs.focus();
+    await user.keyboard('{F2}');
+    await user.clear(screen.getByRole('textbox', { name: 'Edit Eggs' }));
+    await user.keyboard('milk{Enter}');
+    expect(
+      await screen.findByRole('button', { name: 'On list: milk is already on current list' }),
+    ).toBeInTheDocument();
+
+    // A rename on the current list switches the matching item the other way, and back again.
+    const idOn = (listId: string, name: string) =>
+      itemsCollection.toArray.find((item) => item.listId === listId && item.name === name)?.id ??
+      '';
+    renameItem(idOn('2026-12-01', 'Milk'), 'Oat milk');
+    expect(
+      await screen.findByRole('button', { name: 'Copy milk to current list' }),
+    ).toBeInTheDocument();
+    renameItem(idOn('2026-12-01', 'Bread'), 'butter');
+    expect(
+      await screen.findByRole('button', { name: 'On list: Butter is already on current list' }),
     ).toBeInTheDocument();
   });
 

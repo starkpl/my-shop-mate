@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
 import { seedLists } from '../test/seed';
 import { itemsCollection, listsCollection } from './collections';
-import { addItem, copyItemToList, deleteItem, moveItem, toggleItem } from './items';
+import { addItem, copyItemToList, deleteItem, moveItem, renameItem, toggleItem } from './items';
 import { sortItems } from '../lib/items';
+import type { Item } from './types';
 import { ensureList, listExists, loadCurrentListId, startTodayList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
@@ -163,6 +164,39 @@ describe('data layer', () => {
     expect(fresh.listsCollection.has('2026-12-04')).toBe(true);
     expect(fresh.itemsCollection.toArray.map((item) => item.name)).toEqual(['Milk']);
     await Promise.all([fresh.listsCollection.cleanup(), fresh.itemsCollection.cleanup()]);
+  });
+
+  it('renameItem changes only the trimmed name: same id, checked state and position (R15)', async () => {
+    await seedLists({ '2026-12-04': ['Milk', { name: 'Bread', checked: true }, 'Eggs'] });
+    moveItem('2026-12-04', idOf('Eggs'), 0);
+    // The stored fields only (the collection also adds virtual `$…` fields).
+    const fields = (item: Item | undefined) =>
+      item && {
+        id: item.id,
+        listId: item.listId,
+        name: item.name,
+        checked: item.checked,
+        createdAt: item.createdAt,
+        sortKey: item.sortKey,
+      };
+    const before = fields(itemsCollection.get(idOf('Bread')));
+
+    renameItem(idOf('Bread'), '  Rye bread ');
+    renameItem(idOf('Milk'), '   ');
+
+    expect(fields(itemsCollection.get(before?.id ?? ''))).toEqual({ ...before, name: 'Rye bread' });
+    expect(namesInOrder('2026-12-04')).toEqual(['Eggs', 'Milk', 'Rye bread']);
+
+    // A reload reads the new name back from storage.
+    await vi.waitFor(() => expect(localStorage.getItem('msm:items')).toContain('Rye bread'));
+    vi.resetModules();
+    const fresh = await import('./collections');
+    await fresh.itemsCollection.preload();
+    expect(fields(fresh.itemsCollection.get(before?.id ?? ''))).toEqual({
+      ...before,
+      name: 'Rye bread',
+    });
+    await fresh.itemsCollection.cleanup();
   });
 
   describe('item order (R14, D-25)', () => {
