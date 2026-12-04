@@ -40,7 +40,7 @@ type Item = {
 - Two TanStack DB collections: `lists` and `items`, each persisted with `localStorageCollectionOptions`.
 - localStorage keys are prefixed `msm:` (e.g. `msm:lists`, `msm:items`). A `msm:schemaVersion` key (starting at `1`) leaves room for future migrations.
 - The **current list** is not stored. It is derived as the list with the greatest `id`. Because ids are `YYYY-MM-DD`, string ordering equals date ordering.
-- Item order: `createdAt` descending (newest on top). In the normal list view, checked items keep their position (R7). Shopping mode (R11) shows the same order split into two groups, unticked then ticked, with a ~1 s delay before a freshly ticked item moves. This is a display-only partition (a pure function in `src/lib/items.ts` plus UI state in `ShoppingPage`); nothing extra is stored.
+- Item order: `createdAt` descending (newest on top). In the normal list view, checked items keep their position (R7). Shopping mode (R11) shows the same order split into two groups, unticked then ticked, with a ~1 s delay before a freshly ticked item moves, animated with React's `<ViewTransition>` (View Transitions API; instant where unsupported or with reduced motion). This is a display-only partition (a pure function in `src/lib/items.ts` plus UI state in `ShoppingPage`); nothing extra is stored.
 
 ## Domain logic
 

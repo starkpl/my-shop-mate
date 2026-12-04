@@ -111,7 +111,7 @@ Issue [#14](https://github.com/starkpl/my-shop-mate/issues/14). It can be done a
 Issue [#18](https://github.com/starkpl/my-shop-mate/issues/18). Independent of the open slices; it can run any time.
 
 - Shopping mode only: unticked items first, ticked items below an "In the basket · N" label, each group in the original order.
-- A ticked item moves down after 1 s; one shared timer, so several quick ticks move together. Unticking from the bottom moves back at once.
+- A ticked item slides down (about 250 ms animation, React `<ViewTransition>`, instant with reduced motion) after 1 s; one shared timer, so several quick ticks move together. Unticking from the bottom moves back at once.
 - Display-only: no data model change; the normal view is unchanged (R7).
 
 **Done when:** in the shop, what I still need is always at the top, and a mis-tap doesn't make an item vanish before I notice.
