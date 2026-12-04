@@ -123,6 +123,17 @@
   animation-timing-function: ease-out;
 }
 
+/* While the slide runs, the browser draws the page as snapshots in an overlay that takes every
+   tap, so a quick tick on another row would be lost. Let taps through to the live page. In
+   Chrome, `none` on ::view-transition alone isn't enough: every part of the overlay needs it. */
+::view-transition,
+::view-transition-group(*),
+::view-transition-image-pair(*),
+::view-transition-old(*),
+::view-transition-new(*) {
+  pointer-events: none;
+}
+
 /* Reduced motion: no animation at all, the rows just appear in their new places. `*` also stops
    the page's own (root) cross-fade, so the transition ends at once; the app has no other view
    transitions. */
