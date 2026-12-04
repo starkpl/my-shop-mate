@@ -14,7 +14,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done        |
 | [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done        |
 | [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | Future idea             | Not started |
-| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |
+| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Done        |
 | [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
 | [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
 | [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done        |
@@ -105,6 +105,7 @@ Issue [#14](https://github.com/starkpl/my-shop-mate/issues/14). It can be done a
 - A layout route around `/lists` and `/lists/$listId`; URLs unchanged. Visibility is pure CSS.
 - Shopping mode, the empty state and error pages stay a single centred column without the sidebar. Mobile is unchanged.
 - There's no desktop artboard: build from the tokens and existing components, and list the visual choices for a later canvas artboard.
+- As built: the unit tests moved from jsdom to happy-dom so they can test both widths (D-29), and the shopping route file became `lists_.$listId_.shop.tsx` to stay outside the lists layout.
 
 **Done when:** on my laptop I can click between lists in the sidebar and the app doesn't sprawl across the screen.
 
@@ -145,6 +146,7 @@ Google Drive export/import (one-way), read-only previous lists, deleting lists, 
 Technical follow-ups:
 
 - **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
+- **Desktop artboard:** slice 9's desktop layout (sidebar, "Pick a list" pane, 640 px shopping column) has no canvas artboard. Add one from what was built; the visual choices are listed in the slice 9 PR and in design.md. From slice 9.
 - **Error screen design:** the root `errorComponent` (storage full or blocked) has no design on the canvas yet; it reuses the empty-state layout. From slice 3.
 - **Failed storage writes:** a failed localStorage write currently rolls back silently. Slice 3's "New list" button has the same gap: a failed create is an unhandled rejection in its click handler, which the root error screen doesn't catch. Show an error message, which needs a small design. From PR #10.
 - **Today older than the newest list:** "New list" always creates today's local date. If a list has a later date (the phone's clock was wrong, or after travelling west across time zones), the new list isn't the current one, so it opens as "Previous list". Decide whether R2 should say something about this. From slice 3.

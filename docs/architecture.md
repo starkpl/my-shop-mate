@@ -73,14 +73,19 @@ File-based routes with TanStack Router, using **hash history** (`/#/lists/2026-1
 | Path                  | Purpose                                                                                                                                                                                                                                                 |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`                   | Redirects to the current list; if there are no lists, shows the empty state with "New list".                                                                                                                                                            |
-| `/lists`              | History: all lists, newest first; each links to its list.                                                                                                                                                                                               |
+| `/lists`              | History: all lists, newest first; each links to its list. On a wide screen the sidebar already lists them, so the pane shows a short "Pick a list" message instead.                                                                                     |
 | `/lists/$listId`      | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home.                                                                                |
 | `/lists/$listId/shop` | Shopping mode (R11, R12): tick-only view of one list, with no add/delete/copy. "Done" goes back to `/lists/$listId`. Only for the current list: a previous `$listId` redirects to `/lists/$listId`. Unknown `$listId` shows the same not-found message. |
 
-The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`. It's on the empty state, the All lists header and the current list's header.
+The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`. It's on the empty state, the All lists header, the current list's header and the desktop sidebar.
+
+- `/lists` and `/lists/$listId` render inside a layout route, `src/routes/lists.tsx`, whose component `ListsLayout` renders the desktop sidebar (`Sidebar`) and an `<Outlet />` for the page (R13, D-22). The sidebar is hidden below 960 px (`@media (min-width: 60rem)` in `ListsLayout.module.css`); no JS reads the viewport. On a wide screen it's a grid: the 300 px sidebar, sticky and `--app-min-height` tall with its own scrolling list, then the main pane, whose page is at most 640 px wide. The document scrolls the pane, so the sticky "Start shopping" bar still works. `RootLayout` widens from 480 px to 1080 px at the same breakpoint. Below it, the layout's wrappers only pass the full-height column on, so phone screens are unchanged.
+- Wide-only and phone-only parts are plain CSS too: `ListPage` hides its "All lists" link, and `HistoryPage` hides its header, cards and Appearance switch and shows "Pick a list" instead (its phone wrapper is `display: contents`).
+- `ListLinks` (`src/components/ListLinks/`) is the list-of-lists markup, shared by `HistoryPage` (`variant="cards"`) and `Sidebar` (`variant="compact"`); each caller passes `useListSummaries()`. The selected list needs no prop: TanStack's `<Link>` sets `aria-current="page"` on the link to the open page, and the compact CSS styles that attribute.
+- Shopping mode's file is `lists_.$listId_.shop.tsx`: the `lists_` keeps it out of the lists layout, so it never gets the sidebar.
 
 - `/` decides in `beforeLoad`: with lists, it throws `redirect` (with `replace`) to the current list; otherwise its component, the empty state, renders.
-- `/lists/$listId` checks in its `loader` that the list exists and throws `notFound()` if not. The page reads the data itself with live queries; the loader doesn't pass data down.
+- `/lists/$listId` checks in its `loader` that the list exists and throws `notFound({ routeId: rootRouteId })` if not, so the root's not-found screen replaces the whole lists layout (no sidebar beside it). The page reads the data itself with live queries; the loader doesn't pass data down.
 - Reorder (R14): `ListView` wraps the rows in dnd-kit's `DndContext` (a pointer sensor that starts after 4 px of movement, a keyboard sensor, movement restricted to the vertical axis and the list card, item-name announcements) and a `SortableContext`. Each row is a `SortableItemRow`, which calls `useSortable` and renders the plain `ItemRow` with a `handle` button, a `ref`, a transform `style` and `isDragging`. Only the handle gets dnd-kit's listeners and `touch-action: none`. `ItemRow` itself knows nothing about dnd-kit.
 - Edit an item (R15, D-27): `ItemRow` holds the edit state itself (a `draft` in `useState`, `null` while not editing, plus refs for "still editing" and "started with the keyboard"); there's no global state. A long press on the row's label comes from `useLongPress` (`src/components/ItemRow/useLongPress.ts`, next to its only user): a 500 ms timer started on `pointerdown` and cancelled by `pointerup`, `pointercancel` or more than 10 px of movement. It returns the handlers to spread on the label and `swallowClick()`, which drops the click the browser fires after a long press. F2 on the checkbox does the same. While editing, the label stays mounted with only the checkbox, the name becomes a `<form>` with a controlled input, and Copy, the handle and delete aren't rendered. Saving goes through `editedName(oldName, input)` in `src/lib/items.ts` (trimmed; `undefined` for empty or unchanged, so nothing is written) and `renameItem`. After a touch long press, the input is focused on the finger's `pointerup` (a `document` listener, since the release can land anywhere), not when the timer fires, because iOS opens the keyboard only for focus inside a user gesture. Focus goes back to the checkbox only when an F2 edit ends with Enter or Escape; a blur leaves focus where the user moved it. `ListView` renders one visually hidden hint that every checkbox points at with `aria-describedby`. `ShoppingItemRow` has no editing.
 - `/lists/$listId/shop` checks in its `loader` too: `notFound()` for an unknown id, then `redirect` (with `replace`) to `/lists/$listId` when the list isn't the current one. Its page, `ShoppingPage`, uses the same `useListItems` and `toggleItem` as the list view, with its own row component, `ShoppingItemRow` (the same size as the normal row), which has no delete or copy button.
@@ -96,14 +101,15 @@ src/
   routes/               # TanStack Router file routes (thin: export only `Route`, page components come from components/)
     __root.tsx
     index.tsx
+    lists.tsx                 # layout route: desktop sidebar + <Outlet /> for the two below
     lists.index.tsx
     lists.$listId.tsx
-    lists.$listId_.shop.tsx   # trailing `_` = not nested inside the list route's layout
+    lists_.$listId_.shop.tsx  # trailing `_` = not nested inside that segment's layout (lists, list)
   components/           # presentational + feature components, each with Name.tsx, Name.module.css, Name.test.tsx
   data/                 # TanStack DB collections, types, query/mutation hooks
   lib/                  # pure domain logic + unit tests
   styles/               # global CSS, CSS variables (theme)
-  test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test), seedLists()
+  test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test), seedLists(), setViewportWidth()
 public/                 # favicon.svg (the icon source) and the PNG icons rendered from it
 scripts/                # generate-icons.mjs (`npm run icons`)
 ```
@@ -129,7 +135,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 - **No flash on start:** a tiny inline `<script>` in `index.html` reads the key and sets `data-theme`, `color-scheme` and `<meta name="theme-color">` before the first paint, before React loads. It mirrors `readStoredTheme()` and `applyTheme()` in `src/data/theme.ts`; keep the two in step. Without the script, `:root` in `tokens.css` still gives dark.
 - `src/data/theme.ts` is the only code that touches that key (the inline script aside). It exports `useTheme()` (built on `useSyncExternalStore`, so every component sees the same value; it also follows a change made in another tab: a module-level `storage` listener applies it on every screen) and `setTheme(theme)`, which writes the key, updates `data-theme` and `color-scheme`, and sets `<meta name="theme-color">` to the theme's `--color-bg`. If storage is blocked, `setTheme` changes nothing, so the page never disagrees with `useTheme()`.
 - `<meta name="theme-color">` can't use CSS variables, so `themeColors` in `theme.ts` and the inline script hold copies of both themes' `--color-bg`; `src/styles/tokens.test.ts` checks them against `tokens.css`.
-- The Appearance switch (`src/components/AppearanceSwitch/`) sits at the bottom of the All lists screen.
+- The Appearance switch (`src/components/AppearanceSwitch/`) sits at the bottom of the All lists screen on a phone, and at the bottom of the sidebar on a wide screen.
 - The manifest's `theme_color` / `background_color` use the dark values.
 
 ## Deployment
@@ -141,7 +147,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 ## UI guidelines
 
 - Mobile-first: design for ~360–430 px wide first.
-- Desktop layout (R13, D-22): from 960 px (`@media (min-width: 60rem)`), a centred container of max 1080 px with a ~300 px sidebar of lists next to the main pane (content max ~640 px). A layout route around `/lists` and `/lists/$listId` renders the sidebar; CSS alone decides whether it's visible, with no JS viewport detection. Shopping mode, the empty state and error/not-found pages stay a centred single column. Built in slice 9.
+- Desktop layout (R13, D-22): from 960 px (`@media (min-width: 60rem)`), a centred container of max 1080 px with a ~300 px sidebar of lists next to the main pane (content max ~640 px). A layout route around `/lists` and `/lists/$listId` renders the sidebar; CSS alone decides whether it's visible, with no JS viewport detection. Shopping mode (a 640 px column), the empty state and error/not-found pages stay a centred single column. Built in slice 9; see [Routes](#routes). Hover styles are an extra cue only.
 - Minimal: the list fills the screen; the add-item input is always easy to reach.
 - Touch targets at least 44×44 px; no hover-only interactions.
 - Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache includes only the latin and latin-ext `.woff2` files (see [Offline and PWA](#offline-and-pwa)). Base font size ≥ 16 px (this also stops iOS zooming into inputs).

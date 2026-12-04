@@ -63,7 +63,7 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 - **N2 — Installable.** It can be added to the phone's home screen (PWA). This also helps stop the browser from deleting stored data.
 - **N3 — Local data.** All data stays in the browser. Nothing is sent anywhere.
 - **N4 — Readable.** Large tap targets, good contrast, a comfortable font size on a phone.
-- **N5 — Dark and light themes.** The app has a dark theme and a light theme. **Dark is the default** on first launch, whatever the phone's system setting. An "Appearance" switch (Dark / Light) on the All lists screen changes the theme straight away, and the choice is remembered on the device. The app never flashes the wrong theme while starting.
+- **N5 — Dark and light themes.** The app has a dark theme and a light theme. **Dark is the default** on first launch, whatever the phone's system setting. An "Appearance" switch (Dark / Light) on the All lists screen (in the sidebar on a wide screen, R13) changes the theme straight away, and the choice is remembered on the device. The app never flashes the wrong theme while starting.
 
 ## Future ideas (not in scope now)
 
