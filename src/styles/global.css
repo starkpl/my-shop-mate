@@ -1,18 +1,14 @@
 /*
  * Self-hosted fonts (bundled by Vite, no CDN), so they also work offline.
- * Only the latin + latin-ext subsets: enough for English and Polish (ą, ę, ł…),
- * and it keeps the files the PWA will precache small.
+ * The per-weight files declare every subset with a `unicode-range`, so the browser downloads
+ * only the subsets the text needs: latin for English, plus latin-ext for Polish (ą, ę, ł…).
+ * The per-subset files (latin-400.css…) have no `unicode-range` and would load both every time.
  */
-@import '@fontsource/inter/latin-400.css';
-@import '@fontsource/inter/latin-ext-400.css';
-@import '@fontsource/inter/latin-500.css';
-@import '@fontsource/inter/latin-ext-500.css';
-@import '@fontsource/inter/latin-600.css';
-@import '@fontsource/inter/latin-ext-600.css';
-@import '@fontsource/space-grotesk/latin-500.css';
-@import '@fontsource/space-grotesk/latin-ext-500.css';
-@import '@fontsource/space-grotesk/latin-700.css';
-@import '@fontsource/space-grotesk/latin-ext-700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/space-grotesk/500.css';
+@import '@fontsource/space-grotesk/700.css';
 @import './tokens.css';
 
 /* Minimal reset */

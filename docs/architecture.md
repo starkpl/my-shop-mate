@@ -115,6 +115,6 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
 - Mobile-first: design for ~360–430 px wide, then let it grow to a centred column on desktop.
 - Minimal: the list fills the screen; the add-item input is always easy to reach.
 - Touch targets at least 44×44 px; no hover-only interactions.
-- Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. Only the latin and latin-ext subsets are imported (in `src/styles/global.css`), which covers English and Polish. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
+- Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache (slice 7) should include only the latin and latin-ext `.woff2` files. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
 - Dark theme by default, light theme on request (N5). See [Theming](#theming).
 - Accessible: semantic HTML (`<ul>`, `<button>`, `<label>`, real checkboxes), visible focus, and buttons with icons only must have `aria-label`.
