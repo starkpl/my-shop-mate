@@ -1,7 +1,5 @@
 .section {
   display: flex;
-  /* In the narrow desktop sidebar the buttons go below the label; on a phone they fit beside it. */
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   padding: 16px 16px 24px;
@@ -46,4 +44,12 @@
 .segment[aria-pressed='true'] {
   background: var(--color-inverse);
   color: var(--color-on-inverse);
+}
+
+/* Wide screens: the switch sits in the narrow sidebar (D-22), so the buttons go below the label.
+   Only from the sidebar's breakpoint, so phones keep the single row. */
+@media (min-width: 60rem) {
+  .section {
+    flex-wrap: wrap;
+  }
 }

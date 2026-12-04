@@ -30,9 +30,10 @@ export function ListLinks({ summaries, variant }: ListLinksProps) {
           const isCurrent = summary.id === currentListId;
           return (
             <li key={summary.id}>
-              {/* <Link> adds aria-current="page" by itself while its URL is the open page, so
-                  the sidebar marks the selected list with no extra prop or state. The CSS
-                  styles that attribute. */}
+              {/* <Link> adds aria-current="page" by itself while it's active: its URL is the
+                  open page or a parent of it (TanStack matches by prefix by default). So the
+                  sidebar marks the selected list with no extra prop or state; the CSS styles
+                  that attribute. */}
               <Link
                 to="/lists/$listId"
                 params={{ listId: summary.id }}
