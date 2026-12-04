@@ -66,7 +66,9 @@ export function ListPage() {
         )}
       </header>
 
-      <ListView listId={listId} isCurrent={isCurrent} />
+      {/* key: moving to another list (e.g. the "Current" link) reuses this page, so without it the
+          add form would keep text typed on the previous list. A new key gives a fresh form. */}
+      <ListView key={listId} listId={listId} isCurrent={isCurrent} />
     </main>
   );
 }

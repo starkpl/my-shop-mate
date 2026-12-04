@@ -72,6 +72,18 @@ describe('list route /lists/$listId', () => {
     expect(currentItems.map((item) => item.name)).toEqual(['Milk']);
   });
 
+  it('text typed on one list does not carry over to another', async () => {
+    const user = userEvent.setup();
+    await seedLists({ '2026-11-28': [], '2026-12-01': [] });
+    renderRoute('/lists/2026-11-28');
+
+    await user.type(await screen.findByLabelText('Item name'), 'Half typed');
+    await user.click(screen.getByRole('link', { name: 'Current' }));
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tue 1 Dec' })).toBeInTheDocument();
+    expect(screen.getByLabelText('Item name')).toHaveValue('');
+  });
+
   it('an unknown list id shows not found with a link home', async () => {
     const user = userEvent.setup();
     await seedLists({ '2026-12-01': [] });

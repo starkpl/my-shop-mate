@@ -9,7 +9,7 @@ type AddItemFormProps = {
   placeholder: string;
 };
 
-/** The "Add an item…" input. Enter or the + button submits; blank input is ignored (R6). */
+/** The add-item input. Enter or the + button submits; blank input is ignored (R6). */
 export function AddItemForm({ onAdd, variant, placeholder }: AddItemFormProps) {
   // A controlled input: React state is the source of truth for the text, like [(ngModel)].
   const [name, setName] = useState('');
