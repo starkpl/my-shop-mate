@@ -48,7 +48,7 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 
 ### Shopping mode
 
-- **R11 — Focused shopping mode.** The **current list** can be opened in a shopping mode for use in the shop. Previous lists have no shopping mode. It shows only the list's date, the items and how many are ticked ("2 of 6 in the basket"). Tapping an item toggles it, as in R7. There are no controls to add, delete or copy items. Rows and text are larger than in the normal view. Checked items stay in place. When every item is checked, the screen says so.
+- **R11 — Focused shopping mode.** The **current list** can be opened in a shopping mode for use in the shop. Previous lists have no shopping mode. It shows only the list's date, the items and how many are ticked ("2 of 6 in the basket"). Tapping an item toggles it, as in R7. There are no controls to add, delete or copy items. Rows and text are larger than in the normal view. When every item is checked, the screen says so. Unticked items come first and ticked items follow, below a small "In the basket · N" label. Each group keeps the list's original order. A freshly ticked item stays in place, struck through, for about a second, then moves down. Ticking several items quickly moves them together, 1 s after the last tick. Unticking an item in the bottom group puts it straight back in its original place. The normal list view is unaffected: there, checked items stay in place (R7).
 - **R12 — Entering and leaving.** The current list's view has a "Start shopping" button (previous lists don't). Shopping mode has a "Done" button that goes back to the normal list view. Shopping mode has its own URL, so a reload keeps you in it and the browser's back button leaves it.
 
 ### Desktop
