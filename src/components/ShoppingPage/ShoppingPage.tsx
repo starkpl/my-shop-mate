@@ -32,8 +32,8 @@ function without(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
 }
 
 /**
- * Shopping mode (`/lists/$listId/shop`, R11, R12): the current list, tick only, with larger rows
- * and a progress bar. Ticked items slide below an "In the basket" label after a short delay. The
+ * Shopping mode (`/lists/$listId/shop`, R11, R12): the current list, tick only, with rows the size of
+ * the normal view's and a progress bar. Ticked items slide below an "In the basket" label after a short delay. The
  * route's loader has already checked this is the current list.
  */
 export function ShoppingPage() {

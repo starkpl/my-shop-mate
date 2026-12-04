@@ -7,7 +7,7 @@ import { seedLists } from '../../test/seed';
 
 /** Row size and the bar's fill need real layout (jsdom has none). */
 describe('shopping mode layout (real browser)', () => {
-  it('has 68 px rows with 20 px text, and the bar fills by the ticked share', async () => {
+  it('has rows the size of the normal view (56 px, 17 px text), and the bar fills by the ticked share', async () => {
     await page.viewport(375, 812);
     await seedLists({
       '2026-12-04': [
@@ -20,11 +20,12 @@ describe('shopping mode layout (real browser)', () => {
     renderRoute('/lists/2026-12-04/shop');
 
     const milk = await screen.findByRole('checkbox', { name: 'Milk' });
-    const row = milk.closest('label');
+    const row = milk.closest('li');
     expect(row).not.toBeNull();
     if (row) {
-      expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(68);
-      expect(getComputedStyle(row).fontSize).toBe('20px');
+      // One-line rows sit 56 px apart, as in the normal view (D-26).
+      expect(row.getBoundingClientRect().height).toBe(56);
+      expect(getComputedStyle(row).fontSize).toBe('17px');
       expect(row.getBoundingClientRect().right).toBeLessThanOrEqual(375);
     }
 

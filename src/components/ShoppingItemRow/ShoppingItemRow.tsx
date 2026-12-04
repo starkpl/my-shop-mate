@@ -7,7 +7,7 @@ type ShoppingItemRowProps = {
 };
 
 /**
- * One item in shopping mode (R11): a larger row whose only action is ticking. There is
+ * One item in shopping mode (R11): a row the size of the normal one, whose only action is ticking. There is
  * deliberately no delete or copy button, so nothing can be removed by accident in the shop.
  */
 export function ShoppingItemRow({ item, onToggle }: ShoppingItemRowProps) {
@@ -21,7 +21,7 @@ export function ShoppingItemRow({ item, onToggle }: ShoppingItemRowProps) {
           checked={item.checked}
           onChange={onToggle}
         />
-        <span className={item.checked ? styles.checkedName : styles.name}>{item.name}</span>
+        <span className={item.checked ? styles.checkedName : undefined}>{item.name}</span>
       </label>
     </li>
   );
