@@ -16,6 +16,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | Future idea             | Not started |
 | [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |
 | [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Not started |
+| [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Not started |
 
 ---
 
@@ -110,11 +111,21 @@ Issue [#14](https://github.com/starkpl/my-shop-mate/issues/14). It can be done a
 
 Issue [#18](https://github.com/starkpl/my-shop-mate/issues/18). Independent of the open slices; it can run any time.
 
-- Shopping mode only: unticked items first, ticked items below an "In the basket · N" label, each group in the original order.
+- Shopping mode only: unticked items first, ticked items below an "In the basket · N" label, each group in the list's order.
 - A ticked item slides down (about 250 ms animation, React `<ViewTransition>`, instant with reduced motion) after 1 s; one shared timer, so several quick ticks move together. Unticking from the bottom moves back at once.
 - Display-only: no data model change; the normal view is unchanged (R7).
 
 **Done when:** in the shop, what I still need is always at the top, and a mis-tap doesn't make an item vanish before I notice.
+
+## 11. Reorder items by dragging (normal view)
+
+Issue [#20](https://github.com/starkpl/my-shop-mate/issues/20). Runs after slice 10 (#18), which also changes how item order is shown.
+
+- A drag handle on every row in the normal view (current and previous lists), with touch, mouse and keyboard support, via `@dnd-kit/core` + `@dnd-kit/sortable`.
+- An optional `sortKey` per item, with a fallback to the old newest-first order: no migration. New and copied items still go to the top.
+- Shopping mode shows the custom order, without handles.
+
+**Done when:** I can put my list in the order I walk through the shop, and it stays that way.
 
 ## Later (unscheduled)
 

@@ -33,14 +33,15 @@ type Item = {
   listId: string; // ShoppingList.id
   name: string; // trimmed, original casing kept for display
   checked: boolean;
-  createdAt: string; // ISO timestamp; items are shown newest first
+  createdAt: string; // ISO timestamp
+  sortKey?: number; // position in the list, lower first (R14); missing on items saved before slice 11
 };
 ```
 
 - Two TanStack DB collections: `lists` and `items`, each persisted with `localStorageCollectionOptions`.
 - localStorage keys are prefixed `msm:` (e.g. `msm:lists`, `msm:items`). A `msm:schemaVersion` key (starting at `1`) leaves room for future migrations.
 - The **current list** is not stored. It is derived as the list with the greatest `id`. Because ids are `YYYY-MM-DD`, string ordering equals date ordering.
-- Item order: `createdAt` descending (newest on top). In the normal list view, checked items keep their position (R7). Shopping mode (R11) shows the same order split into two groups, unticked then ticked, with a ~1 s delay before a freshly ticked item moves, animated with React's `<ViewTransition>` (View Transitions API; instant where unsupported or with reduced motion). This is a display-only partition (a pure function in `src/lib/items.ts` plus UI state in `ShoppingPage`); nothing extra is stored.
+- Item order (R14, D-25): ascending by `sortKey`, falling back to `-Date.parse(createdAt)` for items without one. That fallback is exactly the old "newest first" order, so no migration is needed and `schemaVersion` stays 1. New and copied items get a key below the list's smallest (top, R6). A drag writes one item's key (the midpoint between its new neighbours), and the list is renumbered only if floating-point precision runs out. The ordering helpers are pure functions in `src/lib/items.ts`. In the normal list view, checked items keep their position (R7). Shopping mode (R11) shows the same order split into two groups, unticked then ticked, with a ~1 s delay before a freshly ticked item moves, animated with React's `<ViewTransition>` (View Transitions API; instant where unsupported or with reduced motion). That split is display-only (a pure function in `src/lib/items.ts` plus UI state in `ShoppingPage`).
 
 ## Domain logic
 
