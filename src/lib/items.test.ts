@@ -211,7 +211,7 @@ describe('item order (R14, D-25)', () => {
 
     it('runs out of precision only after many moves into the same gap near today’s keys', () => {
       // Legacy keys are about −1.7e12, where doubles are spaced 2^−12 apart: a 1 s gap can be
-      // halved about 22 times.
+      // halved about 22 times. (Items added since slice 11 are only 1 apart: about 12.)
       let items = [item('a', 0), item('b', 1), item('c', 2)];
       let moves = 0;
       // Keep moving the last item between the first two.
