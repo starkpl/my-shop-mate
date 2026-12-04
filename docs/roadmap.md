@@ -15,7 +15,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done        |
 | [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | Future idea             | Not started |
 | [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |
-| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Not started |
+| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
 | [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Not started |
 
 ---

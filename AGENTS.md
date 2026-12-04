@@ -123,6 +123,7 @@ Session A:             /steward                         → addresses review com
 - Tests run in jsdom, which has no layout. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer jsdom tests for behaviour.
 - Test behaviour, not implementation details. Reset storage and collections between tests.
 - Inject or mock the current date in tests that depend on "today".
+- To control a `setTimeout` (e.g. a delay) in a jsdom test, fake it only after the page has loaded, and stub `jest` with `vi.stubGlobal('jest', { advanceTimersByTime: (ms) => vi.advanceTimersByTime(ms) })`. Testing Library only advances fake timers through its internal `setTimeout(0)` when it sees Jest, so user-event actions hang otherwise. See `openShop` in `src/routes/lists.$listId_.shop.test.tsx`.
 
 **Dependencies**
 
