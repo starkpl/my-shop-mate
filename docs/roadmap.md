@@ -147,6 +147,7 @@ Technical follow-ups:
 
 - **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
 - **Desktop artboard:** slice 9's desktop layout (sidebar, "Pick a list" pane, 640 px shopping column) has no canvas artboard. Add one from what was built; the visual choices are listed in the slice 9 PR and in design.md. From slice 9.
+- **`aria-current` on "All lists":** TanStack's `<Link>` matches by prefix, so on `/lists/<id>` the list header's "All lists" link (`/lists`) also gets `aria-current="page"`. Pass `activeOptions={{ exact: true }}`. From PR #29.
 - **Error screen design:** the root `errorComponent` (storage full or blocked) has no design on the canvas yet; it reuses the empty-state layout. From slice 3.
 - **Failed storage writes:** a failed localStorage write currently rolls back silently. Slice 3's "New list" button has the same gap: a failed create is an unhandled rejection in its click handler, which the root error screen doesn't catch. Show an error message, which needs a small design. From PR #10.
 - **Today older than the newest list:** "New list" always creates today's local date. If a list has a later date (the phone's clock was wrong, or after travelling west across time zones), the new list isn't the current one, so it opens as "Previous list". Decide whether R2 should say something about this. From slice 3.
