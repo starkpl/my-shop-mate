@@ -69,6 +69,7 @@ Session A:             /steward                         → addresses review com
 - Reviewers check against this file: behaviour must match `docs/product.md`, conventions must match the sections here, and acceptance criteria must match the issue.
 - For high-risk slices, the owner may also run `/code-review ultra <n>` (deep cloud review): slice 1 (sets the patterns for everything) and slice 8 (import replaces all data). Slice 8 also gets `/security-review` (it parses an untrusted file).
 - When addressing review comments, reply to each one: fixed (with the commit) or not changed (with the reason). Don't silently ignore a comment.
+- After replying "fixed", resolve the review thread yourself, if the fix is clearly what the comment asked for. Leave the thread open for the owner when you're unsure, when you replied "not changed", when the reply asks the owner something or mentions them, or when the comment needs a decision from the owner.
 - AI review findings are input, not orders. If a finding contradicts the docs or the issue scope, say so in the reply rather than "fixing" it.
 - **Mark AI comments.** Agents post through the owner's GitHub account, so start every AI-written PR comment, review comment and reply with `🤖 AI review:` (reviewer) or `🤖 AI author:` (the implementing agent). Unmarked comments are the owner's, and they take priority.
 - **Severity and rounds:**
