@@ -1,9 +1,43 @@
-import { addItem, copyItemToList, deleteItem, toggleItem, useListItems } from '../../data/items';
+import {
+  type Announcements,
+  DndContext,
+  type DragEndEvent,
+  KeyboardSensor,
+  PointerSensor,
+  type UniqueIdentifier,
+  closestCenter,
+  useSensor,
+  useSensors,
+} from '@dnd-kit/core';
+import { restrictToParentElement, restrictToVerticalAxis } from '@dnd-kit/modifiers';
+import {
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import {
+  addItem,
+  copyItemToList,
+  deleteItem,
+  moveItem,
+  toggleItem,
+  useListItems,
+} from '../../data/items';
 import type { Item } from '../../data/types';
 import { isAlreadyOnList } from '../../lib/items';
 import { AddItemForm } from '../AddItemForm/AddItemForm';
-import { ItemRow } from '../ItemRow/ItemRow';
+import { SortableItemRow } from '../SortableItemRow/SortableItemRow';
 import styles from './ListView.module.css';
+
+/** Read once by screen readers when the handle gets focus (R14). */
+const screenReaderInstructions = {
+  draggable:
+    'To reorder, press Space or Enter to pick the item up, the up and down arrow keys to move it, ' +
+    'and Space or Enter again to drop it. Press Escape to cancel.',
+};
+
+// Both lines restrict a drag: up and down only, and never outside the list card.
+const modifiers = [restrictToVerticalAxis, restrictToParentElement];
 
 type ListViewProps = {
   listId: string;
@@ -12,8 +46,9 @@ type ListViewProps = {
 };
 
 /**
- * The body of a list: the add-item form, the progress line and the items, newest first.
- * On a previous list every item can be copied to the current list (R9, R10).
+ * The body of a list: the add-item form, the progress line and the items, in list order.
+ * Every item can be dragged by its handle to a new place (R14). On a previous list every item can
+ * be copied to the current list (R9, R10).
  */
 export function ListView({ listId, currentListId }: ListViewProps) {
   const isCurrent = listId === currentListId;
@@ -32,6 +67,39 @@ export function ListView({ listId, currentListId }: ListViewProps) {
     items.length === 0
       ? 'Nothing on this list yet'
       : `${checkedCount} of ${items.length} in the basket`;
+
+  // Drag sources: a pointer (mouse, touch, pen) and the keyboard. The pointer must move a few pixels
+  // first, so a plain tap on the handle doesn't count as a drag.
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  // Screen-reader messages with the item's name and position, e.g. "Milk moved to position 2 of 5".
+  const nameOf = (id: UniqueIdentifier) => items.find((item) => item.id === id)?.name ?? 'Item';
+  const positionOf = (id: UniqueIdentifier) =>
+    `position ${items.findIndex((item) => item.id === id) + 1} of ${items.length}`;
+  const announcements: Announcements = {
+    onDragStart: ({ active }) => `Picked up ${nameOf(active.id)}.`,
+    onDragOver: ({ active, over }) =>
+      over ? `${nameOf(active.id)} moved to ${positionOf(over.id)}.` : undefined,
+    onDragEnd: ({ active, over }) =>
+      over
+        ? `${nameOf(active.id)} dropped at ${positionOf(over.id)}.`
+        : `${nameOf(active.id)} dropped.`,
+    onDragCancel: ({ active }) =>
+      `Reorder cancelled. ${nameOf(active.id)} is back at ${positionOf(active.id)}.`,
+  };
+
+  // Saved once, on drop. Dropping on itself (`over` is the dragged item) writes nothing.
+  const handleDragEnd = ({ active, over }: DragEndEvent) => {
+    if (!over || over.id === active.id) return;
+    moveItem(
+      listId,
+      String(active.id),
+      items.findIndex((item) => item.id === over.id),
+    );
+  };
 
   const copyProps = (item: Item) =>
     copyTargetId === undefined
@@ -52,18 +120,30 @@ export function ListView({ listId, currentListId }: ListViewProps) {
       <p className={styles.summary}>{summary}</p>
 
       {items.length > 0 && (
-        <ul className={styles.list} aria-label="Items">
-          {items.map((item) => (
-            // `key` lets React match rows between renders (like trackBy in Angular).
-            <ItemRow
-              key={item.id}
-              item={item}
-              onToggle={toggleItem}
-              onDelete={deleteItem}
-              copy={copyProps(item)}
-            />
-          ))}
-        </ul>
+        // `DndContext` runs the drag (sensors, collisions, announcements); `SortableContext` tells
+        // it the rows' ids in their current order, so the others can make room for the dragged row.
+        <DndContext
+          sensors={sensors}
+          collisionDetection={closestCenter}
+          modifiers={modifiers}
+          accessibility={{ announcements, screenReaderInstructions }}
+          onDragEnd={handleDragEnd}
+        >
+          <SortableContext items={items} strategy={verticalListSortingStrategy}>
+            <ul className={styles.list} aria-label="Items">
+              {items.map((item) => (
+                // `key` lets React match rows between renders (like trackBy in Angular).
+                <SortableItemRow
+                  key={item.id}
+                  item={item}
+                  onToggle={toggleItem}
+                  onDelete={deleteItem}
+                  copy={copyProps(item)}
+                />
+              ))}
+            </ul>
+          </SortableContext>
+        </DndContext>
       )}
     </>
   );

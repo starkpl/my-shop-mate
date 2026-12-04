@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { seedLists } from '../../test/seed';
 import { ListView } from './ListView';
 
 const LIST_ID = '2026-12-04';
@@ -114,5 +115,31 @@ describe('ListView', () => {
     render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     expect(screen.queryByText('Old item')).not.toBeInTheDocument();
+  });
+
+  // Dragging itself needs real layout (dnd-kit measures the rows): see ListView.browser.test.tsx.
+  describe('reorder (R14)', () => {
+    it('items saved before slice 11 (no sortKey) show newest first, as before', async () => {
+      await seedLists({ [LIST_ID]: ['Milk', 'Bread', 'Eggs'] });
+      render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+
+      expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
+      expect(itemNames()).toEqual(['Milk', 'Bread', 'Eggs']);
+    });
+
+    it('every row has a handle labelled with the item name, between Copy and delete', async () => {
+      await seedLists({ '2026-11-28': ['Milk', 'Bread'], [LIST_ID]: [] });
+      render(<ListView listId="2026-11-28" currentListId={LIST_ID} />);
+
+      expect(await screen.findByRole('button', { name: 'Reorder Milk' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Reorder Bread' })).toBeInTheDocument();
+      const [milkRow] = within(screen.getByRole('list', { name: 'Items' })).getAllByRole(
+        'listitem',
+      );
+      const buttons = within(milkRow as HTMLElement)
+        .getAllByRole('button')
+        .map((button) => button.getAttribute('aria-label'));
+      expect(buttons).toEqual(['Copy Milk to current list', 'Reorder Milk', 'Delete Milk']);
+    });
   });
 });

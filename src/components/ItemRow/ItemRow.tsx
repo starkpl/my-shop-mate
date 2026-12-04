@@ -1,3 +1,4 @@
+import type { CSSProperties, ReactNode, Ref } from 'react';
 import type { Item } from '../../data/types';
 import styles from './ItemRow.module.css';
 
@@ -13,15 +14,40 @@ type ItemRowProps = {
     isOnCurrentList: boolean;
     onCopy: (item: Item) => void;
   };
+  /**
+   * Only in the normal list view (R14): the drag handle, shown between Copy and delete. The props
+   * below are for dragging too; `SortableItemRow` fills them all in, so `ItemRow` knows nothing about
+   * dnd-kit.
+   */
+  handle?: ReactNode;
+  /** The row element. In React 19 `ref` is a plain prop for function components. */
+  ref?: Ref<HTMLLIElement>;
+  /** The row's offset and slide animation while a drag is going on. */
+  style?: CSSProperties;
+  isDragging?: boolean;
 };
 
 /**
  * One item: tap the row (a label around a real checkbox) to tick it (R7), × to delete it (R8).
- * On a previous list it also has a Copy / "On list" button (R9, R10).
+ * On a previous list it also has a Copy / "On list" button (R9, R10). With `reorder` it has a
+ * drag handle (R14).
  */
-export function ItemRow({ item, onToggle, onDelete, copy }: ItemRowProps) {
+export function ItemRow({
+  item,
+  onToggle,
+  onDelete,
+  copy,
+  handle,
+  ref,
+  style,
+  isDragging = false,
+}: ItemRowProps) {
   return (
-    <li className={styles.row}>
+    <li
+      ref={ref}
+      style={style}
+      className={isDragging ? `${styles.row} ${styles.dragging}` : styles.row}
+    >
       <label className={styles.label}>
         <input
           type="checkbox"
@@ -73,6 +99,7 @@ export function ItemRow({ item, onToggle, onDelete, copy }: ItemRowProps) {
           {copy.isOnCurrentList ? 'On list' : 'Copy'}
         </button>
       )}
+      {handle}
       <button
         type="button"
         className={styles.delete}
