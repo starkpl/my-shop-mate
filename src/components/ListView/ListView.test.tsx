@@ -25,21 +25,21 @@ describe('ListView', () => {
   afterEach(() => vi.useRealTimers());
 
   it('says when the list is empty', () => {
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     expect(screen.getByText('Nothing on this list yet')).toBeInTheDocument();
     expect(screen.getByPlaceholderText('Add an item…')).toBeInTheDocument();
   });
 
   it('a previous list has its own placeholder', () => {
-    render(<ListView listId={LIST_ID} isCurrent={false} />);
+    render(<ListView listId={LIST_ID} currentListId="2026-12-11" />);
 
     expect(screen.getByPlaceholderText('Add to this list…')).toBeInTheDocument();
   });
 
   it('adds a trimmed item at the top and clears the input', async () => {
     const user = userEvent.setup();
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     await addThroughUi(user, 'Bread');
     await addThroughUi(user, '  Milk ');
@@ -52,7 +52,7 @@ describe('ListView', () => {
 
   it('adds with the + button too', async () => {
     const user = userEvent.setup();
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     await user.type(screen.getByLabelText('Item name'), 'Eggs');
     await user.click(screen.getByRole('button', { name: 'Add item' }));
@@ -62,7 +62,7 @@ describe('ListView', () => {
 
   it('ignores empty and whitespace-only names', async () => {
     const user = userEvent.setup();
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     await user.click(screen.getByRole('button', { name: 'Add item' }));
     await user.type(screen.getByLabelText('Item name'), '   {Enter}');
@@ -73,7 +73,7 @@ describe('ListView', () => {
 
   it('toggles an item; a checked item is struck through and keeps its position', async () => {
     const user = userEvent.setup();
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
     await addThroughUi(user, 'Apples');
     await addThroughUi(user, 'Butter');
     await addThroughUi(user, 'Cheese');
@@ -94,7 +94,7 @@ describe('ListView', () => {
 
   it('deletes an item', async () => {
     const user = userEvent.setup();
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
     await addThroughUi(user, 'Tea');
     await addThroughUi(user, 'Coffee');
 
@@ -106,12 +106,12 @@ describe('ListView', () => {
 
   it('shows only the items of its own list', async () => {
     const user = userEvent.setup();
-    const { unmount } = render(<ListView listId="2026-11-27" isCurrent={false} />);
+    const { unmount } = render(<ListView listId="2026-11-27" currentListId={LIST_ID} />);
     await addThroughUi(user, 'Old item');
     expect(await screen.findByRole('checkbox', { name: 'Old item' })).toBeInTheDocument();
     unmount();
 
-    render(<ListView listId={LIST_ID} isCurrent />);
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
 
     expect(screen.queryByText('Old item')).not.toBeInTheDocument();
   });

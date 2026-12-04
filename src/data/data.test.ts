@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
+import { seedLists } from '../test/seed';
 import { itemsCollection, listsCollection } from './collections';
-import { addItem, deleteItem, toggleItem } from './items';
+import { addItem, copyItemToList, deleteItem, toggleItem } from './items';
 import { ensureList, listExists, loadCurrentListId, startTodayList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
@@ -63,6 +64,59 @@ describe('data layer', () => {
     const [item] = itemsCollection.toArray;
     expect(item).toMatchObject({ listId: '2026-12-04', name: 'Milk', checked: false });
     expect(item?.createdAt).toBe(new Date(2026, 11, 4, 10, 0).toISOString());
+  });
+
+  it('copyItemToList adds an unchecked copy with the trimmed name to the target list', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 10, 0));
+    await seedLists({ '2026-11-28': [{ name: 'Oat milk', checked: true }], '2026-12-04': [] });
+    const [source] = itemsCollection.toArray;
+    expect(source).toBeDefined();
+
+    expect(await copyItemToList({ name: '  Oat milk ' }, '2026-12-04')).toBe(true);
+
+    const copies = itemsCollection.toArray.filter((item) => item.listId === '2026-12-04');
+    expect(copies).toHaveLength(1);
+    expect(copies).toMatchObject([
+      {
+        listId: '2026-12-04',
+        name: 'Oat milk',
+        checked: false,
+        createdAt: new Date(2026, 11, 4, 10, 0).toISOString(),
+      },
+    ]);
+    expect(copies[0]?.id).not.toBe(source?.id);
+    // The original stays as it was.
+    expect(itemsCollection.get(source?.id ?? '')).toMatchObject({
+      name: 'Oat milk',
+      checked: true,
+    });
+  });
+
+  it('copyItemToList waits for the items to load before checking for duplicates', async () => {
+    await seedLists({ '2026-12-01': ['Milk'] });
+    // As on app start: the collection hasn't synced from storage yet, so it looks empty.
+    await itemsCollection.cleanup();
+
+    expect(await copyItemToList({ name: 'milk' }, '2026-12-01')).toBe(false);
+    expect(itemsCollection.toArray.map((item) => item.name)).toEqual(['Milk']);
+  });
+
+  it('copyItemToList does nothing when the name is already on the target list, checked or not', async () => {
+    await seedLists({
+      '2026-12-01': [' milk', { name: 'BREAD', checked: true }],
+      '2026-11-28': ['Milk', 'Bread', 'Eggs'],
+    });
+
+    expect(await copyItemToList({ name: 'Milk' }, '2026-12-01')).toBe(false);
+    expect(await copyItemToList({ name: 'Bread' }, '2026-12-01')).toBe(false);
+    // Only the target list counts: "Eggs" exists elsewhere but not on 2026-12-01.
+    expect(await copyItemToList({ name: 'Eggs' }, '2026-12-01')).toBe(true);
+
+    const names = itemsCollection.toArray
+      .filter((item) => item.listId === '2026-12-01')
+      .map((item) => item.name);
+    expect(names.sort()).toEqual([' milk', 'BREAD', 'Eggs']);
   });
 
   it('resetData empties the collections, not only localStorage', async () => {

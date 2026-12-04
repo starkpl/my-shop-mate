@@ -1,14 +1,15 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { itemsCollection } from '../data/collections';
+import { itemsCollection, listsCollection } from '../data/collections';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
+// The item names in display order: each row's checkbox label (a row also has buttons).
 const itemNames = () =>
   within(screen.getByRole('list', { name: 'Items' }))
-    .getAllByRole('listitem')
-    .map((row) => row.textContent);
+    .getAllByRole('checkbox')
+    .map((checkbox) => checkbox.closest('label')?.textContent);
 
 describe('list route /lists/$listId', () => {
   beforeEach(() => {
@@ -126,5 +127,149 @@ describe('list route /lists/$listId', () => {
     expect(await screen.findByRole('heading', { level: 1, name: 'Tue 1 Dec' })).toBeInTheDocument();
     router.history.forward();
     expect(await screen.findByRole('heading', { level: 1, name: 'All lists' })).toBeInTheDocument();
+  });
+});
+
+describe('copy to the current list (R9, R10)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 9, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const currentListNames = () =>
+    itemsCollection.toArray
+      .filter((item) => item.listId === '2026-12-01')
+      .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+      .map((item) => ({ name: item.name, checked: item.checked }));
+
+  it('Copy adds the item, unchecked, to the top of the current list', async () => {
+    const user = userEvent.setup();
+    await seedLists({
+      '2026-11-28': [{ name: 'Olive oil', checked: true }],
+      '2026-12-01': ['Bread'],
+    });
+    renderRoute('/lists/2026-11-28');
+
+    vi.advanceTimersByTime(1000); // after the seeded items, so the copy sorts above them
+    await user.click(await screen.findByRole('button', { name: 'Copy Olive oil to current list' }));
+
+    expect(
+      await screen.findByRole('button', { name: 'On list: Olive oil is already on current list' }),
+    ).toHaveTextContent('On list');
+    expect(currentListNames()).toEqual([
+      { name: 'Olive oil', checked: false },
+      { name: 'Bread', checked: false },
+    ]);
+
+    // The current list's own view shows it at the top.
+    await user.click(screen.getByRole('link', { name: 'Current' }));
+    expect(await screen.findByRole('checkbox', { name: 'Olive oil' })).not.toBeChecked();
+    expect(itemNames()).toEqual(['Olive oil', 'Bread']);
+  });
+
+  it('shows "On list" for a name already on the current list, checked or not, and adds nothing', async () => {
+    const user = userEvent.setup();
+    await seedLists({
+      '2026-11-28': ['Milk', 'Bread', 'Eggs'],
+      '2026-12-01': [' milk', { name: 'BREAD', checked: true }],
+    });
+    renderRoute('/lists/2026-11-28');
+
+    const milk = await screen.findByRole('button', {
+      name: 'On list: Milk is already on current list',
+    });
+    const bread = screen.getByRole('button', { name: 'On list: Bread is already on current list' });
+    expect(milk).toHaveTextContent('On list');
+    expect(milk).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('button', { name: 'Copy Eggs to current list' })).toHaveTextContent(
+      'Copy',
+    );
+
+    await user.click(milk);
+    await user.click(bread);
+
+    expect(currentListNames()).toEqual([
+      { name: ' milk', checked: false },
+      { name: 'BREAD', checked: true },
+    ]);
+  });
+
+  it('switches back to Copy when the item is deleted from the current list', async () => {
+    const user = userEvent.setup();
+    await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': [] });
+    const { router } = renderRoute('/lists/2026-11-28');
+
+    await user.click(await screen.findByRole('button', { name: 'Copy Milk to current list' }));
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
+
+    // Delete it on the current list, then come back.
+    await user.click(screen.getByRole('link', { name: 'Current' }));
+    await user.click(await screen.findByRole('button', { name: 'Delete Milk' }));
+    expect(screen.queryByRole('checkbox', { name: 'Milk' })).not.toBeInTheDocument();
+    router.history.back();
+
+    expect(
+      await screen.findByRole('button', { name: 'Copy Milk to current list' }),
+    ).toHaveTextContent('Copy');
+    expect(currentListNames()).toEqual([]);
+  });
+
+  it('switches back live, while the previous list stays on screen', async () => {
+    await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': ['milk'] });
+    renderRoute('/lists/2026-11-28');
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
+
+    // Deleted from the current list while this page stays mounted.
+    const [onCurrent] = itemsCollection.toArray.filter((item) => item.listId === '2026-12-01');
+    await itemsCollection.delete(onCurrent?.id ?? '').when('settled');
+
+    expect(
+      await screen.findByRole('button', { name: 'Copy Milk to current list' }),
+    ).toBeInTheDocument();
+  });
+
+  it('never flashes Copy for an item already on the current list, even on a cold start', async () => {
+    await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': ['milk'] });
+    // As on app start: the collections haven't synced from storage yet.
+    await Promise.all([itemsCollection.cleanup(), listsCollection.cleanup()]);
+
+    // Record every state the button is in, from the first render on.
+    const labels = new Set<string>();
+    const observer = new MutationObserver(() => {
+      for (const button of screen.queryAllByRole('button', { name: /Milk.*current list/ })) {
+        labels.add(button.getAttribute('aria-label') ?? '');
+      }
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    renderRoute('/lists/2026-11-28');
+    await screen.findByRole('button', { name: /Milk is already on current list/ });
+    observer.disconnect();
+
+    expect([...labels]).toEqual(['On list: Milk is already on current list']);
+  });
+
+  it('the current list shows no copy buttons', async () => {
+    await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': ['Bread', 'Eggs'] });
+    renderRoute('/lists/2026-12-01');
+
+    expect(await screen.findByRole('checkbox', { name: 'Bread' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /current list/ })).not.toBeInTheDocument();
+    expect(screen.queryByText('Copy')).not.toBeInTheDocument();
+  });
+
+  it('a list that stops being current gets copy buttons, aimed at the new current list', async () => {
+    const user = userEvent.setup();
+    await seedLists({ '2026-12-01': ['Milk'] });
+    renderRoute('/lists/2026-12-01');
+    expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
+    expect(screen.queryByText('Copy')).not.toBeInTheDocument();
+
+    await seedLists({ '2026-12-04': [] });
+
+    await user.click(await screen.findByRole('button', { name: 'Copy Milk to current list' }));
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
+    const copied = itemsCollection.toArray.filter((item) => item.listId === '2026-12-04');
+    expect(copied.map((item) => item.name)).toEqual(['Milk']);
   });
 });

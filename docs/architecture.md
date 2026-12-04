@@ -58,7 +58,7 @@ Components never call `localStorage` directly. All reads go through live queries
 
 - `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
 - `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `startTodayList()` is the "New list" action (R1, R2): it ensures today's list and returns its id. `loadCurrentListId()` and `listExists(id)` are for route `beforeLoad`/`loader` checks. `useCurrentListId()` and `useListSummaries()` are live queries (the current list's id; every list newest first with its item counts).
-- `items.ts`: `useListItems(listId)` (a live query, newest first), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`.
+- `items.ts`: `useListItems(listId)` (a live query, newest first; pass `undefined` to switch the query off and get `[]`), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`, and `copyItemToList(item, targetListId)` (R9, R10: adds an unchecked copy unless `isAlreadyOnList` says the name is already there; returns whether it added one).
 
 ## Routes
 
@@ -129,3 +129,4 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 - Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache (slice 7) should include only the latin and latin-ext `.woff2` files. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
 - Dark theme by default, light theme on request (N5). See [Theming](#theming).
 - Accessible: semantic HTML (`<ul>`, `<button>`, `<label>`, real checkboxes), visible focus, and buttons with icons only must have `aria-label`.
+- A button that's inactive but still tells the user something (e.g. "On list") uses `aria-disabled="true"` and ignores clicks, rather than `disabled`, so it stays in the Tab order and screen readers still announce it.
