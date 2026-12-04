@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
+import { seedLists } from '../test/seed';
 import { itemsCollection, listsCollection } from './collections';
-import { addItem, deleteItem, toggleItem } from './items';
+import { addItem, copyItemToList, deleteItem, toggleItem } from './items';
 import { ensureList, listExists, loadCurrentListId, startTodayList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
@@ -63,6 +64,50 @@ describe('data layer', () => {
     const [item] = itemsCollection.toArray;
     expect(item).toMatchObject({ listId: '2026-12-04', name: 'Milk', checked: false });
     expect(item?.createdAt).toBe(new Date(2026, 11, 4, 10, 0).toISOString());
+  });
+
+  it('copyItemToList adds an unchecked copy with the trimmed name to the target list', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 10, 0));
+    await seedLists({ '2026-11-28': [{ name: 'Oat milk', checked: true }], '2026-12-04': [] });
+    const [source] = itemsCollection.toArray;
+    expect(source).toBeDefined();
+
+    expect(copyItemToList({ name: '  Oat milk ' }, '2026-12-04')).toBe(true);
+
+    const copies = itemsCollection.toArray.filter((item) => item.listId === '2026-12-04');
+    expect(copies).toHaveLength(1);
+    expect(copies).toMatchObject([
+      {
+        listId: '2026-12-04',
+        name: 'Oat milk',
+        checked: false,
+        createdAt: new Date(2026, 11, 4, 10, 0).toISOString(),
+      },
+    ]);
+    expect(copies[0]?.id).not.toBe(source?.id);
+    // The original stays as it was.
+    expect(itemsCollection.get(source?.id ?? '')).toMatchObject({
+      name: 'Oat milk',
+      checked: true,
+    });
+  });
+
+  it('copyItemToList does nothing when the name is already on the target list, checked or not', async () => {
+    await seedLists({
+      '2026-12-01': [' milk', { name: 'BREAD', checked: true }],
+      '2026-11-28': ['Milk', 'Bread', 'Eggs'],
+    });
+
+    expect(copyItemToList({ name: 'Milk' }, '2026-12-01')).toBe(false);
+    expect(copyItemToList({ name: 'Bread' }, '2026-12-01')).toBe(false);
+    // Only the target list counts: "Eggs" exists elsewhere but not on 2026-12-01.
+    expect(copyItemToList({ name: 'Eggs' }, '2026-12-01')).toBe(true);
+
+    const names = itemsCollection.toArray
+      .filter((item) => item.listId === '2026-12-01')
+      .map((item) => item.name);
+    expect(names.sort()).toEqual([' milk', 'BREAD', 'Eggs']);
   });
 
   it('resetData empties the collections, not only localStorage', async () => {
