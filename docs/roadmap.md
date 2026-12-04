@@ -11,7 +11,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [3](https://github.com/starkpl/my-shop-mate/issues/3)   | Multiple lists and navigation                    | R1, R2, R3, R4, R5      | Done        |
 | [4](https://github.com/starkpl/my-shop-mate/issues/4)   | Copy item from a previous list                   | R9, R10                 | Done        |
 | [5](https://github.com/starkpl/my-shop-mate/issues/5)   | Shopping mode                                    | R11, R12                | Done        |
-| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Not started |
+| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done        |
 | [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done        |
 | [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | Future idea             | Not started |
 | [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |

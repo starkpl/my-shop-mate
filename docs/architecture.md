@@ -125,8 +125,10 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 - All colours are CSS custom properties defined in `src/styles/tokens.css`, two sets: `:root, [data-theme="dark"] { … }` (dark, the default) and `[data-theme="light"] { … }`. Token names and values are in [design.md](design.md#design-tokens). Components use only `var(--color-…)`, never hard-coded colours, so a component never needs to know which theme is active.
 - The active theme is the `data-theme` attribute on `<html>`, plus `color-scheme: dark | light` so native controls (checkboxes, scrollbars, inputs) match.
 - The choice is stored in a plain localStorage key, `msm:theme` (`"dark"` | `"light"`; missing = dark).
-- **No flash on start:** a tiny inline `<script>` in `index.html` reads the key and sets `data-theme` before the first paint, before React loads.
-- `src/data/theme.ts` is the only code that touches that key. It exports `useTheme()` (built on `useSyncExternalStore`, so every component sees the same value) and `setTheme(theme)`, which writes the key, updates `data-theme` and updates `<meta name="theme-color">`.
+- **No flash on start:** a tiny inline `<script>` in `index.html` reads the key and sets `data-theme`, `color-scheme` and `<meta name="theme-color">` before the first paint, before React loads. It mirrors `readStoredTheme()` and `applyTheme()` in `src/data/theme.ts`; keep the two in step. Without the script, `:root` in `tokens.css` still gives dark.
+- `src/data/theme.ts` is the only code that touches that key (the inline script aside). It exports `useTheme()` (built on `useSyncExternalStore`, so every component sees the same value; it also follows a change made in another tab through the `storage` event) and `setTheme(theme)`, which writes the key, updates `data-theme` and `color-scheme`, and sets `<meta name="theme-color">` to the theme's `--color-bg`. If storage is blocked, `setTheme` changes nothing, so the page never disagrees with `useTheme()`.
+- `<meta name="theme-color">` can't use CSS variables, so `themeColors` in `theme.ts` and the inline script hold copies of both themes' `--color-bg`; `src/styles/tokens.test.ts` checks them against `tokens.css`.
+- The Appearance switch (`src/components/AppearanceSwitch/`) sits at the bottom of the All lists screen.
 - The manifest's `theme_color` / `background_color` use the dark values.
 
 ## Deployment
