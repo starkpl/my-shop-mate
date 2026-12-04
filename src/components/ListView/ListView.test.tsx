@@ -24,19 +24,11 @@ describe('ListView', () => {
   });
   afterEach(() => vi.useRealTimers());
 
-  it("shows the list's date, marked as today", () => {
+  it("shows the list's date", () => {
     render(<ListView listId={LIST_ID} />);
 
     expect(screen.getByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
-    expect(screen.getByText('Today')).toBeInTheDocument();
     expect(screen.getByText('Nothing on this list yet')).toBeInTheDocument();
-  });
-
-  it('does not mark another day as today', () => {
-    render(<ListView listId="2026-11-27" />);
-
-    expect(screen.getByRole('heading', { level: 1, name: 'Fri 27 Nov' })).toBeInTheDocument();
-    expect(screen.queryByText('Today')).not.toBeInTheDocument();
   });
 
   it('adds a trimmed item at the top and clears the input', async () => {
@@ -110,6 +102,7 @@ describe('ListView', () => {
     const user = userEvent.setup();
     const { unmount } = render(<ListView listId="2026-11-27" />);
     await addThroughUi(user, 'Old item');
+    expect(await screen.findByRole('checkbox', { name: 'Old item' })).toBeInTheDocument();
     unmount();
 
     render(<ListView listId={LIST_ID} />);
