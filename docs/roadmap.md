@@ -96,3 +96,9 @@ Set up the empty app with all tooling, so later slices only add features.
 ## Later (unscheduled)
 
 Google Drive export/import (one-way), read-only previous lists, deleting lists, duplicate hint while typing. See [product.md](product.md#future-ideas-not-in-scope-now).
+
+Technical follow-ups:
+
+- **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
+- **Failed storage writes:** a failed localStorage write currently rolls back silently. Show an error message, which needs a small design. From PR #10.
+- **Same-millisecond items:** two items with the same `createdAt` have no defined order. This can't happen by typing; revisit if imports or bulk copy ever create items in a batch. From PR #10.

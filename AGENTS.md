@@ -43,7 +43,16 @@ npm run check       # lint + typecheck + format:check + test; must pass before y
 - Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them. Exception: small tooling or docs improvements found along the way (a script, a doc gap, a skill fix) go into the same PR and are listed in its summary, rather than a separate PR.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
 - The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner's learning; skip if nothing notable).
-- Never push to `main` directly and never merge PRs. The owner reviews and merges.
+- Never push to `main` directly and never merge PRs. The owner reviews and merges. A branch ruleset on `main` enforces this: every change, including docs, lands through a PR with a green `check` job.
+
+### Follow-ups and later slices
+
+The next agent reads its issue, including the comments, but not old PRs. So a follow-up written only in a PR description is lost.
+
+- A follow-up that belongs to a later slice becomes a **comment on that slice's issue**, starting with `Follow-up from PR #<pr> (slice <n>):`. Issue comments override the issue body.
+- If your change alters something a later issue's body assumes (behaviour, file names, a stopgap), comment on that issue saying what changed. Updating `docs/roadmap.md` alone isn't enough.
+- A follow-up that belongs to no slice goes into the "Later (unscheduled)" list in `docs/roadmap.md`.
+- The PR's Follow-ups section says where each one went.
 
 ## Code review
 
@@ -60,6 +69,11 @@ Session A:             /steward                         → addresses review com
 - For high-risk slices, the owner may also run `/code-review ultra <n>` (deep cloud review): slice 1 (sets the patterns for everything) and slice 8 (import replaces all data). Slice 8 also gets `/security-review` (it parses an untrusted file).
 - When addressing review comments, reply to each one: fixed (with the commit) or not changed (with the reason). Don't silently ignore a comment.
 - AI review findings are input, not orders. If a finding contradicts the docs or the issue scope, say so in the reply rather than "fixing" it.
+- **Mark AI comments.** Agents post through the owner's GitHub account, so start every AI-written PR comment, review comment and reply with `🤖 AI review:` (reviewer) or `🤖 AI author:` (the implementing agent). Unmarked comments are the owner's, and they take priority.
+- **Severity and rounds:**
+  - Always fix "Important" findings, or explain in the reply why not.
+  - Nits are optional. Fix them when cheap and in scope; otherwise reply "Not changed" with a short reason, or turn them into a follow-up.
+  - At most **one** re-review per PR (`/code-review` after the fixes), and only if the first round had Important findings or the fixes were substantial. More rounds of nits aren't worth the churn.
 
 ## Definition of done
 

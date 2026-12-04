@@ -114,3 +114,9 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 **Decision:** Prettier formats all files, Markdown docs included, and `npm run check` (so CI) fails on unformatted files. Small tooling and docs improvements found while working on a slice (a script, a doc gap, a skill fix) go into that slice's PR and are listed in its summary, rather than in separate PRs.
 **Why:** One formatter for everything means no style discussions and no reformatting noise in later diffs. The owner reviews every PR, so fewer, slightly broader PRs cost less review time than many tiny ones.
 **Consequences:** Feature work outside the issue still goes to Follow-ups (AGENTS.md "Workflow"). The one-time formatting of the docs happened in PR #9.
+
+### D-20 — Follow-ups go to issues, AI comments are marked, review rounds are capped, `main` is protected (2026-12-04)
+
+**Decision:** Follow-ups for a later slice are posted as comments on that slice's issue; unassigned ones go to the roadmap's "Later" list. AI-written PR comments start with `🤖 AI review:` / `🤖 AI author:`. "Important" findings must be fixed or answered; nits are optional; at most one re-review per PR. A ruleset on `main` requires a PR and a green `check` job, with no bypass. See AGENTS.md "Follow-ups and later slices" and "Code review".
+**Why:** The process check after slices 1–2 found that follow-ups lived only in merged PR descriptions, which the next agent doesn't read. It also found that AI comments were indistinguishable from the owner's (agents post through the owner's account), and that PR #9 spent three review rounds on optional nits. The ruleset turns "never push to `main`" from a rule agents follow into one GitHub enforces.
+**Consequences:** Docs-only changes also go through a PR. There's no bypass, because agents use the owner's account, so an owner bypass would also let agents through.

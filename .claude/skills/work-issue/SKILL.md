@@ -83,6 +83,11 @@ A quick self-check before the PR, to catch obvious problems early. It doesn't re
    - The PR attribution footer from your instructions
 3. If a PR for the branch already exists, push to it and update its body instead of opening a new one.
 4. Wait for CI: `gh pr checks --watch`. If it fails, fix it, push, and check again.
+5. **Hand over follow-ups** (see "Follow-ups and later slices" in AGENTS.md):
+   - Post each follow-up that belongs to a later slice as a comment on that slice's issue: `gh issue comment <n> --body-file <file>`, starting with `Follow-up from PR #<pr> (slice $ARGUMENTS):`.
+   - If this PR changed something a later issue's body still assumes, comment on that issue too, saying what changed.
+   - Follow-ups that belong to no slice go into the "Later (unscheduled)" list in `docs/roadmap.md`, committed in this PR.
+   - List in the PR's Follow-ups section where each one went.
 
 **Never merge the PR, push to `main`, or close the issue yourself.** The owner reviews and merges.
 
