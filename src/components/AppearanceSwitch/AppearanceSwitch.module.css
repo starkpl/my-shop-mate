@@ -45,3 +45,11 @@
   background: var(--color-inverse);
   color: var(--color-on-inverse);
 }
+
+/* Wide screens: the switch sits in the narrow sidebar (D-22), so the buttons go below the label.
+   Only from the sidebar's breakpoint, so phones keep the single row. */
+@media (min-width: 60rem) {
+  .section {
+    flex-wrap: wrap;
+  }
+}

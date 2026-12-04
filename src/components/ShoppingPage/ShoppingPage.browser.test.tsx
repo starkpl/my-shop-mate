@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderRoute } from '../../test/renderRoute';
 import { seedLists } from '../../test/seed';
 
-/** Row size and the bar's fill need real layout (jsdom has none). */
+/** Row size and the bar's fill need real layout (happy-dom has none). */
 describe('shopping mode layout (real browser)', () => {
   it('has rows the size of the normal view, and the bar fills by the ticked share', async () => {
     await page.viewport(375, 812);
@@ -63,7 +63,7 @@ describe('shopping mode layout (real browser)', () => {
   });
 });
 
-/** The reorder animation needs the browser's View Transitions API (jsdom has none). */
+/** The reorder animation needs the browser's View Transitions API (happy-dom has none). */
 describe('shopping mode reorder animation (real browser, R11, D-24)', () => {
   afterEach(() => vi.restoreAllMocks());
 

@@ -1,0 +1,41 @@
+/* Phone: no sidebar, and the two wrappers pass RootLayout's full-height column on to the page. */
+.layout,
+.pane {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar {
+  display: none;
+}
+
+/* Wide screens (D-22): the sidebar beside the main pane. The pane scrolls with the page; the
+   sidebar stays in view (sticky) and scrolls its own list. */
+@media (min-width: 60rem) {
+  .layout {
+    display: grid;
+    grid-template-columns: 300px minmax(0, 1fr);
+    align-items: start;
+  }
+
+  .sidebar {
+    display: block;
+    position: sticky;
+    top: env(safe-area-inset-top);
+    height: var(--app-min-height);
+  }
+
+  .pane {
+    min-height: var(--app-min-height);
+    padding-inline: 32px;
+  }
+
+  /* The page itself: a readable width, centred in the pane. */
+  .pane > * {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}

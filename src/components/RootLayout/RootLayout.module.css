@@ -5,3 +5,11 @@
   display: flex;
   flex-direction: column;
 }
+
+/* Wide screens: room for the sidebar and the list side by side (D-22). Pages without the sidebar
+   keep their own narrower column inside it. */
+@media (min-width: 60rem) {
+  .layout {
+    max-width: 1080px;
+  }
+}

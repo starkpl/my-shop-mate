@@ -7,7 +7,7 @@ import { seedLists } from '../../test/seed';
 
 /**
  * Reordering by drag (R14). dnd-kit measures the rows to work out where an item lands, so these
- * tests need real layout (jsdom has none, D-21).
+ * tests need real layout (happy-dom has none, D-21).
  */
 describe('reorder items by dragging (real browser)', () => {
   const itemNames = () =>

@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/renderRoute';
 import { seedLists } from '../../test/seed';
 
-/** The sticky "Start shopping" bar needs real layout (jsdom has none). */
+/** The sticky "Start shopping" bar needs real layout (happy-dom has none). */
 describe('Start shopping bar (real browser)', () => {
   it('never covers a row that gets keyboard focus on a long list (WCAG 2.4.11)', async () => {
     await page.viewport(375, 812);

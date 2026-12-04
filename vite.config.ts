@@ -69,11 +69,12 @@ export default defineConfig({
     env: { TZ: 'Europe/Warsaw' },
     projects: [
       {
-        // Most tests: fast, in jsdom (a simulated DOM, no real layout).
+        // Most tests: fast, in happy-dom (a simulated DOM with CSS and media queries but no real layout,
+        // D-29). src/test/setup.ts gives every test a 375 px phone window.
         extends: true,
         test: {
           name: 'unit',
-          environment: 'jsdom',
+          environment: 'happy-dom',
           exclude: ['**/node_modules/**', '**/*.browser.test.{ts,tsx}'],
         },
       },

@@ -3,17 +3,16 @@ import '@testing-library/jest-dom/vitest';
 import { cleanup } from '@testing-library/react';
 import { afterEach, beforeEach, vi } from 'vitest';
 import { resetData } from './resetData';
+import { setViewportWidth } from './viewport';
 
-// jsdom doesn't implement scrolling; the router calls it on navigation.
+// The router scrolls to the top on navigation. Stubbed so a browser layout test's own scrolling
+// (ListPage.browser.test.tsx) isn't undone by a late scroll reset.
 window.scrollTo = vi.fn();
-// Shopping mode scrolls the all-done banner into view. Stub it only where it's missing (jsdom):
-// this file also runs in the browser project, whose real scrollIntoView a layout test checks.
-if (typeof Element.prototype.scrollIntoView !== 'function') {
-  Element.prototype.scrollIntoView = vi.fn();
-}
 
 // Every test starts with empty storage and collections.
 beforeEach(resetData);
+// Unit tests see a phone by default (the app is mobile-first); a desktop test widens it first.
+beforeEach(() => setViewportWidth(375));
 
 afterEach(() => {
   cleanup();
