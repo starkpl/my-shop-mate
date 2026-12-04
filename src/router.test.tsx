@@ -1,6 +1,6 @@
 import { RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createAppRouter } from './router';
 
 describe('createAppRouter', () => {
@@ -10,9 +10,16 @@ describe('createAppRouter', () => {
     window.location.hash = '';
   });
 
+  // Hash history adds window listeners when it's created; only destroy() removes them.
+  let router: ReturnType<typeof createAppRouter> | undefined;
+  afterEach(() => {
+    router?.history.destroy();
+    router = undefined;
+  });
+
   it('uses hash history: /#/ renders the home route', async () => {
     window.location.hash = '#/';
-    const router = createAppRouter();
+    router = createAppRouter();
 
     render(<RouterProvider router={router} />);
 
