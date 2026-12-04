@@ -24,10 +24,11 @@ If the issue conflicts with the docs, or something is ambiguous, stop and ask in
 
 ```sh
 npm ci              # install (use npm, not yarn/pnpm)
+npx playwright install chromium  # once per machine: headless Chromium for *.browser.test.tsx
 npm run dev         # dev server: http://localhost:5173/my-shop-mate/
 npm run build       # production build (also type-checks)
 npm run preview     # serve the production build (needed to test the PWA)
-npm run test        # Vitest, single run
+npm run test        # Vitest, single run (jsdom tests + browser layout tests)
 npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint
 npm run typecheck   # tsc -b (type-check only, no output)
@@ -68,6 +69,7 @@ Session A:             /steward                         → addresses review com
 - Reviewers check against this file: behaviour must match `docs/product.md`, conventions must match the sections here, and acceptance criteria must match the issue.
 - For high-risk slices, the owner may also run `/code-review ultra <n>` (deep cloud review): slice 1 (sets the patterns for everything) and slice 8 (import replaces all data). Slice 8 also gets `/security-review` (it parses an untrusted file).
 - When addressing review comments, reply to each one: fixed (with the commit) or not changed (with the reason). Don't silently ignore a comment.
+- After replying "fixed", resolve the review thread yourself, if the fix is clearly what the comment asked for. Leave the thread open for the owner when you're unsure, when you replied "not changed", when the reply asks the owner something or mentions them, or when the comment needs a decision from the owner.
 - AI review findings are input, not orders. If a finding contradicts the docs or the issue scope, say so in the reply rather than "fixing" it.
 - **Mark AI comments.** Agents post through the owner's GitHub account, so start every AI-written PR comment, review comment and reply with `🤖 AI review:` (reviewer) or `🤖 AI author:` (the implementing agent). Unmarked comments are the owner's, and they take priority.
 - **Severity and rounds:**
@@ -89,7 +91,7 @@ Session A:             /steward                         → addresses review com
 
 - `src/routes/`: TanStack Router file routes. Keep them thin: read params, compose components. A route file exports only `Route`; its page component lives in `src/components/`. ESLint enforces both: `no-restricted-syntax` rejects any other export, and `react-refresh/only-export-components` flags components defined in a route file.
 - `src/components/`: one component per folder or file: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
-- `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions.
+- `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions. Tests are the one exception: test helpers (`src/test/`) and test assertions may import the collections to seed, reset and inspect data.
 - `src/lib/`: pure TypeScript domain logic, with no React or storage imports, fully unit tested.
 - Don't edit `src/routeTree.gen.ts` by hand (it's generated).
 
@@ -116,6 +118,7 @@ Session A:             /steward                         → addresses review com
 **Tests**
 
 - Vitest + React Testing Library + user-event. Query by role or label text, not by class or test id (unless there's no alternative).
+- Tests run in jsdom, which has no layout. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer jsdom tests for behaviour.
 - Test behaviour, not implementation details. Reset storage and collections between tests.
 - Inject or mock the current date in tests that depend on "today".
 

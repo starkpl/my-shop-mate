@@ -5,7 +5,7 @@ import type { Item, ShoppingList } from './types';
  * The app's two TanStack DB collections, each persisted to its own localStorage key (D-08).
  * Collections are module-level singletons, like Angular root-provided services: every component
  * that queries them shares the same data, and a write in one place updates every live query.
- * Only code in src/data/ imports this file.
+ * Only code in src/data/ imports this file (and tests, to seed, reset and inspect data).
  */
 
 export const listsCollection = createCollection(

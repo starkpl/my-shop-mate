@@ -13,7 +13,7 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 | Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery`     |
 | Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                  |                                     |
 | Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                | No UI framework                     |
-| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   |                                     |
+| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   | Layout tests: Vitest browser mode   |
 | Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier               |                                     |
 | CI / hosting           | GitHub Actions → GitHub Pages                                           |                                     |
 
@@ -50,12 +50,14 @@ Pure functions live in `src/lib/` with no React or storage imports, and are unit
 - `normalizeItemName(name: string): string`: `name.trim().toLowerCase()`; used for duplicate checks only, never for display.
 - `isAlreadyOnList(name: string, items: Item[]): boolean`: duplicate rule R10.
 - `getCurrentListId(lists: ShoppingList[]): string | undefined`.
+- `summarizeLists(lists, items): ListSummary[]`: every list newest first, with its item and checked counts (history screen).
+- `formatListMeta(itemCount, checkedCount): string`: e.g. `"6 items · 2 in the basket"`, `"4 items · all in the basket"`.
 - `formatListDate(listId: string): string`: a list id as a heading, e.g. `"Fri 4 Dec"`.
 
 Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`:
 
 - `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
-- `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `openCurrentList(todayId)` returns the newest list's id, creating today's list only when there are none (slice 2's stopgap for `/`).
+- `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `startTodayList()` is the "New list" action (R1, R2): it ensures today's list and returns its id. `loadCurrentListId()` and `listExists(id)` are for route `beforeLoad`/`loader` checks. `useCurrentListId()` and `useListSummaries()` are live queries (the current list's id; every list newest first with its item counts).
 - `items.ts`: `useListItems(listId)` (a live query, newest first), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`.
 
 ## Routes
@@ -69,7 +71,11 @@ File-based routes with TanStack Router, using **hash history** (`/#/lists/2026-1
 | `/lists/$listId`      | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home.                                                                                |
 | `/lists/$listId/shop` | Shopping mode (R11, R12): tick-only view of one list, with no add/delete/copy. "Done" goes back to `/lists/$listId`. Only for the current list: a previous `$listId` redirects to `/lists/$listId`. Unknown `$listId` shows the same not-found message. |
 
-The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`.
+The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`. It's on the empty state, the All lists header and the current list's header.
+
+- `/` decides in `beforeLoad`: with lists, it throws `redirect` (with `replace`) to the current list; otherwise its component, the empty state, renders.
+- `/lists/$listId` checks in its `loader` that the list exists and throws `notFound()` if not. The page reads the data itself with live queries; the loader doesn't pass data down.
+- The root route has a `notFoundComponent` (any unknown URL) and an `errorComponent` (a route threw, e.g. storage is full or blocked).
 
 ## Folder layout
 
@@ -88,11 +94,11 @@ src/
   data/                 # TanStack DB collections, types, query/mutation hooks
   lib/                  # pure domain logic + unit tests
   styles/               # global CSS, CSS variables (theme)
-  test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test)
+  test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test), seedLists()
 public/                 # PWA icons, static assets
 ```
 
-Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
+Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (jsdom, almost every test) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`; the browser project sets the same zone in Playwright's `timezoneId`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
 
 ## Offline and PWA
 

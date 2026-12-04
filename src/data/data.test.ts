@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
 import { itemsCollection, listsCollection } from './collections';
 import { addItem, deleteItem, toggleItem } from './items';
-import { ensureList, openCurrentList } from './lists';
+import { ensureList, listExists, loadCurrentListId, startTodayList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
 
@@ -26,19 +26,31 @@ describe('data layer', () => {
     expect(localStorage.getItem('msm:schemaVersion')).toBe('7');
   });
 
-  it("openCurrentList creates today's list only when there are no lists", async () => {
-    expect(await openCurrentList('2026-12-04')).toBe('2026-12-04');
-    expect(listsCollection.size).toBe(1);
+  it("startTodayList creates today's list once and returns its id", async () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 23, 30));
+    await ensureList('2026-11-28');
+
+    expect(await startTodayList()).toBe('2026-12-04');
+    expect(await startTodayList()).toBe('2026-12-04');
+    expect(listsCollection.size).toBe(2);
     expect(localStorage.getItem('msm:schemaVersion')).toBe('1');
   });
 
-  it('openCurrentList returns the newest list and creates nothing', async () => {
-    await ensureList('2026-11-28');
-    await ensureList('2026-12-01');
+  it('loadCurrentListId returns the newest list, or undefined with none, and creates nothing', async () => {
+    expect(await loadCurrentListId()).toBeUndefined();
+    expect(listsCollection.size).toBe(0);
 
-    expect(await openCurrentList('2026-12-04')).toBe('2026-12-01');
+    await ensureList('2026-12-01');
+    await ensureList('2026-11-28');
+    expect(await loadCurrentListId()).toBe('2026-12-01');
     expect(listsCollection.size).toBe(2);
-    expect(listsCollection.has('2026-12-04')).toBe(false);
+  });
+
+  it('listExists tells known list ids from unknown ones', async () => {
+    await ensureList('2026-12-01');
+    expect(await listExists('2026-12-01')).toBe(true);
+    expect(await listExists('2026-12-02')).toBe(false);
   });
 
   it('addItem trims the name, ignores blanks and persists', async () => {

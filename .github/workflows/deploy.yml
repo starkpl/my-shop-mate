@@ -26,6 +26,8 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Headless Chromium for the browser-mode layout tests (*.browser.test.tsx, D-21).
+      - run: npx playwright install --with-deps chromium
       # Never deploy a commit that fails the checks (D-13).
       - run: npm run check
       - run: npm run build

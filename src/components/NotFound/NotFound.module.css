@@ -1,0 +1,11 @@
+.home {
+  min-height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  border: 1.5px solid var(--color-text);
+  border-radius: var(--radius-small);
+  color: var(--color-text);
+  font-weight: 600;
+  text-decoration: none;
+}
