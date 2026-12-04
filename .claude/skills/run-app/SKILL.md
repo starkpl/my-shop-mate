@@ -39,6 +39,6 @@ Check that text is readable and nothing uses a hard-coded colour that only works
 
 ## 5. Clean up
 
-- `browser_close`, then stop the server (`pkill -f vite`).
+- `browser_close`, then stop the server you started: stop its background task (by task id), not with a broad `pkill -f vite`, which would also kill the owner's own dev servers and `vitest --watch`. If you must use a pattern, narrow it to this repo: `pkill -f "$PWD/node_modules/.bin/vite"`.
 - `.playwright-mcp/` is gitignored. Never commit screenshots.
 - In the PR's "How I verified it", say what you checked, at which size, and in which themes.
