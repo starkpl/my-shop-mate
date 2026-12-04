@@ -54,4 +54,14 @@ describe('home route /', () => {
 
     expect(router.history.length).toBe(1);
   });
+
+  it('moves on from the empty state when a list appears (e.g. created in another tab)', async () => {
+    const { router } = renderRoute('/');
+    await screen.findByRole('heading', { level: 1, name: 'No lists yet' });
+
+    await seedLists({ '2026-12-04': ['Milk'] });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/lists/2026-12-04');
+  });
 });

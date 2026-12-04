@@ -102,4 +102,5 @@ Technical follow-ups:
 - **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
 - **Error screen design:** the root `errorComponent` (storage full or blocked) has no design on the canvas yet; it reuses the empty-state layout. From slice 3.
 - **Failed storage writes:** a failed localStorage write currently rolls back silently. Slice 3's "New list" button has the same gap: a failed create is an unhandled rejection in its click handler, which the root error screen doesn't catch. Show an error message, which needs a small design. From PR #10.
+- **Today older than the newest list:** "New list" always creates today's local date. If a list has a later date (the phone's clock was wrong, or after travelling west across time zones), the new list isn't the current one, so it opens as "Previous list". Decide whether R2 should say something about this. From slice 3.
 - **Same-millisecond items:** two items with the same `createdAt` have no defined order. This can't happen by typing; revisit if imports or bulk copy ever create items in a batch. From PR #10.

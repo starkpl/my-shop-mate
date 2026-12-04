@@ -89,7 +89,7 @@ Session A:             /steward                         → addresses review com
 
 - `src/routes/`: TanStack Router file routes. Keep them thin: read params, compose components. A route file exports only `Route`; its page component lives in `src/components/`. ESLint enforces both: `no-restricted-syntax` rejects any other export, and `react-refresh/only-export-components` flags components defined in a route file.
 - `src/components/`: one component per folder or file: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
-- `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions.
+- `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions. Tests are the one exception: test helpers (`src/test/`) and test assertions may import the collections to seed, reset and inspect data.
 - `src/lib/`: pure TypeScript domain logic, with no React or storage imports, fully unit tested.
 - Don't edit `src/routeTree.gen.ts` by hand (it's generated).
 

@@ -1,8 +1,18 @@
+import { Navigate } from '@tanstack/react-router';
+import { useCurrentListId } from '../../data/lists';
 import { NewListButton } from '../NewListButton/NewListButton';
 import { StatusPage } from '../StatusPage/StatusPage';
 
 /** Shown on `/` when there are no lists yet (R3). */
 export function EmptyState() {
+  // The route's beforeLoad only decides once. If a list appears while this screen is open (e.g.
+  // created in another tab), the live query sees it and we move on to it.
+  const currentListId = useCurrentListId();
+  if (currentListId !== undefined) {
+    // <Navigate> navigates when rendered: the declarative form of navigate(), for use in render.
+    return <Navigate to="/lists/$listId" params={{ listId: currentListId }} replace />;
+  }
+
   return (
     <StatusPage
       icon={
