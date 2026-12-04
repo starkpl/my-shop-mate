@@ -60,10 +60,10 @@
 }
 
 /* While the sticky bar is shown, keep its height free when the browser scrolls a focused row
-   into view, so the bar never covers it (WCAG 2.4.11). 88 px = the bar's 16 + 56 + 16. The page
-   scrolls the document, hence `html`. */
+   into view, so the bar never covers it (WCAG 2.4.11). 88 px = the bar's 16 + 56 + 16, plus the
+   home indicator's inset. The page scrolls the document, hence `html`. */
 :global(html):has(.shopBar) {
-  scroll-padding-bottom: 88px;
+  scroll-padding-bottom: calc(88px + env(safe-area-inset-bottom));
 }
 
 /* "Start shopping": at the bottom of the screen on a short list, and kept in view (sticky) while a
@@ -72,9 +72,10 @@
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  /* Cancels the page's bottom padding; the bar brings its own. */
-  margin-bottom: -16px;
-  padding: 16px;
+  /* Cancels the page's bottom padding and the body's safe-area padding, so the bar reaches the
+     bottom edge of the screen. Its own bottom padding keeps the button above the home indicator. */
+  margin-bottom: calc(-16px - env(safe-area-inset-bottom));
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
   background: var(--color-bg);
 }
 

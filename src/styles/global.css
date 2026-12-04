@@ -23,9 +23,21 @@ html {
   text-size-adjust: 100%;
 }
 
+/*
+ * Safe areas: with `viewport-fit=cover` (index.html) the installed app draws under the notch, the
+ * status bar and the home indicator. The body's padding keeps the content clear of them; the
+ * insets are 0 on screens without them. Full-height pages use --app-min-height instead of 100dvh,
+ * so they fill the space between the insets without making the page scroll.
+ */
+:root {
+  --app-min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+}
+
 body {
   margin: 0;
   min-height: 100dvh;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-body);
