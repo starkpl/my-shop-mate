@@ -1,5 +1,5 @@
 import { addItem, deleteItem, toggleItem, useListItems } from '../../data/items';
-import { formatListDate, todayListId } from '../../lib/dates';
+import { formatListDate } from '../../lib/dates';
 import { AddItemForm } from '../AddItemForm/AddItemForm';
 import { ItemRow } from '../ItemRow/ItemRow';
 import styles from './ListView.module.css';
@@ -23,7 +23,6 @@ export function ListView({ listId }: ListViewProps) {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        {listId === todayListId() && <p className={styles.eyebrow}>Today</p>}
         <h1>{formatListDate(listId)}</h1>
       </header>
 

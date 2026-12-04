@@ -41,7 +41,6 @@ describe('home route (slice 2 stopgap: opens the current list)', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
-    expect(screen.queryByText('Today')).not.toBeInTheDocument();
     expect(localStorage.getItem('msm:lists')).not.toContain('2026-12-07');
   });
 });
