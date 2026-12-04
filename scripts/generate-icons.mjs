@@ -2,6 +2,7 @@
 // layout tests already use (no image library needed). Run `npm run icons` after changing the SVG,
 // then commit the PNGs.
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 
 const svg = await readFile(new URL('../public/favicon.svg', import.meta.url), 'utf8');
@@ -29,7 +30,7 @@ try {
     // Fails loudly if the SVG is invalid, instead of saving a broken-image placeholder.
     await page.locator('img').evaluate((img) => img.decode());
     await page.screenshot({
-      path: new URL(`../public/${file}`, import.meta.url).pathname,
+      path: fileURLToPath(new URL(`../public/${file}`, import.meta.url)),
       omitBackground: !opaque,
     });
     await page.close();
