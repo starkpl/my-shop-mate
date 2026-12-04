@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { useListSummaries } from '../../data/lists';
 import { AppearanceSwitch } from '../AppearanceSwitch/AppearanceSwitch';
 import { ListLinks } from '../ListLinks/ListLinks';
@@ -10,11 +11,15 @@ import styles from './Sidebar.module.css';
  */
 export function Sidebar() {
   const summaries = useListSummaries();
+  const titleId = useId();
 
+  // <aside> is a landmark ("complementary"), so screen-reader users can jump to the sidebar.
   return (
-    <div className={styles.sidebar}>
+    <aside className={styles.sidebar} aria-labelledby={titleId}>
       <div className={styles.header}>
-        <h2 className={styles.title}>Lists</h2>
+        <h2 id={titleId} className={styles.title}>
+          Lists
+        </h2>
         <NewListButton variant="outline" />
       </div>
       {/* Scrolls on its own when there are many lists; the header and the switch stay put. */}
@@ -24,6 +29,6 @@ export function Sidebar() {
       <div className={styles.appearance}>
         <AppearanceSwitch />
       </div>
-    </div>
+    </aside>
   );
 }
