@@ -66,7 +66,7 @@ Set up the empty app with all tooling, so later slices only add features.
 
 - Route `/lists/$listId/shop` as in architecture.md, reached from a "Start shopping" button on the **current** list's view, and left with "Done".
 - Current list only: no button on previous lists, and `/lists/<previous id>/shop` redirects to that list's normal view.
-- Shows the date, a progress line/bar ("X of Y in the basket") and the items with larger rows. Tapping toggles checked. No add, delete or copy controls.
+- Shows the date, a progress line/bar ("X of Y in the basket") and the items (rows the same size as the normal view since D-26). Tapping toggles checked. No add, delete or copy controls.
 - A message when every item is checked.
 - Follows the "Shopping mode" screen in the [design canvas](design.md).
 

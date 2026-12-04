@@ -1,18 +1,17 @@
 .row {
-  border-bottom: 1px solid var(--color-divider);
+  margin-top: -1px;
+  border-top: 1px solid var(--color-divider);
 }
 
-.row:last-child {
-  border-bottom: 0;
-}
-
-/* The same size as the normal row (ItemRow): 56 px with the 17 px body text, so as many items fit
-   on the screen in the shop as at home (R11). 55 px plus the row's 1 px divider makes 56. */
+/* The same size as the normal row (ItemRow), so as many items fit on the screen in the shop as at
+   home (R11, D-26): 56 px with the 17 px body text. Like ItemRow, each row draws the divider above
+   itself and moves up 1 px onto the row before (the list card clips the first row's line), so rows
+   are 56 px apart, and a wrapped name grows the row exactly as in the normal view. */
 .label {
   display: flex;
   align-items: center;
   gap: 14px;
-  min-height: 55px;
+  min-height: 56px;
   padding: 8px 16px;
   cursor: pointer;
   overflow-wrap: anywhere;

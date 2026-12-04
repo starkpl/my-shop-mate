@@ -7,8 +7,9 @@ type ShoppingItemRowProps = {
 };
 
 /**
- * One item in shopping mode (R11): a row the size of the normal one, whose only action is ticking. There is
- * deliberately no delete or copy button, so nothing can be removed by accident in the shop.
+ * One item in shopping mode (R11): a row the size of the normal one, whose only action is ticking.
+ * There is deliberately no delete or copy button, so nothing can be removed by accident in the
+ * shop.
  */
 export function ShoppingItemRow({ item, onToggle }: ShoppingItemRowProps) {
   return (

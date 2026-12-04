@@ -94,9 +94,11 @@
   background: var(--color-surface);
 }
 
+/* Draws its line above, as the rows do (ShoppingItemRow); the line below is the next row's. */
 .divider {
+  margin-top: -1px;
   padding: 20px 16px 8px;
-  border-bottom: 1px solid var(--color-divider);
+  border-top: 1px solid var(--color-divider);
 }
 
 /* The app's section-label style (as ListPage's eyebrow), quiet next to the items. */
