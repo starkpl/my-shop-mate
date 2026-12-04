@@ -40,6 +40,7 @@ npm run check       # lint + typecheck + format:check + test; must pass before y
 ## Workflow
 
 - In Claude Code, `/work-issue <number>` runs this whole workflow (see `.claude/skills/work-issue/SKILL.md`).
+- New slices are added with `/new-slice <short brief>` (see `.claude/skills/new-slice/SKILL.md`): it settles open choices with the owner, creates the issue from the slice template and opens a docs PR (requirement, roadmap, decision).
 - One issue → one branch → one PR. Branch name: `issue/<number>-<short-slug>`, e.g. `issue/3-new-list`.
 - Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them. Exception: small tooling or docs improvements found along the way (a script, a doc gap, a skill fix) go into the same PR and are listed in its summary, rather than a separate PR.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
