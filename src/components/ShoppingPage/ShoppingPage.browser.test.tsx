@@ -115,4 +115,72 @@ describe('shopping mode reorder animation (real browser, R11, D-24)', () => {
     await expect.poll(() => rowSlides().length).toBe(0);
     expect(milk).toHaveFocus();
   });
+
+  /**
+   * Records each view transition React starts (and the scroll position when it started, before
+   * React's update runs), so a test can wait on its phases.
+   */
+  const recordTransitions = () => {
+    const transitions: { transition: ViewTransition; scrollAtStart: number }[] = [];
+    const start = document.startViewTransition.bind(document);
+    vi.spyOn(document, 'startViewTransition').mockImplementation((options) => {
+      const transition = start(options);
+      transitions.push({ transition, scrollAtStart: window.scrollY });
+      return transition;
+    });
+    return transitions;
+  };
+
+  it('during the slide, a tap on a row that is not moving reaches its checkbox', async () => {
+    const user = userEvent.setup();
+    await page.viewport(375, 812);
+    await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'] });
+    const transitions = recordTransitions();
+    renderRoute('/lists/2026-12-04/shop');
+
+    // Eggs is last, so ticking it moves only Eggs (below the new label); Milk stays put.
+    await user.click(await screen.findByRole('checkbox', { name: 'Eggs' }));
+    await expect.poll(() => transitions.length, { timeout: 2000 }).toBe(1);
+    await transitions[0]?.transition.ready;
+    expect(rowSlides().length).toBeGreaterThan(0);
+
+    // Mid-slide, the point over Milk's checkbox must hit that checkbox, not the transition's
+    // overlay (which takes every tap by default). Rows that are sliding themselves can't be hit
+    // until they land (browser behaviour); that's not tested here.
+    const milk = screen.getByRole('checkbox', { name: 'Milk' });
+    const box = milk.getBoundingClientRect();
+    expect(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)).toBe(milk);
+  });
+
+  it('on a long list, the scroll to the banner after the move does not jump at the end', async () => {
+    const user = userEvent.setup();
+    await page.viewport(375, 812);
+    const names = Array.from({ length: 15 }, (_, index) => `Item ${index + 1}`);
+    await seedLists({ '2026-12-04': names });
+    const transitions = recordTransitions();
+    // No scroll anchoring (as in Safari), so the page itself doesn't follow the banner down when
+    // the label appears: the page's own scroll effect has to.
+    document.documentElement.style.overflowAnchor = 'none';
+    document.body.style.overflowAnchor = 'none';
+    renderRoute('/lists/2026-12-04/shop');
+    await screen.findByRole('checkbox', { name: 'Item 1' });
+
+    // Tick everything quickly: the banner scrolls into view, then the delayed move adds the
+    // "In the basket" label above it, which pushes it down.
+    for (const name of names) await user.click(screen.getByRole('checkbox', { name }));
+    await expect.poll(() => transitions.length, { timeout: 2000 }).toBe(1);
+    const { transition, scrollAtStart } = transitions[0] ?? {};
+    await transition?.updateCallbackDone;
+    // The label pushed the banner down, and the page scrolled to it during React's commit,
+    // before the browser captured the new state for the slide.
+    const scrollWhenCaptured = window.scrollY;
+    expect(scrollWhenCaptured).toBeGreaterThan(scrollAtStart ?? Infinity);
+    await transition?.finished;
+    // Any scroll happened before the new snapshot, so the slide ends where the page is.
+    expect(window.scrollY).toBe(scrollWhenCaptured);
+    const banner = screen.getByText('Everything’s in the basket');
+    expect(banner.getBoundingClientRect().bottom).toBeLessThanOrEqual(812);
+    document.documentElement.style.overflowAnchor = '';
+    document.body.style.overflowAnchor = '';
+  });
 });

@@ -1,5 +1,12 @@
 import { Link, Navigate, getRouteApi } from '@tanstack/react-router';
-import { ViewTransition, startTransition, useEffect, useRef, useState } from 'react';
+import {
+  ViewTransition,
+  startTransition,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from 'react';
 import { toggleItem, useListItems } from '../../data/items';
 import { useCurrentListId } from '../../data/lists';
 import type { Item } from '../../data/types';
@@ -118,8 +125,12 @@ export function ShoppingPage() {
   // everything becomes ticked, and again when the delayed move lands (`inBasket.length`), because
   // the "In the basket" label can appear then and push the banner back below the fold.
   // `nearest` doesn't move the page if the banner is already visible.
+  // A layout effect, not a plain one: it runs inside React's commit, so when that commit is the
+  // animated move, the scroll happens before the browser captures the new state. A plain effect
+  // would scroll mid-slide, and the page would jump when the slide ends (in browsers without
+  // scroll anchoring, such as Safari).
   const bannerRef = useRef<HTMLDivElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (allDone) bannerRef.current?.scrollIntoView({ block: 'nearest' });
   }, [allDone, inBasket.length]);
 
