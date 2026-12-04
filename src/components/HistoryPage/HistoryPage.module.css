@@ -1,7 +1,7 @@
 .page {
+  min-height: var(--app-min-height);
   display: flex;
   flex-direction: column;
-  padding-bottom: 24px;
 }
 
 .header {
@@ -97,4 +97,10 @@
 .chevron {
   flex-shrink: 0;
   color: var(--color-text-checked);
+}
+
+/* At the bottom of the screen on a short list, after the last list on a long one. */
+.appearance {
+  margin-top: auto;
+  padding-top: 8px;
 }

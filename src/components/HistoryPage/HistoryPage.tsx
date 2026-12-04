@@ -2,10 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { useListSummaries } from '../../data/lists';
 import { formatListDate } from '../../lib/dates';
 import { formatListMeta } from '../../lib/lists';
+import { AppearanceSwitch } from '../AppearanceSwitch/AppearanceSwitch';
 import { NewListButton } from '../NewListButton/NewListButton';
 import styles from './HistoryPage.module.css';
 
-/** "All lists" (`/lists`, R4): every list newest first, each opening its own page. */
+/**
+ * "All lists" (`/lists`, R4): every list newest first, each opening its own page, and the
+ * Appearance switch (N5) at the bottom.
+ */
 export function HistoryPage() {
   const summaries = useListSummaries();
   // Newest first, so the first one is the current list (D-05).
@@ -78,6 +82,11 @@ export function HistoryPage() {
           </ul>
         </nav>
       )}
+
+      {/* Pushed to the bottom of the screen by its margin (HistoryPage.module.css). */}
+      <div className={styles.appearance}>
+        <AppearanceSwitch />
+      </div>
     </main>
   );
 }

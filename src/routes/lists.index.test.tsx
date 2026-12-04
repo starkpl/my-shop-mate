@@ -94,4 +94,82 @@ describe('history route /lists', () => {
 
     expect(await screen.findByText('No lists yet.')).toBeInTheDocument();
   });
+
+  describe('Appearance switch (N5)', () => {
+    const appearance = async () =>
+      within(await screen.findByRole('region', { name: 'Appearance' }));
+
+    it('is dark by default', async () => {
+      await seedLists({ '2026-12-04': [] });
+      renderRoute('/lists');
+
+      const switcher = await appearance();
+      expect(switcher.getByRole('button', { name: 'Dark' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(switcher.getByRole('button', { name: 'Light' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+    });
+
+    it('switching to Light applies and stores it; Dark switches back', async () => {
+      const user = userEvent.setup();
+      await seedLists({ '2026-12-04': [] });
+      renderRoute('/lists');
+      const switcher = await appearance();
+
+      await user.click(switcher.getByRole('button', { name: 'Light' }));
+
+      expect(switcher.getByRole('button', { name: 'Light' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(switcher.getByRole('button', { name: 'Dark' })).toHaveAttribute(
+        'aria-pressed',
+        'false',
+      );
+      expect(document.documentElement).toHaveAttribute('data-theme', 'light');
+      expect(localStorage.getItem('msm:theme')).toBe('light');
+
+      await user.click(switcher.getByRole('button', { name: 'Dark' }));
+
+      expect(switcher.getByRole('button', { name: 'Dark' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      expect(localStorage.getItem('msm:theme')).toBe('dark');
+    });
+
+    it('shows a stored light theme as selected', async () => {
+      localStorage.setItem('msm:theme', 'light');
+      renderRoute('/lists');
+
+      const switcher = await appearance();
+      expect(switcher.getByRole('button', { name: 'Light' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('falls back to dark when the stored value is invalid', async () => {
+      localStorage.setItem('msm:theme', 'sepia');
+      renderRoute('/lists');
+
+      const switcher = await appearance();
+      expect(switcher.getByRole('button', { name: 'Dark' })).toHaveAttribute(
+        'aria-pressed',
+        'true',
+      );
+    });
+
+    it('is there with no lists too', async () => {
+      renderRoute('/lists');
+
+      expect(await screen.findByText('No lists yet.')).toBeInTheDocument();
+      expect(await appearance()).toBeTruthy();
+    });
+  });
 });
