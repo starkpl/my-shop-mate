@@ -1,0 +1,99 @@
+# AGENTS.md
+
+Instructions for coding agents (and humans) working in this repository.
+
+## Project in brief
+
+MyShopMate is a personal, offline-first, mobile-first grocery list app. It's frontend-only (React + TypeScript + Vite) with data in browser localStorage via TanStack DB, routing by TanStack Router, and offline support through a PWA service worker. It's deployed to GitHub Pages.
+
+The owner is an experienced Angular + TypeScript developer **learning React**. Write idiomatic, modern React that teaches good patterns. Keep it simple: no overengineering.
+
+## Read before you start
+
+1. The GitHub Issue you are working on. It defines scope and acceptance criteria.
+2. [docs/product.md](docs/product.md): behaviour rules (R*/N* ids). **The source of truth for how the app behaves.**
+3. [docs/architecture.md](docs/architecture.md): stack, data model, routes, folder layout.
+4. [docs/decisions.md](docs/decisions.md): why things are the way they are. Don't contradict a decision silently.
+5. [docs/design.md](docs/design.md): where the visual designs live (Claude Design canvas), the design tokens, and how to read or contribute to the canvas. Read it before any UI work.
+
+If the issue conflicts with the docs, or something is ambiguous, stop and ask in the issue/PR rather than guessing.
+
+## Commands
+
+> These are introduced in roadmap slice 1. If a script is missing or different, the `scripts` in `package.json` take precedence; update this section.
+
+```sh
+npm ci              # install (use npm, not yarn/pnpm)
+npm run dev         # dev server
+npm run build       # production build (also type-checks)
+npm run preview     # serve the production build (needed to test the PWA)
+npm run test        # Vitest, single run
+npm run lint        # ESLint
+npm run typecheck   # tsc --noEmit
+npm run format      # Prettier write
+npm run check       # lint + typecheck + test; must pass before you open a PR
+```
+
+## Workflow
+
+- One issue → one branch → one PR. Branch name: `issue/<number>-<short-slug>`, e.g. `issue/3-new-list`.
+- Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them.
+- Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
+- The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner's learning; skip if nothing notable).
+- Never push to `main` directly and never merge PRs. The owner reviews and merges.
+
+## Definition of done
+
+- [ ] All acceptance criteria in the issue are met.
+- [ ] `npm run check` and `npm run build` pass.
+- [ ] New logic has tests: unit tests for `src/lib`, RTL tests for user-visible behaviour.
+- [ ] It works on a narrow mobile viewport (~375 px) with touch-sized targets, in both dark and light themes.
+- [ ] Docs are updated if behaviour, architecture or commands changed. A new or changed decision gets an entry in `docs/decisions.md`. Update the slice status in `docs/roadmap.md`.
+
+## Code conventions
+
+**Structure** (details in architecture.md)
+
+- `src/routes/`: TanStack Router file routes. Keep them thin: read params, compose components.
+- `src/components/`: one component per folder or file: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
+- `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions.
+- `src/lib/`: pure TypeScript domain logic, with no React or storage imports, fully unit tested.
+- Don't edit `src/routeTree.gen.ts` by hand (it's generated).
+
+**React**
+
+- Function components and hooks only. Named exports. Props typed with a `type XxxProps = {...}`.
+- Derive values during render instead of syncing them with `useEffect`. Use effects only for real side effects outside React.
+- Local UI state uses `useState`. Persisted data comes from `useLiveQuery` (via hooks in `src/data/`). The one exception is the theme preference, `useTheme()` in `src/data/theme.ts` (see D-17). No global state library.
+- Don't add `useMemo`/`useCallback` by default; add them only with a reason.
+- Use controlled form inputs, and submit with a `<form onSubmit>` so Enter works.
+
+**TypeScript**
+
+- Strict mode; no `any`, no non-null `!` unless justified with a comment.
+- Prefer `type` over `interface`. Share domain types from `src/data/types.ts`.
+
+**Styling and UI**
+
+- CSS Modules + CSS variables from `src/styles/`. No UI or CSS libraries.
+- Colours only via the theme tokens (`var(--color-…)` from `src/styles/tokens.css`), never hard-coded. Dark is the default theme. Check every UI change in both dark and light.
+- Mobile-first, touch targets ≥ 44 px, no hover-only interactions, base font ≥ 16 px.
+- Semantic, accessible HTML: real `<button>` and `<input type="checkbox">`, labels, `aria-label` on icon-only buttons.
+
+**Tests**
+
+- Vitest + React Testing Library + user-event. Query by role or label text, not by class or test id (unless there's no alternative).
+- Test behaviour, not implementation details. Reset storage and collections between tests.
+- Inject or mock the current date in tests that depend on "today".
+
+**Dependencies**
+
+- Don't add a runtime dependency unless the issue asks for it or you justify it in the PR. Prefer the existing stack (React, TanStack, the browser platform).
+
+## Domain rules agents commonly get wrong
+
+- A list's id **is** its local date `YYYY-MM-DD` (not UTC). There is at most one list per date.
+- The "current list" is derived (the newest id). It's never stored.
+- New items go to the **top** (sort by `createdAt` descending).
+- Duplicate check = `trim()` + case-insensitive, and checked items count. Display the name as typed (trimmed), never lower-cased.
+- The copy button appears only on **previous** lists and is always visible (no hover).

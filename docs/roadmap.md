@@ -1,0 +1,98 @@
+# Roadmap
+
+The app is built in **thin slices**. Each slice is a small, end-to-end, usable increment and maps to one GitHub Issue (or a few, if it turns out large). Slices are delivered in order; each one assumes the previous ones are merged.
+
+Requirement ids (R*, N*) refer to [product.md](product.md).
+
+| # | Slice | Covers | Status |
+|---|---|---|---|
+| 1 | Project scaffold, CI and deploy | — | Not started |
+| 2 | A single list: add, tick, delete (persisted) | R3 (partly), R6, R7, R8 | Not started |
+| 3 | Multiple lists and navigation | R1, R2, R3, R4, R5 | Not started |
+| 4 | Copy item from a previous list | R9, R10 | Not started |
+| 5 | Shopping mode | R11, R12 | Not started |
+| 6 | Light/dark theme switch | N5 | Not started |
+| 7 | Offline and installable (PWA) | N1, N2 | Not started |
+| 8 | Export / import JSON file | Future idea | Not started |
+
+---
+
+## 1. Project scaffold, CI and deploy
+
+Set up the empty app with all tooling, so later slices only add features.
+
+- Vite + React + TypeScript (strict), following the folder layout in [architecture.md](architecture.md).
+- TanStack Router with the file-based plugin and hash history; a root route and a placeholder home page.
+- `src/styles/tokens.css` with **both** theme token sets from [design.md](design.md#design-tokens), and `<html data-theme="dark">` hard-coded for now. From here on every component uses only the CSS variables. Fonts are self-hosted so they work offline.
+- ESLint, Prettier, Vitest + RTL (jsdom) with one example test.
+- npm scripts: `dev`, `build`, `preview`, `test`, `test:watch`, `lint`, `typecheck`, `format`, `check` (runs lint + typecheck + test).
+- GitHub Actions: checks on PRs; checks + build + deploy to GitHub Pages on `main`.
+- Update README "Getting started" and the AGENTS.md commands if anything differs.
+
+**Done when:** the placeholder page is live on GitHub Pages and CI is green.
+
+## 2. A single list: add, tick, delete
+
+- TanStack DB collections for `lists` and `items` (localStorage), types from the data model.
+- `src/lib` domain functions with unit tests (`todayListId`, `normalizeItemName`, …).
+- Opening the app ensures today's list exists and shows it.
+- Add item (top of list, trimmed, empty ignored), toggle checked, delete.
+- Data survives a page reload.
+
+**Done when:** I can use it as a basic shopping list on my phone.
+
+## 3. Multiple lists and navigation
+
+- Routes `/`, `/lists`, `/lists/$listId` as in architecture.md. `/` goes to the current (newest) list or shows the empty state.
+- "New list" action with the one-list-per-date rule (navigates if today's list exists).
+- History view (newest first), easy navigation between current and previous lists; previous lists are fully editable.
+- Not-found state for unknown list ids.
+- The app no longer auto-creates today's list on open (that was slice 2's stopgap); creating is explicit via "New list".
+
+**Done when:** I can start a new trip's list and browse/edit old ones.
+
+## 4. Copy item from a previous list
+
+- On a previous list, each item shows a visible copy button.
+- Copy adds an unchecked item to the current list, unless a matching name is already there (trim + case-insensitive). In that case it's a no-op, and the button shows an "already on current list" state.
+- No copy button on the current list itself.
+
+**Done when:** re-adding an old item takes one tap and never creates duplicates.
+
+## 5. Shopping mode
+
+- Route `/lists/$listId/shop` as in architecture.md, reached from a "Start shopping" button on the **current** list's view, and left with "Done".
+- Current list only: no button on previous lists, and `/lists/<previous id>/shop` redirects to that list's normal view.
+- Shows the date, a progress line/bar ("X of Y in the basket") and the items with larger rows. Tapping toggles checked. No add, delete or copy controls.
+- A message when every item is checked.
+- Follows the "Shopping mode" screen in the [design canvas](design.md).
+
+**Done when:** in the shop I see only my items and can tick them without hitting delete by accident.
+
+## 6. Light/dark theme switch
+
+- The "Appearance" Dark / Light switch on the All lists screen, as in the design canvas (two buttons with `aria-pressed`).
+- `src/data/theme.ts`: `useTheme()` via `useSyncExternalStore` and `setTheme()`, storing `myshopmate.theme` in localStorage. Missing or invalid = dark.
+- Inline script in `index.html` applies the stored theme before first paint (no flash). `<meta name="theme-color">` follows the theme.
+- Tests: default is dark; switching updates `data-theme` and persists across a reload.
+
+**Done when:** I can switch to light and back, the choice survives a reload, and dark is what a fresh install shows.
+
+## 7. Offline and installable (PWA)
+
+- `vite-plugin-pwa`: precached app shell, auto-update, web app manifest, icons.
+- `navigator.storage.persist()` on start.
+- Manual check on a phone: install to home screen, enable airplane mode, open the app, and everything works.
+
+**Done when:** the app opens and works in the shop with no signal.
+
+## 8. Export / import JSON file
+
+- Export all lists and items to a downloadable `.json` file (including `schemaVersion`).
+- Import a file: validate it, then replace all local data (with a confirmation prompt).
+
+**Done when:** I can move my data to another browser.
+
+## Later (unscheduled)
+
+Google Drive export/import (one-way), read-only previous lists, deleting lists, duplicate hint while typing. See [product.md](product.md#future-ideas-not-in-scope-now).

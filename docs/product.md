@@ -1,0 +1,68 @@
+# Product
+
+## Background
+
+I keep my weekly grocery list in a notes app on my phone. During the week I add things I need; in the shop I go through the list and tick off what's in the basket. Sometimes I scroll down through previous shopping trips to remind myself of things I bought before and might need again.
+
+## Problems with the current approach
+
+1. **No offline access.** The notes app needs a connection to start. Deep inside a shop there is often no signal, and the list won't open.
+2. **Everything is on one page.** All shopping trips live in a single long note. I want to start a fresh list easily and still reach the old ones.
+3. **Re-adding items is tedious.** When I see something on an old list that I need again, I have to retype it at the top of the current list. I want a one-tap "copy to current list".
+
+## Goals
+
+- Works fully offline, including starting the app with no network.
+- Mobile-first, used one-handed in a shop. Desktop is a bonus.
+- Very simple, minimalistic UI: the list and its items are the most important part and must be easy to read.
+- Personal use only: a single user, no accounts, no backend.
+
+## Glossary
+
+| Term | Meaning |
+|---|---|
+| **List** | One shopping trip's list, identified by its date (`YYYY-MM-DD`, local time). |
+| **Current list** | The newest list, i.e. the one with the latest date. |
+| **Previous list** | Any list that is not the current list. |
+| **Item** | One product on a list, e.g. "milk". It has a name and a checked state. |
+| **Checked** | The item is already in the basket. |
+
+## Requirements
+
+### Lists
+
+- **R1 — Create a new list.** One tap creates a list for today's date. A list has no name; the date is its identifier.
+- **R2 — One list per date.** If a list for today already exists, "new list" does not create anything; it just navigates to today's list. Multiple lists on the same date are not supported.
+- **R3 — Current list = newest.** The app opens on the current list. If no list exists yet, it shows an empty state with a "new list" action.
+- **R4 — Move between lists.** It's easy to move between the current list and previous lists (e.g. a history view listing all lists, newest first).
+- **R5 — Previous lists are editable.** For now, previous lists support every action the current list does. (Making them read-only may come later.)
+
+### Items
+
+- **R6 — Add an item.** A text input adds an item to the list being viewed. New items appear at the **top** of the list. Empty or whitespace-only names are ignored. Names are trimmed before saving.
+- **R7 — Tick an item.** Tapping an item toggles checked/unchecked, like a TODO list. Checked items are visibly distinct (e.g. struck through) and stay in place.
+- **R8 — Delete an item.** Each item can be deleted.
+- **R9 — Copy an item to the current list.** On a previous list, every item has a **visible** copy button (no hover, since this is a touch-first app). Copying adds a new, unchecked item with the same name to the current list.
+- **R10 — No duplicates when copying.** If the current list already contains an item with the same name, the copy does nothing and the UI shows that the item is already there (e.g. the copy button shows a "done" state). Names match when they are equal **after trimming whitespace and ignoring case** (`" Milk"` equals `"milk"`). Checked and unchecked items both count as already there.
+
+### Shopping mode
+
+- **R11 — Focused shopping mode.** The **current list** can be opened in a shopping mode for use in the shop. Previous lists have no shopping mode. It shows only the list's date, the items and how many are ticked ("2 of 6 in the basket"). Tapping an item toggles it, as in R7. There are no controls to add, delete or copy items. Rows and text are larger than in the normal view. Checked items stay in place. When every item is checked, the screen says so.
+- **R12 — Entering and leaving.** The current list's view has a "Start shopping" button (previous lists don't). Shopping mode has a "Done" button that goes back to the normal list view. Shopping mode has its own URL, so a reload keeps you in it and the browser's back button leaves it.
+
+### Non-functional
+
+- **N1 — Offline.** After the first visit the app loads and works with no network.
+- **N2 — Installable.** It can be added to the phone's home screen (PWA). This also helps stop the browser from deleting stored data.
+- **N3 — Local data.** All data stays in the browser. Nothing is sent anywhere.
+- **N4 — Readable.** Large tap targets, good contrast, a comfortable font size on a phone.
+- **N5 — Dark and light themes.** The app has a dark theme and a light theme. **Dark is the default** on first launch, whatever the phone's system setting. An "Appearance" switch (Dark / Light) on the All lists screen changes the theme straight away, and the choice is remembered on the device. The app never flashes the wrong theme while starting.
+
+## Future ideas (not in scope now)
+
+- Export all data to a JSON file and import it back (e.g. in another browser). Planned as the last roadmap slice.
+- Automatic export to Google Drive and import from it. One-way only, no two-way sync.
+- Read-only previous lists.
+- Deleting whole lists.
+- Duplicate detection while typing a new item (not only when copying).
+- Keep the screen awake while shopping mode is open (Screen Wake Lock API).
