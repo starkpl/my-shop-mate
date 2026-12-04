@@ -1,6 +1,6 @@
 import { RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAppRouter } from './router';
 
 describe('createAppRouter', () => {
@@ -8,6 +8,8 @@ describe('createAppRouter', () => {
   // (hooks run in reverse order), so the still-mounted router would react to the hash change.
   beforeEach(() => {
     window.location.hash = '';
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 12, 0));
   });
 
   // Hash history adds window listeners when it's created; only destroy() removes them.
@@ -15,6 +17,7 @@ describe('createAppRouter', () => {
   afterEach(() => {
     router?.history.destroy();
     router = undefined;
+    vi.useRealTimers();
   });
 
   it('uses hash history: /#/ renders the home route', async () => {
@@ -23,7 +26,7 @@ describe('createAppRouter', () => {
 
     render(<RouterProvider router={router} />);
 
-    expect(await screen.findByRole('heading', { name: 'MyShopMate' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Fri 4 Dec' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/');
   });
 });
