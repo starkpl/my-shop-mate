@@ -72,7 +72,7 @@ Set up the empty app with all tooling, so later slices only add features.
 ## 6. Light/dark theme switch
 
 - The "Appearance" Dark / Light switch on the All lists screen, as in the design canvas (two buttons with `aria-pressed`).
-- `src/data/theme.ts`: `useTheme()` via `useSyncExternalStore` and `setTheme()`, storing `myshopmate.theme` in localStorage. Missing or invalid = dark.
+- `src/data/theme.ts`: `useTheme()` via `useSyncExternalStore` and `setTheme()`, storing `msm:theme` in localStorage. Missing or invalid = dark.
 - Inline script in `index.html` applies the stored theme before first paint (no flash). `<meta name="theme-color">` follows the theme.
 - Tests: default is dark; switching updates `data-theme` and persists across a reload.
 

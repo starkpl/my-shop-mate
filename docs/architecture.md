@@ -98,7 +98,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
 
 - All colours are CSS custom properties defined in `src/styles/tokens.css`, two sets: `:root, [data-theme="dark"] { … }` (dark, the default) and `[data-theme="light"] { … }`. Token names and values are in [design.md](design.md#design-tokens). Components use only `var(--color-…)`, never hard-coded colours, so a component never needs to know which theme is active.
 - The active theme is the `data-theme` attribute on `<html>`, plus `color-scheme: dark | light` so native controls (checkboxes, scrollbars, inputs) match.
-- The choice is stored in a plain localStorage key, `myshopmate.theme` (`"dark"` | `"light"`; missing = dark).
+- The choice is stored in a plain localStorage key, `msm:theme` (`"dark"` | `"light"`; missing = dark).
 - **No flash on start:** a tiny inline `<script>` in `index.html` reads the key and sets `data-theme` before the first paint, before React loads.
 - `src/data/theme.ts` is the only code that touches that key. It exports `useTheme()` (built on `useSyncExternalStore`, so every component sees the same value) and `setTheme(theme)`, which writes the key, updates `data-theme` and updates `<meta name="theme-color">`.
 - The manifest's `theme_color` / `background_color` use the dark values.
