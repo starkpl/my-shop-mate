@@ -59,15 +59,19 @@ The next agent reads its issue, including the comments, but not old PRs. So a fo
 
 ## Code review
 
-Every PR gets an AI review from a **different session** than the one that wrote the code, and then the owner's review. The owner's merge is the only approval.
+Every PR gets an AI review from a **fresh subagent** that didn't write the code, and then the owner's review. The owner's merge is the only approval.
 
 ```
-Session A (author):    /work-issue <n>                  → implements, self-checks (/code-review medium --fix), opens PR, CI green
-Session B (reviewer):  /code-review high <n> --comment  → fresh-context review, findings posted as inline PR comments
-Owner:                 reviews the PR and the AI comments, adds own comments
-Session A:             /steward                         → addresses review comments and CI failures until the owner merges
+/work-issue <n>  → implements; a fresh reviewer subagent reviews the branch; the author fixes what the docs settle;
+                   opens the PR with inline comments only where the owner must decide; CI green
+Owner:             replies to each decision comment, or resolves it to keep the PR as it is; adds own comments
+/steward         → (same session) applies the answers, addresses CI failures, until the owner merges
 ```
 
+- The reviewer is spawned with the Agent tool as a `general-purpose` agent, never a `fork`, so it has none of the author's context. It runs `/code-review high` on the branch and labels each finding **fix** (the docs, the issue or the conventions settle it, or it's a plain bug) or **decision** (the owner has to choose). Details are in `.claude/skills/work-issue/SKILL.md`, Phase 7.
+- The PR description's **Review** section lists every finding and what happened to it. Only decision findings become PR comments.
+- **Decision comments:** each says what the PR does now, the options and a recommendation. A reply means "do this". Resolving the thread without a reply means "keep it as it is now". The owner can also answer in a normal comment.
+- A second opinion is still possible: `/code-review high <n> --comment` in a fresh session posts its findings as inline comments, handled like any review comment.
 - Reviewers check against this file: behaviour must match `docs/product.md`, conventions must match the sections here, and acceptance criteria must match the issue.
 - For high-risk slices, the owner may also run `/code-review ultra <n>` (deep cloud review): slice 1 (sets the patterns for everything) and slice 8 (import replaces all data). Slice 8 also gets `/security-review` (it parses an untrusted file).
 - When addressing review comments, reply to each one: fixed (with the commit) or not changed (with the reason). Don't silently ignore a comment.
@@ -77,7 +81,7 @@ Session A:             /steward                         → addresses review com
 - **Severity and rounds:**
   - Always fix "Important" findings, or explain in the reply why not.
   - Nits are optional. Fix them when cheap and in scope; otherwise reply "Not changed" with a short reason, or turn them into a follow-up.
-  - At most **one** re-review per PR (`/code-review` after the fixes), and only if the first round had Important findings or the fixes were substantial. More rounds of nits aren't worth the churn.
+  - At most **one** re-review per PR (a second reviewer subagent on the fix commits), and only if the first round had Important findings or the fixes were substantial. More rounds of nits aren't worth the churn.
 
 ## Definition of done
 

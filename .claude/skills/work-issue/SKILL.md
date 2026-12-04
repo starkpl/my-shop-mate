@@ -1,6 +1,6 @@
 ---
 name: work-issue
-description: Implement one GitHub issue (a roadmap slice) end to end. Reads the issue and project docs, creates a branch, implements with tests, verifies, updates docs and opens a PR. Usage /work-issue <issue-number>.
+description: Implement one GitHub issue (a roadmap slice) end to end. Reads the issue and project docs, creates a branch, implements with tests, verifies, updates docs, has a fresh subagent review the branch and fixes its findings, then opens a PR with comments only on the points that need the owner's decision. Usage /work-issue <issue-number>.
 argument-hint: <issue-number>
 disable-model-invocation: true
 ---
@@ -61,29 +61,71 @@ Apply the "Definition of done" in AGENTS.md:
 
 Commit the doc changes (`docs: …`).
 
-## Phase 6b: Self-check review
+## Phase 7: Independent review
 
-A quick self-check before the PR, to catch obvious problems early. It doesn't replace the independent review the owner runs later in a fresh session (see "Code review" in AGENTS.md).
+A review by a **fresh subagent** that has none of your implementation context, so it doesn't share your assumptions. You fix what the docs, the issue and the conventions already settle. Only findings that need the owner's decision reach the PR as comments (Phase 8).
 
-1. Invoke the `code-review` skill with the arguments `medium --fix`. It reviews the branch's changes and applies fixes to the working tree.
-2. Look over what it changed. Revert any fix that goes beyond the issue's scope or contradicts the docs, and note it for the PR instead.
-3. Run `npm run check` and `npm run build` again, then commit the fixes (`fix: …` or `refactor: …`).
-4. In the PR's "How I verified it" section, list the findings that were fixed and any that were deliberately left alone, with the reason.
+1. Commit everything. The reviewer reads the committed branch, not your working tree.
+2. **Spawn the reviewer** with the Agent tool: `subagent_type: "general-purpose"`, `description: "Review issue $ARGUMENTS"`. **Never `fork`**: a fork inherits this conversation, which defeats the point. Give it only this prompt, with `<branch>` filled in:
 
-## Phase 7: Pull request
+   > You are reviewing branch `<branch>` of this repository, which implements GitHub issue #$ARGUMENTS. You haven't seen the implementation discussion; judge the code on its own.
+   >
+   > 1. Read AGENTS.md, the issue with its comments (`gh issue view $ARGUMENTS --comments`), and the docs it links to (docs/product.md, docs/architecture.md, docs/decisions.md, and docs/design.md for UI work).
+   > 2. Invoke the `code-review` skill with the arguments `high <branch>`. Don't pass `--fix` or `--comment`. If the skill isn't available, review `git diff main...<branch>` yourself for bugs, behaviour that differs from product.md, unmet acceptance criteria and broken AGENTS.md conventions.
+   > 3. Also check every acceptance criterion in the issue against the code and its tests.
+   > 4. Don't edit files, commit, or post anything to GitHub.
+   > 5. Your final message is the report, one block per finding:
+   >    - `id`: F1, F2, …
+   >    - `severity`: Important (a bug, a broken requirement or convention, an unmet criterion) or Nit
+   >    - `kind`: **fix**, when the right fix follows from the docs, the issue or the conventions, or is a plain bug fix with one obvious answer. **decision**, when the owner has to choose: behaviour that product.md and the issue don't settle, a conflict between the issue and the docs, a scope change, a new dependency, a visual or UX choice, or a trade-off between several reasonable options.
+   >    - `where`: `path:line` (a line in the diff where possible)
+   >    - `problem`: what's wrong, with a concrete failure scenario
+   >    - for **fix**: the suggested fix. For **decision**: what the code does now, the options, and your recommendation.
+   >
+   > Report "No findings" if there are none. Leave out findings you aren't confident about.
+
+3. **Triage** each finding:
+   - **fix:** apply it. Always for Important; for a Nit when it's cheap and in scope, otherwise make it a follow-up. You may reject a finding only when it contradicts the docs or the issue. Note the reason for the PR.
+   - **decision:** don't decide it yourself, and don't use AskUserQuestion: it goes to the PR as a comment in Phase 8. If the docs or the issue actually settle it, treat it as **fix** and cite the doc. If a **fix** finding turns out to need a choice, move it to **decision**.
+4. Run `npm run check` and `npm run build`, then commit the fixes (`fix: …` / `refactor: …`).
+5. **At most one re-review**, and only if round one had Important findings or the fixes were substantial. Spawn a new reviewer the same way, but limit it to the fix commits (`git diff <commit before the fixes>..HEAD`) and whether they resolve the findings. Triage its findings the same way; anything still open after that goes to a decision comment or a follow-up. There's no third round.
+
+## Phase 8: Pull request
 
 1. `git push -u origin <branch>`.
 2. Open the PR with `gh pr create --base main --title "<conventional title> (#$ARGUMENTS)" --body-file <file>`. Write the body file in your scratchpad, following [.github/pull_request_template.md](../../../.github/pull_request_template.md):
    - `Closes #$ARGUMENTS`
    - Summary
    - How it was verified, including the acceptance-criteria checklist with every box filled in honestly
+   - **Review:** how many findings the reviewer reported, and one line each: fixed (with the commit), rejected (with the reason), moved to a follow-up, or waiting for the owner's decision (see the comments)
    - React notes: explain the React/TanStack patterns used, for an Angular developer learning React
    - Docs
    - Follow-ups
    - The PR attribution footer from your instructions
 3. If a PR for the branch already exists, push to it and update its body instead of opening a new one.
-4. Wait for CI: `gh pr checks --watch`. If it fails, fix it, push, and check again.
-5. **Hand over follow-ups** (see "Follow-ups and later slices" in AGENTS.md):
+4. **Post the decision findings**, if there are any, as **one** PR review with an inline comment per finding. Use one notification, not one per comment. Write a JSON file in your scratchpad and run `gh api repos/{owner}/{repo}/pulls/<pr>/reviews --method POST --input <file>`:
+
+   ```json
+   {
+     "commit_id": "<git rev-parse HEAD>",
+     "event": "COMMENT",
+     "body": "🤖 AI review: <n> point(s) need your decision. Everything else the review found is fixed (see the PR description).",
+     "comments": [
+       {
+         "path": "src/…",
+         "line": 42,
+         "side": "RIGHT",
+         "body": "🤖 AI review: **Needs your decision.** …"
+       }
+     ]
+   }
+   ```
+
+   - Each comment follows this shape: the problem in one or two sentences; **Now:** what the PR does; **Options:** a short list, with your recommendation first and marked; then the line _"Reply with your choice, or resolve this thread to keep it as it is now."_
+   - The `line` must be a changed line in the PR's diff, or GitHub rejects the review. A finding with no such line (something missing, a file outside the diff) goes into the review's `body` instead.
+
+5. Wait for CI: `gh pr checks --watch`. If it fails, fix it, push, and check again.
+6. **Hand over follow-ups** (see "Follow-ups and later slices" in AGENTS.md):
    - Post each follow-up that belongs to a later slice as a comment on that slice's issue: `gh issue comment <n> --body-file <file>`, starting with `Follow-up from PR #<pr> (slice $ARGUMENTS):`.
    - If this PR changed something a later issue's body still assumes, comment on that issue too, saying what changed.
    - Follow-ups that belong to no slice go into the "Later (unscheduled)" list in `docs/roadmap.md`, committed in this PR.
@@ -91,11 +133,13 @@ A quick self-check before the PR, to catch obvious problems early. It doesn't re
 
 **Never merge the PR, push to `main`, or close the issue yourself.** The owner reviews and merges.
 
-## Phase 8: Report
+## Phase 9: Report
 
 End with a short report to the owner:
 
 - PR link and CI status
 - Acceptance criteria met or not met
+- Review: how many findings were fixed, and the decision comments waiting on the PR (one line each)
 - Anything the owner must check manually (e.g. on the phone)
 - Decisions you made that they should review, and suggested follow-ups
+- Next step: reply to or resolve the decision comments, then run `/steward` in this session to apply the answers and see the PR through CI
