@@ -11,3 +11,10 @@ export type Item = {
   checked: boolean;
   createdAt: string; // ISO timestamp; items are shown newest first
 };
+
+/** A list with its item counts: one row of the history screen (R4). Derived, never stored. */
+export type ListSummary = {
+  id: string; // ShoppingList.id
+  itemCount: number;
+  checkedCount: number;
+};
