@@ -41,11 +41,12 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 ### Items
 
 - **R6 — Add an item.** A text input adds an item to the list being viewed. New items appear at the **top** of the list. Empty or whitespace-only names are ignored. Names are trimmed before saving.
-- **R7 — Tick an item.** Tapping an item toggles checked/unchecked, like a TODO list. Checked items are visibly distinct (e.g. struck through) and stay in place.
+- **R7 — Tick an item.** Tapping an item toggles checked/unchecked, like a TODO list. Checked items are visibly distinct (e.g. struck through) and stay in place. A long press doesn't tick: it edits the item (R15).
 - **R8 — Delete an item.** Each item can be deleted.
 - **R9 — Copy an item to the current list.** On a previous list, every item has a **visible** copy button (no hover, since this is a touch-first app). Copying adds a new, unchecked item with the same name to the current list.
 - **R10 — No duplicates when copying.** If the current list already contains an item with the same name, the copy does nothing and the UI shows that the item is already there (e.g. the copy button shows a "done" state). Names match when they are equal **after trimming whitespace and ignoring case** (`" Milk"` equals `"milk"`). Checked and unchecked items both count as already there.
 - **R14 — Reorder items.** In the normal list view (current and previous lists), each item has a drag handle. Dragging an item by its handle moves it to a new position, and the order is saved. Dragging starts only from the handle, so scrolling and tap-to-tick work as before. It also works with the keyboard and announces moves to screen readers. New and copied items still go to the top (R6, R9). Shopping mode shows this order but has no handles.
+- **R15 — Edit an item.** In the normal list view (current and previous lists), a long press on an item opens its name for editing in place. Moving the finger to scroll cancels the press, and a short tap still ticks (R7). With the keyboard, F2 on the item's checkbox does the same. Enter or tapping elsewhere saves the name, trimmed (R6); Escape cancels. An empty name keeps the old one (deleting is R8's job). The item keeps its place in the list and its checked state. Duplicates aren't checked when editing (R10 is only about copying). Shopping mode has no editing.
 
 ### Shopping mode
 

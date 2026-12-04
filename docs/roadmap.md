@@ -17,6 +17,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Not started |
 | [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
 | [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
+| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Not started |
 
 ---
 
@@ -126,6 +127,16 @@ Issue [#20](https://github.com/starkpl/my-shop-mate/issues/20). Runs after slice
 - Shopping mode shows the custom order, without handles.
 
 **Done when:** I can put my list in the order I walk through the shop, and it stays that way.
+
+## 12. Edit an item's name (long press, normal view)
+
+Issue [#24](https://github.com/starkpl/my-shop-mate/issues/24). Independent of the open slices; it can run any time.
+
+- A 500 ms long press on an item's label (cancelled by moving 10 px, so scrolling never edits) opens the name in an input in place; the following click doesn't tick. F2 on the focused checkbox does the same for keyboard users.
+- Enter or blur saves (trimmed; empty or unchanged writes nothing), Escape cancels. Copy, handle and delete are hidden while editing.
+- `renameItem` in `src/data/items.ts`; no data model change. Position and checked state are kept. Shopping mode is unchanged.
+
+**Done when:** I can fix a typo on any list without deleting the item and losing its place.
 
 ## Later (unscheduled)
 
