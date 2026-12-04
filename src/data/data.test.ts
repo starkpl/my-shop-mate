@@ -35,7 +35,7 @@ describe('data layer', () => {
 
     const [item] = itemsCollection.toArray;
     expect(item).toMatchObject({ listId: '2026-12-04', name: 'Milk', checked: false });
-    expect(item.createdAt).toBe(new Date(2026, 11, 4, 10, 0).toISOString());
+    expect(item?.createdAt).toBe(new Date(2026, 11, 4, 10, 0).toISOString());
   });
 
   it('resetData empties the collections, not only localStorage', async () => {
@@ -48,7 +48,8 @@ describe('data layer', () => {
 
   it('toggleItem flips checked and deleteItem removes the item', async () => {
     addItem('2026-12-04', 'Eggs');
-    const [{ id }] = itemsCollection.toArray;
+    const id = itemsCollection.toArray[0]?.id ?? '';
+    expect(id).not.toBe('');
 
     toggleItem(id);
     expect(itemsCollection.get(id)?.checked).toBe(true);
@@ -58,5 +59,20 @@ describe('data layer', () => {
     deleteItem(id);
     expect(itemsCollection.has(id)).toBe(false);
     await vi.waitFor(() => expect(storedItems()).toEqual({}));
+  });
+
+  it('a fresh start (page reload) reads the saved data back from localStorage', async () => {
+    await ensureList('2026-12-04');
+    addItem('2026-12-04', 'Milk');
+    await vi.waitFor(() => expect(Object.keys(storedItems())).toHaveLength(1));
+
+    // Re-import the modules, as a reload would: new collections that start from storage.
+    vi.resetModules();
+    const fresh = await import('./collections');
+    await Promise.all([fresh.listsCollection.preload(), fresh.itemsCollection.preload()]);
+
+    expect(fresh.listsCollection.has('2026-12-04')).toBe(true);
+    expect(fresh.itemsCollection.toArray.map((item) => item.name)).toEqual(['Milk']);
+    await Promise.all([fresh.listsCollection.cleanup(), fresh.itemsCollection.cleanup()]);
   });
 });
