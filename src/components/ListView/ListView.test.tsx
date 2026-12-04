@@ -84,8 +84,8 @@ describe('ListView', () => {
     await user.click(butter);
 
     expect(butter).toBeChecked();
-    expect(screen.getByText('Butter')).toHaveStyle({ textDecorationLine: 'line-through' });
-    expect(screen.getByText('Cheese')).not.toHaveStyle({ textDecorationLine: 'line-through' });
+    expect(screen.getByText('Butter')).toHaveStyle({ textDecoration: 'line-through' });
+    expect(screen.getByText('Cheese')).not.toHaveStyle({ textDecoration: 'line-through' });
     expect(itemNames()).toEqual(['Cheese', 'Butter', 'Apples']);
     expect(screen.getByText('1 of 3 in the basket')).toBeInTheDocument();
 

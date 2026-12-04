@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/renderRoute';
 import { seedLists } from '../../test/seed';
 
-/** Touch targets need real layout (jsdom has none): the copy buttons must be at least 44 px (N4). */
+/** Touch targets need real layout (happy-dom has none): the copy buttons must be at least 44 px (N4). */
 describe('ItemRow copy buttons (real browser)', () => {
   it('Copy and "On list" are visible touch targets on a phone, and a long name does not squeeze them', async () => {
     await page.viewport(375, 812);

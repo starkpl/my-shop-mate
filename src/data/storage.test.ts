@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { requestPersistentStorage } from './storage';
 
-/** Replaces navigator.storage (jsdom has none) for one test. */
+/** Replaces navigator.storage (happy-dom has none) for one test. */
 function stubStorage(storage: Partial<StorageManager> | undefined) {
   vi.stubGlobal('navigator', { ...navigator, storage });
 }

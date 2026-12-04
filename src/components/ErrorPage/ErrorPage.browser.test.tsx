@@ -11,7 +11,7 @@ vi.mock('../../data/lists', async (importOriginal) => ({
 
 /**
  * The root errorComponent renders in place of RootLayout, so it has to centre and width-limit
- * itself. jsdom has no layout, so this runs in a real browser.
+ * itself. happy-dom has no layout, so this runs in a real browser.
  */
 describe('ErrorPage layout (real browser)', () => {
   beforeEach(() => {

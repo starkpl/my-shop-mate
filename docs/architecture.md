@@ -4,19 +4,19 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 
 ## Tech stack
 
-| Concern                | Choice                                                                  | Notes                               |
-| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
-| Language               | TypeScript (strict mode)                                                |                                     |
-| Build / dev server     | Vite                                                                    |                                     |
-| UI                     | React 19                                                                | Function components and hooks only  |
-| Routing                | TanStack Router (file-based, via `@tanstack/router-plugin`)             | Hash history, see [Routes](#routes) |
-| Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery`     |
-| Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                  |                                     |
-| Drag to reorder        | `@dnd-kit/core` + `@dnd-kit/sortable` (+ `utilities`, `modifiers`)      | Normal list view only (R14, D-25)   |
-| Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                | No UI framework                     |
-| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   | Layout tests: Vitest browser mode   |
-| Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier               |                                     |
-| CI / hosting           | GitHub Actions → GitHub Pages                                           |                                     |
+| Concern                | Choice                                                                    | Notes                               |
+| ---------------------- | ------------------------------------------------------------------------- | ----------------------------------- |
+| Language               | TypeScript (strict mode)                                                  |                                     |
+| Build / dev server     | Vite                                                                      |                                     |
+| UI                     | React 19                                                                  | Function components and hooks only  |
+| Routing                | TanStack Router (file-based, via `@tanstack/router-plugin`)               | Hash history, see [Routes](#routes) |
+| Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions`   | Live queries via `useLiveQuery`     |
+| Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                    |                                     |
+| Drag to reorder        | `@dnd-kit/core` + `@dnd-kit/sortable` (+ `utilities`, `modifiers`)        | Normal list view only (R14, D-25)   |
+| Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                  | No UI framework                     |
+| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, happy-dom | Layout tests: Vitest browser mode   |
+| Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier                 |                                     |
+| CI / hosting           | GitHub Actions → GitHub Pages                                             |                                     |
 
 **Deliberately not used:** Redux or Zustand (TanStack DB plus local component state is enough), TanStack Query (there is no server), UI component libraries, CSS-in-JS.
 
@@ -108,7 +108,7 @@ public/                 # favicon.svg (the icon source) and the PNG icons render
 scripts/                # generate-icons.mjs (`npm run icons`)
 ```
 
-Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (jsdom, almost every test) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`; the browser project sets the same zone in Playwright's `timezoneId`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
+Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (happy-dom, almost every test; it applies CSS and media queries but has no layout, and shows a 375 px window unless a test calls `setViewportWidth()` from `src/test/viewport.ts`, D-29) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`; the browser project sets the same zone in Playwright's `timezoneId`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
 
 ## Offline and PWA
 

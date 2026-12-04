@@ -29,7 +29,7 @@ npm run dev         # dev server: http://localhost:5173/my-shop-mate/
 npm run build       # production build (also type-checks)
 npm run preview     # serve the production build (needed to test the PWA, see README)
 npm run icons       # re-render the PWA icons in public/ from public/favicon.svg
-npm run test        # Vitest, single run (jsdom tests + browser layout tests)
+npm run test        # Vitest, single run (happy-dom tests + browser layout tests)
 npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint
 npm run typecheck   # tsc -b (type-check only, no output)
@@ -124,10 +124,10 @@ Owner:             replies to each decision comment, or resolves it to keep the 
 **Tests**
 
 - Vitest + React Testing Library + user-event. Query by role or label text, not by class or test id (unless there's no alternative).
-- Tests run in jsdom, which has no layout. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer jsdom tests for behaviour.
+- Tests run in happy-dom (D-29), which applies CSS and media queries but has no layout. They see a 375 px phone by default; a test of the desktop layout calls `setViewportWidth(1280)` (`src/test/viewport.ts`) before rendering. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer happy-dom tests for behaviour.
 - Test behaviour, not implementation details. Reset storage and collections between tests.
 - Inject or mock the current date in tests that depend on "today".
-- To control a `setTimeout` (e.g. a delay) in a jsdom test, fake it only after the page has loaded, and stub `jest` with `vi.stubGlobal('jest', { advanceTimersByTime: (ms) => vi.advanceTimersByTime(ms) })`. Testing Library only advances fake timers through its internal `setTimeout(0)` when it sees Jest, so user-event actions hang otherwise. See `openShop` in `src/routes/lists.$listId_.shop.test.tsx`.
+- To control a `setTimeout` (e.g. a delay) in a happy-dom test, fake it only after the page has loaded, and stub `jest` with `vi.stubGlobal('jest', { advanceTimersByTime: (ms) => vi.advanceTimersByTime(ms) })`. Testing Library only advances fake timers through its internal `setTimeout(0)` when it sees Jest, so user-event actions hang otherwise. See `openShop` in `src/routes/lists.$listId_.shop.test.tsx`.
 
 **Dependencies**
 
