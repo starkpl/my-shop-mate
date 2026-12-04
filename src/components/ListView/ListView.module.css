@@ -13,3 +13,13 @@
   border-radius: var(--radius-card);
   background: var(--color-surface);
 }
+
+/* Read by screen readers only (same pattern as AddItemForm's label). */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

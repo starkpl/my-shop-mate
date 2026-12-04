@@ -1,11 +1,17 @@
-import type { CSSProperties, ReactNode, Ref } from 'react';
+import { useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { Item } from '../../data/types';
+import { editedName } from '../../lib/items';
 import styles from './ItemRow.module.css';
+import { useLongPress } from './useLongPress';
 
 type ItemRowProps = {
   item: Item;
   onToggle: (id: string) => void;
   onDelete: (id: string) => void;
+  /** Called with the new, trimmed name, only when it differs from the old one (R15). */
+  onRename: (id: string, name: string) => void;
+  /** The id of the shared, visually hidden "how to edit" hint, read with the checkbox (R15). */
+  editHintId: string;
   /**
    * Only on a previous list (R9): shows the copy button. `isOnCurrentList` switches it to the
    * "On list" state, where it does nothing (R10).
@@ -30,34 +36,136 @@ type ItemRowProps = {
 /**
  * One item: tap the row (a label around a real checkbox) to tick it (R7), × to delete it (R8).
  * On a previous list it also has a Copy / "On list" button (R9, R10). With `handle` it has a
- * drag handle (R14).
+ * drag handle (R14). A long press on the label, or F2 on the checkbox, edits the name in place (R15).
  */
 export function ItemRow({
   item,
   onToggle,
   onDelete,
+  onRename,
+  editHintId,
   copy,
   handle,
   ref,
   style,
   isDragging = false,
 }: ItemRowProps) {
+  // The edit state is local to the row (no global state): `null` while not editing, otherwise the
+  // text in the edit input, which is a controlled input like AddItemForm's.
+  const [draft, setDraft] = useState<string | null>(null);
+  const isEditing = draft !== null;
+  // Touch only: the input waits for the finger to lift before it takes focus (see `startEditing`).
+  const [focusOnRelease, setFocusOnRelease] = useState(false);
+
+  // A ref changes at once, while state changes only on the next render. When Enter or Escape ends
+  // the edit, the input is removed and may still fire a blur, with the old render's handler that
+  // sees the old `draft`. The ref tells it the edit is already over, so nothing is saved twice.
+  const editing = useRef(false);
+  const startedWithKeyboard = useRef(false);
+  const checkboxRef = useRef<HTMLInputElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  function startEditing(how: 'keyboard' | string) {
+    if (editing.current) return;
+    editing.current = true;
+    startedWithKeyboard.current = how === 'keyboard';
+    // iOS opens the keyboard only for focus inside a user gesture (a tap), and a timer firing
+    // isn't one. So with touch the input appears now and is focused when the finger lifts.
+    setFocusOnRelease(how === 'touch');
+    setDraft(item.name);
+  }
+
+  function finishEditing(save: boolean) {
+    if (!editing.current) return;
+    editing.current = false;
+    if (save && draft !== null) {
+      const name = editedName(item.name, draft);
+      if (name !== undefined) onRename(item.id, name);
+    }
+    setDraft(null);
+    setFocusOnRelease(false);
+    // Back to where a keyboard user was. With touch or a mouse, nothing needs focus.
+    if (startedWithKeyboard.current) checkboxRef.current?.focus();
+  }
+
+  const longPress = useLongPress(startEditing);
+
+  // The finger lifted after a touch long press: a user gesture, so focusing now opens the keyboard.
+  const focusInputOnRelease = () => {
+    if (!focusOnRelease) return;
+    setFocusOnRelease(false);
+    inputRef.current?.focus();
+  };
+
   return (
     <li
       ref={ref}
       style={style}
       className={isDragging ? `${styles.row} ${styles.dragging}` : styles.row}
+      onPointerUp={focusInputOnRelease}
+      onPointerCancel={focusInputOnRelease}
     >
-      <label className={styles.label}>
+      {/* The label and its checkbox stay mounted while editing, so the checkbox keeps its place and
+          its focus, and the row doesn't jump. Only the name is swapped for the edit form. */}
+      <label className={isEditing ? styles.labelEditing : styles.label} {...longPress}>
         <input
+          ref={checkboxRef}
           type="checkbox"
           className={styles.checkbox}
           checked={item.checked}
-          onChange={() => onToggle(item.id)}
+          // While editing, the label has no text left to name the checkbox.
+          aria-label={isEditing ? item.name : undefined}
+          aria-describedby={isEditing ? undefined : editHintId}
+          onChange={(event) => {
+            // The click after a long press, straight on the checkbox: `useLongPress` cancelled it,
+            // but React still reports the change. Without this check it would tick (R7).
+            if (event.nativeEvent.defaultPrevented) return;
+            onToggle(item.id);
+          }}
+          onKeyDown={(event) => {
+            if (event.key !== 'F2') return;
+            event.preventDefault();
+            startEditing('keyboard');
+          }}
         />
-        <span className={item.checked ? styles.checkedName : undefined}>{item.name}</span>
+        {!isEditing && (
+          <span className={item.checked ? styles.checkedName : undefined}>{item.name}</span>
+        )}
       </label>
-      {copy && (
+      {isEditing && (
+        <form
+          className={styles.editForm}
+          onSubmit={(event) => {
+            event.preventDefault(); // stop the browser's full-page form submit
+            finishEditing(true);
+          }}
+        >
+          <input
+            ref={inputRef}
+            className={styles.editInput}
+            type="text"
+            aria-label={`Edit ${item.name}`}
+            autoComplete="off"
+            enterKeyHint="done"
+            value={draft}
+            // React focuses the input when it appears (`autoFocus`), except after a touch long press.
+            autoFocus={!focusOnRelease}
+            onFocus={(event) => {
+              // The caret goes to the end of the name, ready to add to it.
+              const end = event.currentTarget.value.length;
+              event.currentTarget.setSelectionRange(end, end);
+            }}
+            onChange={(event) => setDraft(event.target.value)}
+            onBlur={() => finishEditing(true)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Escape') return;
+              event.preventDefault();
+              finishEditing(false);
+            }}
+          />
+        </form>
+      )}
+      {!isEditing && copy && (
         // One button for both states, so it keeps keyboard focus when it switches to "On list".
         // `aria-disabled` rather than `disabled`: a disabled button drops out of the Tab order, and
         // a screen reader user would never hear that the item is already on the list.
@@ -99,26 +207,28 @@ export function ItemRow({
           {copy.isOnCurrentList ? 'On list' : 'Copy'}
         </button>
       )}
-      {handle}
-      <button
-        type="button"
-        className={styles.delete}
-        aria-label={`Delete ${item.name}`}
-        onClick={() => onDelete(item.id)}
-      >
-        <svg
-          width="20"
-          height="20"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          aria-hidden="true"
+      {!isEditing && handle}
+      {!isEditing && (
+        <button
+          type="button"
+          className={styles.delete}
+          aria-label={`Delete ${item.name}`}
+          onClick={() => onDelete(item.id)}
         >
-          <path d="M6 6l12 12M18 6L6 18" />
-        </svg>
-      </button>
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            aria-hidden="true"
+          >
+            <path d="M6 6l12 12M18 6L6 18" />
+          </svg>
+        </button>
+      )}
     </li>
   );
 }

@@ -16,12 +16,13 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { useRef } from 'react';
+import { useId, useRef } from 'react';
 import {
   addItem,
   copyItemToList,
   deleteItem,
   moveItem,
+  renameItem,
   toggleItem,
   useListItems,
 } from '../../data/items';
@@ -65,7 +66,8 @@ type ListViewProps = {
 
 /**
  * The body of a list: the add-item form, the progress line and the items, in list order.
- * Every item can be dragged by its handle to a new place (R14). On a previous list every item can
+ * Every item can be dragged by its handle to a new place (R14), and renamed with a long press or F2
+ * (R15). On a previous list every item can
  * be copied to the current list (R9, R10).
  */
 export function ListView({ listId, currentListId }: ListViewProps) {
@@ -78,6 +80,9 @@ export function ListView({ listId, currentListId }: ListViewProps) {
   // The current list's items, so each Copy button knows if its item is already there. With no
   // target (we are on the current list) this query is switched off and returns [].
   const currentItems = useListItems(copyTargetId);
+
+  // One hint for every row's checkbox (`aria-describedby`), rather than a copy in each row.
+  const editHintId = useId();
 
   // Derived during render, not stored in state: it can never get out of sync with `items`.
   const checkedCount = items.filter((item) => item.checked).length;
@@ -147,6 +152,9 @@ export function ListView({ listId, currentListId }: ListViewProps) {
       />
 
       <p className={styles.summary}>{summary}</p>
+      <p id={editHintId} className={styles.visuallyHidden}>
+        Long press, or press F2, to edit the name.
+      </p>
 
       {items.length > 0 && (
         // `DndContext` runs the drag (sensors, collisions, announcements); `SortableContext` tells
@@ -167,6 +175,8 @@ export function ListView({ listId, currentListId }: ListViewProps) {
                   item={item}
                   onToggle={toggleItem}
                   onDelete={deleteItem}
+                  onRename={renameItem}
+                  editHintId={editHintId}
                   copy={copyProps(item)}
                 />
               ))}

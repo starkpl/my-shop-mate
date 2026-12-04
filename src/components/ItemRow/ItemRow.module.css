@@ -28,9 +28,8 @@
   }
 }
 
-.label {
-  flex-grow: 1;
-  min-width: 0;
+.label,
+.labelEditing {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -38,6 +37,41 @@
   padding: 8px 4px 8px 16px;
   cursor: pointer;
   overflow-wrap: anywhere;
+  /* A long press edits the name (R15). Stop the phone's own long-press behaviour: selecting the
+     text (iOS loupe) and the callout menu. The edit input itself keeps normal text selection. */
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.label {
+  flex-grow: 1;
+  min-width: 0;
+}
+
+/* While editing, the label holds only the checkbox, in the same place, and the form takes the rest. */
+.labelEditing {
+  flex-shrink: 0;
+  padding-right: 8px;
+}
+
+.editForm {
+  flex-grow: 1;
+  min-width: 0;
+  display: flex;
+  padding-right: 12px;
+}
+
+/* AddItemForm's input look, sized to fit the 56 px row. The name's font size (inherited). */
+.editInput {
+  flex-grow: 1;
+  min-width: 0;
+  height: var(--touch-target);
+  padding: 0 12px;
+  border: 1.5px solid var(--color-border-input);
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  color: var(--color-text);
 }
 
 .checkbox {
