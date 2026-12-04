@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useId, useState, type FormEvent } from 'react';
 import styles from './AddItemForm.module.css';
 
 type AddItemFormProps = {
@@ -10,6 +10,9 @@ type AddItemFormProps = {
 export function AddItemForm({ onAdd }: AddItemFormProps) {
   // A controlled input: React state is the source of truth for the text, like [(ngModel)].
   const [name, setName] = useState('');
+  // A unique id per component instance, so the label still points at the right input if the form
+  // is ever rendered twice (a hard-coded id would be duplicated).
+  const inputId = useId();
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); // stop the browser's full-page form submit
@@ -21,11 +24,11 @@ export function AddItemForm({ onAdd }: AddItemFormProps) {
 
   return (
     <form className={styles.form} onSubmit={handleSubmit}>
-      <label htmlFor="new-item" className={styles.visuallyHidden}>
+      <label htmlFor={inputId} className={styles.visuallyHidden}>
         Item name
       </label>
       <input
-        id="new-item"
+        id={inputId}
         className={styles.input}
         type="text"
         placeholder="Add an item…"
