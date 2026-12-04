@@ -21,5 +21,8 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
+    // A time zone ahead of UTC, so tests catch code that uses the UTC date instead of the local
+    // one (on CI the machine's zone is UTC, where the two are the same).
+    env: { TZ: 'Europe/Warsaw' },
   },
 });
