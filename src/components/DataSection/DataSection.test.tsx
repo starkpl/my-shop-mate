@@ -1,10 +1,23 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../../data/collections';
 import { renderRoute } from '../../test/renderRoute';
 import { seedLists } from '../../test/seed';
 import { setViewportWidth } from '../../test/viewport';
+
+// Lets a test hold `replaceAllData` until it says so, to see the dialog while the import runs.
+const importGate = vi.hoisted(() => ({ wait: Promise.resolve() }));
+vi.mock('../../data/backup', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../data/backup')>();
+  return {
+    ...actual,
+    replaceAllData: async (...args: Parameters<typeof actual.replaceAllData>) => {
+      await importGate.wait;
+      return actual.replaceAllData(...args);
+    },
+  };
+});
 
 const listIds = () => listsCollection.toArray.map((list) => list.id).sort();
 const itemNames = () => itemsCollection.toArray.map((item) => item.name).sort();
@@ -122,6 +135,30 @@ describe('Data section: export and import (R16)', () => {
     expect(itemNames()).toEqual(['Imported milk', 'Imported tea']);
     expect(await screen.findByRole('link', { name: /Sat 10 Oct/ })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: /Fri 4 Dec/ })).not.toBeInTheDocument();
+  });
+
+  it('while the import runs, the dialog stays open and its buttons are locked', async () => {
+    const user = userEvent.setup();
+    let release = () => {};
+    importGate.wait = new Promise((resolve) => (release = resolve));
+    renderRoute('/lists');
+
+    await pickFile(user, jsonFile(exportFile()));
+    const dialog = within(await screen.findByRole('dialog'));
+    await user.click(dialog.getByRole('button', { name: 'Replace' }));
+
+    expect(dialog.getByRole('button', { name: 'Replace' })).toBeDisabled();
+    expect(dialog.getByRole('button', { name: 'Cancel' })).toBeDisabled();
+    // Escape fires `cancel` on a modal dialog; it's refused while importing.
+    const escape = new Event('cancel', { cancelable: true });
+    fireEvent(screen.getByRole('dialog'), escape);
+    expect(escape.defaultPrevented).toBe(true);
+
+    release();
+
+    expect(await screen.findByRole('status')).toHaveTextContent('Imported 1 list and 2 items.');
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+    importGate.wait = Promise.resolve();
   });
 
   it('cancelling the confirmation changes nothing', async () => {
