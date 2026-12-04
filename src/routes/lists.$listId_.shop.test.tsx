@@ -161,6 +161,18 @@ describe('shopping mode /lists/$listId/shop (R11, R12)', () => {
     expect(router.history.length).toBe(1);
   });
 
+  it('leaves shopping mode when a newer list appears while it is open', async () => {
+    await seedLists({ '2026-12-03': ['Milk'] });
+    const { router } = renderRoute('/lists/2026-12-03/shop');
+    await screen.findByText('Shopping');
+
+    // E.g. "New list" in another tab: this list is no longer the current one.
+    listsCollection.insert({ id: '2026-12-04', createdAt: new Date().toISOString() });
+
+    expect(await screen.findByText('Previous list')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/lists/2026-12-03');
+  });
+
   it('an unknown list id shows not found', async () => {
     await seedLists({ '2026-12-04': [] });
     renderRoute('/lists/2026-12-02/shop');

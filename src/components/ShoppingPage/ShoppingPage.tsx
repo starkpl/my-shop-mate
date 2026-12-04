@@ -1,5 +1,6 @@
-import { Link, getRouteApi } from '@tanstack/react-router';
+import { Link, Navigate, getRouteApi } from '@tanstack/react-router';
 import { toggleItem, useListItems } from '../../data/items';
+import { useCurrentListId } from '../../data/lists';
 import { formatListDate } from '../../lib/dates';
 import { ShoppingItemRow } from '../ShoppingItemRow/ShoppingItemRow';
 import styles from './ShoppingPage.module.css';
@@ -14,12 +15,19 @@ export function ShoppingPage() {
   const { listId } = shopRoute.useParams();
   // The same live query and toggle as the normal list view: ticking here shows there too.
   const items = useListItems(listId);
+  // The loader checked this is the current list, but a newer list can appear while the page is
+  // open (e.g. "New list" in another tab). Derived live, like ListPage's "current" check.
+  const currentListId = useCurrentListId();
 
   // All derived during render from `items`, so they update as soon as an item is ticked.
   const checkedCount = items.filter((item) => item.checked).length;
   const allDone = items.length > 0 && checkedCount === items.length;
   const summary = `${checkedCount} of ${items.length} in the basket`;
   const percent = items.length === 0 ? 0 : Math.round((checkedCount / items.length) * 100);
+
+  if (currentListId !== undefined && currentListId !== listId) {
+    return <Navigate to="/lists/$listId" params={{ listId }} replace />;
+  }
 
   return (
     <main className={styles.page}>
