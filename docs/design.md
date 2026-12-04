@@ -6,7 +6,7 @@ The visual design lives in a **Claude Design canvas** (an artifact on claude.ai)
 - **Artifact slug:** `e6459673-46eb-40a8-b26d-526fb2e7ce2f`
 - **Status:** approved by the owner (2026-12-04). Build the UI from it. Later changes to the canvas will be noted here.
 - **Desktop:** the canvas has mobile artboards only. Slice 9 (R13) builds the desktop layout from the tokens and existing components; a desktop artboard may be added afterwards from what was built.
-- **Shopping mode divider:** the "In the basket · N" label between unticked and ticked items (R11, slice 10) isn't on the Shopping artboard. It's built from the tokens (muted section-label style); the canvas may be updated afterwards.
+- **Shopping mode divider:** the "In the basket · N" label between unticked and ticked items (R11, slice 10) isn't on the Shopping artboard. As built: a row inside the list card, 13 px / 600 uppercase with 0.06em letter-spacing in `--color-text-muted` (the eyebrow style), 20 px side padding, with `--color-divider` lines above and below. The canvas may be updated afterwards.
 - **Drag handle:** the reorder handle (⠿) between the item name and the delete button (R14, slice 11) isn't on the canvas. It's built from the existing icon-button style; the canvas may be updated afterwards.
 
 [product.md](product.md) is the source of truth for **behaviour**. The canvas is the source of truth for **look and layout**. If they disagree, product.md wins: flag the mismatch instead of copying it into code.
