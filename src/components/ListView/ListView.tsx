@@ -38,7 +38,7 @@ export function ListView({ listId, currentListId }: ListViewProps) {
       ? undefined
       : {
           isOnCurrentList: isAlreadyOnList(item.name, currentItems),
-          onCopy: (toCopy: Item) => copyItemToList(toCopy, copyTargetId),
+          onCopy: (toCopy: Item) => void copyItemToList(toCopy, copyTargetId),
         };
 
   return (

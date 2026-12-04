@@ -50,9 +50,14 @@ export function deleteItem(id: string): void {
 /**
  * Copies an item to another list (R9): a new, unchecked item with the same (trimmed) name, at the
  * top. Does nothing if that list already has an item with the same name (R10).
- * Returns whether it added the item.
+ * Waits for the items to load from storage first, so the duplicate check never runs on an empty,
+ * not-yet-synced collection. Resolves to whether it added the item.
  */
-export function copyItemToList(item: Pick<Item, 'name'>, targetListId: string): boolean {
+export async function copyItemToList(
+  item: Pick<Item, 'name'>,
+  targetListId: string,
+): Promise<boolean> {
+  await itemsCollection.preload();
   const targetItems = itemsCollection.toArray.filter((other) => other.listId === targetListId);
   if (isAlreadyOnList(item.name, targetItems)) return false;
   addItem(targetListId, item.name);

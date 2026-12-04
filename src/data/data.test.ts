@@ -73,7 +73,7 @@ describe('data layer', () => {
     const [source] = itemsCollection.toArray;
     expect(source).toBeDefined();
 
-    expect(copyItemToList({ name: '  Oat milk ' }, '2026-12-04')).toBe(true);
+    expect(await copyItemToList({ name: '  Oat milk ' }, '2026-12-04')).toBe(true);
 
     const copies = itemsCollection.toArray.filter((item) => item.listId === '2026-12-04');
     expect(copies).toHaveLength(1);
@@ -93,16 +93,25 @@ describe('data layer', () => {
     });
   });
 
+  it('copyItemToList waits for the items to load before checking for duplicates', async () => {
+    await seedLists({ '2026-12-01': ['Milk'] });
+    // As on app start: the collection hasn't synced from storage yet, so it looks empty.
+    await itemsCollection.cleanup();
+
+    expect(await copyItemToList({ name: 'milk' }, '2026-12-01')).toBe(false);
+    expect(itemsCollection.toArray.map((item) => item.name)).toEqual(['Milk']);
+  });
+
   it('copyItemToList does nothing when the name is already on the target list, checked or not', async () => {
     await seedLists({
       '2026-12-01': [' milk', { name: 'BREAD', checked: true }],
       '2026-11-28': ['Milk', 'Bread', 'Eggs'],
     });
 
-    expect(copyItemToList({ name: 'Milk' }, '2026-12-01')).toBe(false);
-    expect(copyItemToList({ name: 'Bread' }, '2026-12-01')).toBe(false);
+    expect(await copyItemToList({ name: 'Milk' }, '2026-12-01')).toBe(false);
+    expect(await copyItemToList({ name: 'Bread' }, '2026-12-01')).toBe(false);
     // Only the target list counts: "Eggs" exists elsewhere but not on 2026-12-01.
-    expect(copyItemToList({ name: 'Eggs' }, '2026-12-01')).toBe(true);
+    expect(await copyItemToList({ name: 'Eggs' }, '2026-12-01')).toBe(true);
 
     const names = itemsCollection.toArray
       .filter((item) => item.listId === '2026-12-01')
