@@ -198,9 +198,9 @@ describe('item order (R14, D-25)', () => {
     });
 
     it('works between legacy items (no sortKey)', () => {
-      const legacy = [item('newest', 0), item('middle', 10), item('old', 20)];
-      const key = sortKeyForMove(legacy, 2, 1);
-      expect(key).toBe((itemSortKey(legacy[0]) + itemSortKey(legacy[1])) / 2);
+      const [newest, middle, old] = [item('newest', 0), item('middle', 10), item('old', 20)];
+      const key = sortKeyForMove([newest, middle, old], 2, 1);
+      expect(key).toBe((itemSortKey(newest) + itemSortKey(middle)) / 2);
     });
 
     it('asks to renumber when the midpoint cannot be told apart from a neighbour', () => {
@@ -219,7 +219,7 @@ describe('item order (R14, D-25)', () => {
         const ordered = sortItems(items);
         const key = sortKeyForMove(ordered, 2, 1);
         if (key === 'renumber') break;
-        const movedId = ordered[2].id;
+        const movedId = ordered[2]?.id;
         items = items.map((other) => (other.id === movedId ? { ...other, sortKey: key } : other));
         moves += 1;
       }
