@@ -16,6 +16,7 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 - Mobile-first, used one-handed in a shop. Desktop is a bonus.
 - Very simple, minimalistic UI: the list and its items are the most important part and must be easy to read.
 - Personal use only: a single user, no accounts, no backend.
+- The UI is in English. Item names are typed in English or Polish, so Polish letters (ą, ć, ę, ł, ń, ó, ś, ź, ż) must display correctly, offline too.
 
 ## Glossary
 

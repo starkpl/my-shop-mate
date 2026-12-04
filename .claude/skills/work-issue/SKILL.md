@@ -41,12 +41,13 @@ Write a short plan to the owner (5–15 bullets): files to add or change, data a
 - Write tests alongside the code. Each acceptance criterion should map to a test, or to a manual check that you list in the PR.
 - Stay inside the issue's scope. Write any follow-up ideas down for the PR; don't implement them.
 - Before adding a dependency the issue didn't ask for, ask the owner unless it's clearly justified. If you add one, justify it in the PR.
-- When library behaviour is unclear (TanStack DB is a release candidate), check the installed package's types or official docs. Don't guess an API.
+- When library behaviour is unclear (TanStack DB is a release candidate), check the installed package's types or official docs. Don't guess an API. Installed versions are often newer than your training data (e.g. ESLint 10, Vitest 5, TypeScript 6), so read the package's README or types in `node_modules` before relying on remembered options.
+- Small tooling or docs improvements you find while working (a missing script, an unclear doc, a skill fix) go into this slice's PR, listed in the summary. The owner doesn't want separate PRs for them. Feature work outside the issue still goes to Follow-ups.
 
 ## Phase 5: Verify
 
 1. Run `npm run check` and `npm run build`. Fix every failure; never skip or weaken a test to make it pass.
-2. For UI changes, run the app (`npm run dev`, or `npm run preview` for PWA work) and check it at a ~375 px wide viewport in **both themes**, if you have a browser tool. If you can't, say so in the PR and list what the owner should check.
+2. For UI changes, follow the `run-app` skill (`.claude/skills/run-app/SKILL.md`): run the app and check it with the Playwright MCP at ~375 px in **both themes**. If no browser tool is available, say so in the PR and list what the owner should check.
 3. Go through the acceptance criteria one by one and note for each: done (with the test or check), or not done (with the reason).
 
 ## Phase 6: Docs

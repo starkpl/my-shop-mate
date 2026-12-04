@@ -31,15 +31,16 @@ npm run test        # Vitest, single run
 npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint
 npm run typecheck   # tsc -b (type-check only, no output)
-npm run format      # Prettier write
-npm run check       # lint + typecheck + test; must pass before you open a PR
+npm run format      # Prettier write (code, config and Markdown)
+npm run format:check # Prettier check, as CI runs it
+npm run check       # lint + typecheck + format:check + test; must pass before you open a PR
 ```
 
 ## Workflow
 
 - In Claude Code, `/work-issue <number>` runs this whole workflow (see `.claude/skills/work-issue/SKILL.md`).
 - One issue → one branch → one PR. Branch name: `issue/<number>-<short-slug>`, e.g. `issue/3-new-list`.
-- Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them.
+- Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them. Exception: small tooling or docs improvements found along the way (a script, a doc gap, a skill fix) go into the same PR and are listed in its summary, rather than a separate PR.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
 - The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner's learning; skip if nothing notable).
 - Never push to `main` directly and never merge PRs. The owner reviews and merges.
@@ -65,7 +66,7 @@ Session A:             /steward                         → addresses review com
 - [ ] All acceptance criteria in the issue are met.
 - [ ] `npm run check` and `npm run build` pass.
 - [ ] New logic has tests: unit tests for `src/lib`, RTL tests for user-visible behaviour.
-- [ ] It works on a narrow mobile viewport (~375 px) with touch-sized targets, in both dark and light themes.
+- [ ] It works on a narrow mobile viewport (~375 px) with touch-sized targets, in both dark and light themes. Check it in a browser with the `run-app` skill (`.claude/skills/run-app/SKILL.md`).
 - [ ] Docs are updated if behaviour, architecture or commands changed. A new or changed decision gets an entry in `docs/decisions.md`. Update the slice status in `docs/roadmap.md`.
 
 ## Code conventions
@@ -107,6 +108,11 @@ Session A:             /steward                         → addresses review com
 **Dependencies**
 
 - Don't add a runtime dependency unless the issue asks for it or you justify it in the PR. Prefer the existing stack (React, TanStack, the browser platform).
+- Use the latest stable major versions. They're often newer than your training data, so check the installed package's README or types before using an API or config option from memory.
+
+**Formatting**
+
+- Prettier formats everything, Markdown included; `npm run check` fails on unformatted files. Run `npm run format` before committing.
 
 ## Domain rules agents commonly get wrong
 

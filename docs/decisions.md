@@ -108,3 +108,9 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 **Why:** An agent reviewing its own work in the same context tends to agree with its own choices, so a fresh session finds more. Inline PR comments keep the AI and human review in one place. The owner's time goes to behaviour, scope and the React learning notes, rather than hunting bugs.
 **Consequences:** AI approval is never a merge requirement; only CI (once it exists) and the owner's merge gate `main`.
 **Alternatives considered:** An automatic review on every PR via a GitHub Action (`anthropics/claude-code-action`): needs an API key secret and costs money per run, so it's not worth it for 8 slices. Revisit if PRs arrive faster than the owner can review them.
+
+### D-19 — Prettier formats everything; small improvements go into the slice PR (2026-12-04)
+
+**Decision:** Prettier formats all files, Markdown docs included, and `npm run check` (so CI) fails on unformatted files. Small tooling and docs improvements found while working on a slice (a script, a doc gap, a skill fix) go into that slice's PR and are listed in its summary, rather than in separate PRs.
+**Why:** One formatter for everything means no style discussions and no reformatting noise in later diffs. The owner reviews every PR, so fewer, slightly broader PRs cost less review time than many tiny ones.
+**Consequences:** Feature work outside the issue still goes to Follow-ups (AGENTS.md "Workflow"). The one-time formatting of the docs happened in PR #9.

@@ -46,11 +46,12 @@ These are kept here so sessions that can't open the canvas can still build the U
 
 The dark accent is a lighter green than the light one, so it keeps enough contrast on a dark background. Text pairs meet WCAG AA (4.5:1).
 
-| Other   | Value                                                                                                      |
-| ------- | ---------------------------------------------------------------------------------------------------------- |
-| Fonts   | Inter (body, 17 px; 20 px in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use. |
-| Radii   | 16 px cards (18 px in shopping mode), 14 px inputs and primary buttons, 10–12 px small buttons             |
-| Targets | Item rows 56 px (68 px in shopping mode), buttons ≥ 44 px (N4)                                             |
+| Other   | Value                                                                                                            |
+| ------- | ---------------------------------------------------------------------------------------------------------------- |
+| Fonts   | Inter (body, 17 px; 20 px in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use.       |
+| Weights | Inter 400 (body), 500, 600 (buttons, labels, counts); Space Grotesk 500, 700 (headings). Only these are bundled. |
+| Radii   | 16 px cards (18 px in shopping mode), 14 px inputs and primary buttons, 10–12 px small buttons                   |
+| Targets | Item rows 56 px (68 px in shopping mode), buttons ≥ 44 px (N4)                                                   |
 
 ## Working with the canvas (agents)
 
