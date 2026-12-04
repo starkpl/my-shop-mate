@@ -65,9 +65,9 @@
   position: sticky;
   bottom: 0;
   margin-top: auto;
-  /* Cancels the page's bottom padding; the bar brings its own, plus the iPhone home-bar inset. */
+  /* Cancels the page's bottom padding; the bar brings its own. */
   margin-bottom: -16px;
-  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  padding: 16px;
   background: var(--color-bg);
 }
 
