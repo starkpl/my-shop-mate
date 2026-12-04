@@ -51,6 +51,23 @@ describe('list route /lists/$listId', () => {
     expect(screen.getByText('Current list')).toBeInTheDocument();
   });
 
+  it('ticked items keep their place in the normal view, also after shopping mode (R7)', async () => {
+    const user = userEvent.setup();
+    await seedLists({ '2026-12-04': ['Milk', { name: 'Bread', checked: true }, 'Eggs'] });
+    renderRoute('/lists/2026-12-04');
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Milk' }));
+    expect(itemNames()).toEqual(['Milk', 'Bread', 'Eggs']);
+
+    // Shopping mode shows them at the bottom; back in the normal view nothing has moved.
+    await user.click(screen.getByRole('link', { name: 'Start shopping' }));
+    expect(await screen.findByRole('heading', { name: 'In the basket · 2' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: 'Done' }));
+    await screen.findByText('Current list');
+    expect(itemNames()).toEqual(['Milk', 'Bread', 'Eggs']);
+    expect(screen.queryByRole('heading', { name: /In the basket/ })).not.toBeInTheDocument();
+  });
+
   it('a previous list supports add, tick and delete (R5)', async () => {
     const user = userEvent.setup();
     await seedLists({ '2026-11-28': ['Bread'], '2026-12-01': ['Milk'] });
