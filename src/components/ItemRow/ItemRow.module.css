@@ -48,3 +48,33 @@
   color: var(--color-text-checked);
   cursor: pointer;
 }
+
+/* Copy / "On list" (R9, R10): a fixed width, so the row doesn't shift when the label changes. */
+.copy,
+.onList {
+  width: 92px;
+  height: var(--touch-target);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.copy {
+  background: transparent;
+  color: var(--color-accent);
+  cursor: pointer;
+}
+
+.onList {
+  border-color: var(--color-accent-soft);
+  background: var(--color-accent-soft);
+  color: var(--color-on-accent-soft);
+  cursor: default;
+}
