@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { page } from 'vitest/browser';
 import { describe, expect, it } from 'vitest';
 import { renderRoute } from '../../test/renderRoute';
@@ -37,5 +38,22 @@ describe('shopping mode layout (real browser)', () => {
       const ratio = fill.getBoundingClientRect().width / bar.getBoundingClientRect().width;
       expect(ratio).toBeCloseTo(0.25, 2);
     }
+  });
+
+  it('on a long list, ticking the last item brings the all-done banner into view', async () => {
+    const user = userEvent.setup();
+    await page.viewport(375, 812);
+    const names = Array.from({ length: 15 }, (_, index) => `Item ${index + 1}`);
+    // Every item but the first (top) one is already ticked.
+    await seedLists({
+      '2026-12-04': names.map((name, index) => (index === 0 ? name : { name, checked: true })),
+    });
+    renderRoute('/lists/2026-12-04/shop');
+
+    await user.click(await screen.findByRole('checkbox', { name: 'Item 1' }));
+
+    const banner = await screen.findByText('Everything’s in the basket');
+    await expect.poll(() => banner.getBoundingClientRect().bottom).toBeLessThanOrEqual(812);
+    expect(banner.getBoundingClientRect().top).toBeGreaterThanOrEqual(0);
   });
 });

@@ -1,4 +1,5 @@
 import { Link, Navigate, getRouteApi } from '@tanstack/react-router';
+import { useEffect, useRef } from 'react';
 import { toggleItem, useListItems } from '../../data/items';
 import { useCurrentListId } from '../../data/lists';
 import { formatListDate } from '../../lib/dates';
@@ -24,6 +25,15 @@ export function ShoppingPage() {
   const allDone = items.length > 0 && checkedCount === items.length;
   const summary = `${checkedCount} of ${items.length} in the basket`;
   const percent = items.length === 0 ? 0 : Math.round((checkedCount / items.length) * 100);
+
+  // On a list taller than the screen the banner renders below the fold, so bring it into view
+  // when the last item is ticked (R11: "the screen says so"). Scrolling is a side effect outside
+  // React, so it belongs in an effect; `[allDone]` runs it only when that value changes.
+  // `nearest` doesn't move the page if the banner is already visible.
+  const bannerRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (allDone) bannerRef.current?.scrollIntoView({ block: 'nearest' });
+  }, [allDone]);
 
   if (currentListId !== undefined && currentListId !== listId) {
     return <Navigate to="/lists/$listId" params={{ listId }} replace />;
@@ -57,7 +67,10 @@ export function ShoppingPage() {
             >
               <div className={styles.fill} style={{ width: `${percent}%` }} />
             </div>
-            <span className={styles.summary}>{summary}</span>
+            {/* Hidden from screen readers: the progressbar's aria-valuetext already says it. */}
+            <span className={styles.summary} aria-hidden="true">
+              {summary}
+            </span>
           </div>
         )}
       </header>
@@ -76,7 +89,7 @@ export function ShoppingPage() {
           last item is ticked (a region added together with its text is often not announced). */}
       <div role="status">
         {allDone && (
-          <div className={styles.banner}>
+          <div ref={bannerRef} className={styles.banner}>
             <svg
               width="32"
               height="32"
