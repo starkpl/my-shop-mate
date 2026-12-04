@@ -3,6 +3,7 @@ import designMd from '../../docs/design.md?raw';
 import indexHtml from '../../index.html?raw';
 import faviconSvg from '../../public/favicon.svg?raw';
 import generateIconsScript from '../../scripts/generate-icons.mjs?raw';
+import { themeColors } from '../data/theme';
 import viteConfig from '../../vite.config.ts?raw';
 import tokensCssRaw from './tokens.css?raw';
 
@@ -75,5 +76,22 @@ describe('colour copies outside CSS', () => {
 
   it('public/favicon.svg draws the check in the dark --color-accent', () => {
     expect(faviconSvg.match(/stroke="(#[0-9a-f]{6})"/i)?.[1]?.toLowerCase()).toBe(darkAccent);
+  });
+});
+
+// The theme-color meta tag follows the active theme, so src/data/theme.ts and the inline script in
+// index.html hold both themes' --color-bg.
+describe('theme-color copies of both themes', () => {
+  const darkBg = colorTokensInBlock(tokensCss, ":root,\n[data-theme='dark']")['--color-bg'];
+  const lightBg = colorTokensInBlock(tokensCss, "[data-theme='light']")['--color-bg'];
+
+  it("src/data/theme.ts has each theme's --color-bg", () => {
+    expect(themeColors).toEqual({ dark: darkBg, light: lightBg });
+  });
+
+  it("the inline script in index.html sets each theme's --color-bg", () => {
+    const colors = indexHtml.match(/theme === 'light' \? '(#[0-9a-f]{6})' : '(#[0-9a-f]{6})'/i);
+    expect(colors?.[1]?.toLowerCase()).toBe(lightBg);
+    expect(colors?.[2]?.toLowerCase()).toBe(darkBg);
   });
 });

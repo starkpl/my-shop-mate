@@ -1,12 +1,28 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <!-- viewport-fit=cover: the installed app draws under the notch and the home indicator, and
          global.css pads the page with env(safe-area-inset-*) to keep content clear of them. -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <!-- The dark theme's background; slice 6 makes it follow the chosen theme. -->
+    <!-- The active theme's --color-bg. The script below sets it; the dark value is the fallback. -->
     <meta name="theme-color" content="#121413" />
+    <!-- Applies the stored theme before the first paint, so the wrong theme never flashes (N5, D-17).
+         Mirrors readStoredTheme() and applyTheme() in src/data/theme.ts; keep them in step.
+         Without it (or if it fails) tokens.css falls back to dark through :root. -->
+    <script>
+      (function () {
+        var theme = 'dark';
+        try {
+          if (localStorage.getItem('msm:theme') === 'light') theme = 'light';
+        } catch (e) {}
+        var root = document.documentElement;
+        root.dataset.theme = theme;
+        root.style.colorScheme = theme;
+        var meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', theme === 'light' ? '#f6f6f2' : '#121413');
+      })();
+    </script>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>MyShopMate</title>

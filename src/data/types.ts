@@ -23,3 +23,6 @@ export type ListSummary = {
   itemCount: number;
   checkedCount: number;
 };
+
+/** The colour theme (N5, D-17). Stored in localStorage `msm:theme`; missing or invalid = dark. */
+export type Theme = 'dark' | 'light';

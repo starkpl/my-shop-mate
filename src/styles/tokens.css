@@ -2,9 +2,10 @@
  * Design tokens. Values must match the token table in docs/design.md.
  * Dark is the default theme (D-17); the active theme is <html data-theme="…">.
  *
- * Copies outside CSS, which can't use the variables (tokens.test.ts checks they match): the dark
- * --color-bg in index.html (theme-color meta), vite.config.ts (manifest) and
- * scripts/generate-icons.mjs; the dark --color-bg and --color-accent in public/favicon.svg.
+ * Copies outside CSS, which can't use the variables (tokens.test.ts checks they match): both
+ * themes' --color-bg in src/data/theme.ts and index.html (theme-color meta, set by the inline
+ * script); the dark --color-bg in vite.config.ts (manifest) and scripts/generate-icons.mjs; the
+ * dark --color-bg and --color-accent in public/favicon.svg.
  */
 
 :root,
