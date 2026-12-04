@@ -11,7 +11,7 @@ labels: ["slice"]
 
 ## Context
 
-- Roadmap: [docs/roadmap.md](../blob/main/docs/roadmap.md), slice #
+- Roadmap: [docs/roadmap.md](https://github.com/starkpl/my-shop-mate/blob/main/docs/roadmap.md), slice #
 - Requirements: <!-- e.g. R6, R7, R8 in docs/product.md -->
 - Depends on: <!-- #issue, or "none" -->
 
