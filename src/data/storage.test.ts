@@ -33,6 +33,15 @@ describe('requestPersistentStorage', () => {
     await expect(requestPersistentStorage()).resolves.toBeUndefined();
   });
 
+  it('still asks when the browser has persist() but no persisted()', async () => {
+    const persist = vi.fn().mockResolvedValue(true);
+    stubStorage({ persist });
+
+    await requestPersistentStorage();
+
+    expect(persist).toHaveBeenCalledOnce();
+  });
+
   it('ignores a refusal or an error', async () => {
     stubStorage({
       persisted: vi.fn().mockResolvedValue(false),

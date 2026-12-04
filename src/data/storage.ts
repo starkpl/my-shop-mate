@@ -10,7 +10,8 @@ export async function requestPersistentStorage(): Promise<void> {
   // Older browsers and non-secure contexts (plain http other than localhost) have no StorageManager.
   if (!navigator.storage?.persist) return;
   try {
-    if (await navigator.storage.persisted()) return;
+    // A browser without persisted() still gets the request.
+    if (await navigator.storage.persisted?.()) return;
     await navigator.storage.persist();
   } catch {
     // Nothing to do: the app works the same, the data is just less protected from eviction.
