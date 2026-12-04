@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import designMd from '../../docs/design.md?raw';
-import tokensCss from './tokens.css?raw';
+import tokensCssRaw from './tokens.css?raw';
+
+// Normalise line endings so the multi-line selector below also matches on a CRLF checkout.
+const tokensCss = tokensCssRaw.replace(/\r\n/g, '\n');
 
 type TokenValues = Record<string, string>;
 

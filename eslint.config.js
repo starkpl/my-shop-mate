@@ -22,7 +22,8 @@ export default defineConfig([
     },
   },
   {
-    // Route files export a `Route` object next to their component (TanStack Router convention).
+    // Route files may export the `Route` object (TanStack Router convention); page components
+    // live in src/components/ (AGENTS.md).
     files: ['src/routes/**/*.tsx'],
     rules: {
       'react-refresh/only-export-components': ['error', { allowExportNames: ['Route'] }],
