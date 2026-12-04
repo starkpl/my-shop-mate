@@ -25,7 +25,10 @@ export default defineConfig({
     // Offline and installable (N1, N2, D-10). Only on `build`: the dev server has no service worker.
     // The manifest's scope and start_url default to `base`, so the app installs as /my-shop-mate/.
     VitePWA({
-      // A new deploy's service worker takes over and reloads open tabs, with no "update" prompt.
+      // A new deploy's service worker installs and takes control straight away (skipWaiting,
+      // clientsClaim), with no "update" prompt. An open page keeps running the old version until
+      // it's next opened or reloaded, or until it needs an old route chunk the new worker has
+      // deleted: then installStaleChunkReload() (src/data/staleChunkReload.ts) reloads it.
       registerType: 'autoUpdate',
       manifest: {
         name: 'MyShopMate',
@@ -52,6 +55,9 @@ export default defineConfig({
         // Polish text). The build also has the other subsets and .woff fallbacks, which this app's
         // text never loads, so they'd only make the first install bigger.
         globPatterns: ['**/*.{html,js,css,svg,png}', '**/*-latin-*.woff2'],
+        // Workbox silently leaves out (with only a build warning) any file over 2 MiB, which would
+        // break offline start. The main chunk is ~0.5 MB; if a file ever gets near the limit,
+        // split it rather than raising this.
       },
     }),
   ],
