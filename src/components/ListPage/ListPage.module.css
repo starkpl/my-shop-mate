@@ -23,6 +23,13 @@
   color: var(--color-text);
 }
 
+/* Wide screens: the sidebar replaces the "All lists" link (D-22). */
+@media (min-width: 60rem) {
+  .iconLink {
+    display: none;
+  }
+}
+
 .titles {
   flex-grow: 1;
   min-width: 0;

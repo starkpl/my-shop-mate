@@ -127,7 +127,7 @@ Owner:             replies to each decision comment, or resolves it to keep the 
 - Tests run in happy-dom (D-29), which applies CSS and media queries but has no layout. They see a 375 px phone by default; a test of the desktop layout calls `setViewportWidth(1280)` (`src/test/viewport.ts`) before rendering. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer happy-dom tests for behaviour.
 - Test behaviour, not implementation details. Reset storage and collections between tests.
 - Inject or mock the current date in tests that depend on "today".
-- To control a `setTimeout` (e.g. a delay) in a happy-dom test, fake it only after the page has loaded, and stub `jest` with `vi.stubGlobal('jest', { advanceTimersByTime: (ms) => vi.advanceTimersByTime(ms) })`. Testing Library only advances fake timers through its internal `setTimeout(0)` when it sees Jest, so user-event actions hang otherwise. See `openShop` in `src/routes/lists.$listId_.shop.test.tsx`.
+- To control a `setTimeout` (e.g. a delay) in a happy-dom test, fake it only after the page has loaded, and stub `jest` with `vi.stubGlobal('jest', { advanceTimersByTime: (ms) => vi.advanceTimersByTime(ms) })`. Testing Library only advances fake timers through its internal `setTimeout(0)` when it sees Jest, so user-event actions hang otherwise. See `openShop` in `src/routes/lists_.$listId_.shop.test.tsx`.
 
 **Dependencies**
 

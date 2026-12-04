@@ -4,6 +4,16 @@
   padding-bottom: 16px;
 }
 
+/* Wide screens: no sidebar here (shopping mode stays focused, D-22), just a centred column as
+   wide as the list in the main pane. */
+@media (min-width: 60rem) {
+  .page {
+    width: 100%;
+    max-width: 640px;
+    margin-inline: auto;
+  }
+}
+
 .header {
   display: flex;
   flex-direction: column;

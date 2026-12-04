@@ -92,7 +92,8 @@ describe('history route /lists', () => {
   it('with no lists, says so', async () => {
     renderRoute('/lists');
 
-    expect(await screen.findByText('No lists yet.')).toBeInTheDocument();
+    // Scoped to the page: the sidebar (hidden on a phone) says it too.
+    expect(within(await screen.findByRole('main')).getByText('No lists yet.')).toBeInTheDocument();
   });
 
   describe('Appearance switch (N5)', () => {
@@ -168,7 +169,9 @@ describe('history route /lists', () => {
     it('is there with no lists too', async () => {
       renderRoute('/lists');
 
-      expect(await screen.findByText('No lists yet.')).toBeInTheDocument();
+      expect(
+        within(await screen.findByRole('main')).getByText('No lists yet.'),
+      ).toBeInTheDocument();
       expect(await appearance()).toBeTruthy();
     });
   });

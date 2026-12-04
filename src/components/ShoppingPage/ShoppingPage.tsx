@@ -15,7 +15,7 @@ import { orderForShopping } from '../../lib/items';
 import { ShoppingItemRow } from '../ShoppingItemRow/ShoppingItemRow';
 import styles from './ShoppingPage.module.css';
 
-const shopRoute = getRouteApi('/lists/$listId_/shop');
+const shopRoute = getRouteApi('/lists_/$listId_/shop');
 
 /**
  * How long a freshly ticked item stays in place before it moves to the bottom group (R11, D-24).
