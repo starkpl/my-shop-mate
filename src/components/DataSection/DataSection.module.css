@@ -109,3 +109,9 @@
     flex-basis: 100%;
   }
 }
+
+.button:disabled,
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

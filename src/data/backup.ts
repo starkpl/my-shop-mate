@@ -9,9 +9,12 @@ export type ExportFile = { fileName: string; text: string; listCount: number; it
 /** Every list and item, as an export file (R16). Waits for both collections to load first. */
 export async function createExportFile(now: Date = new Date()): Promise<ExportFile> {
   await Promise.all([listsCollection.preload(), itemsCollection.preload()]);
-  // Items in list order (R14), so the file is easy to read; each keeps its own `sortKey`.
-  const lists = listsCollection.toArray;
-  const items = sortItems(itemsCollection.toArray);
+  // Lists newest first, and each list's items together in list order (R14), so the file reads
+  // like the app. Each item keeps its own `sortKey`, which is what import uses.
+  const lists = [...listsCollection.toArray].sort((a, b) => b.id.localeCompare(a.id));
+  const items = lists.flatMap((list) =>
+    sortItems(itemsCollection.toArray.filter((item) => item.listId === list.id)),
+  );
   return {
     fileName: exportFileName(now),
     text: serializeBackup(lists, items, now),

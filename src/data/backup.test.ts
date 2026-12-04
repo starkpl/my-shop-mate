@@ -48,6 +48,21 @@ describe('export and import (R16)', () => {
     expect(backup.items).toEqual(expect.arrayContaining(storedItems()));
   });
 
+  it("writes each list's items together, in list order, lists newest first", async () => {
+    // Seeded one list after the other, so the older list's items are the newer ones by createdAt.
+    await seedLists({ '2026-12-04': ['Milk', 'Eggs'] });
+    await seedLists({ '2026-11-28': ['Tea', 'Bread'] });
+
+    const { backup } = await exportAndParse();
+
+    expect(backup.items.map((item) => `${item.listId} ${item.name}`)).toEqual([
+      '2026-12-04 Milk',
+      '2026-12-04 Eggs',
+      '2026-11-28 Tea',
+      '2026-11-28 Bread',
+    ]);
+  });
+
   it('importing an export on an empty device recreates the same lists, items and order', async () => {
     await seedLists({ '2026-12-04': ['Milk', 'Eggs', 'Bread'], '2026-11-28': ['Tea'] });
     moveItem('2026-12-04', itemsCollection.toArray.find((i) => i.name === 'Bread')?.id ?? '', 0);

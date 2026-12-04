@@ -108,6 +108,8 @@ describe('Data section: export and import (R16)', () => {
     expect(dialog).toHaveAccessibleDescription(
       'This replaces all lists on this device with the 1 list and 2 items in myshopmate-2026-12-05.json. It can’t be undone.',
     );
+    // Rendered outside the section (a portal), so a hidden wrapper can't hide an open dialog.
+    expect(screen.getByRole('region', { name: 'Data' })).not.toContainElement(dialog);
     // Nothing changes before the user confirms.
     expect(listIds()).toEqual(['2026-12-04']);
     expect(within(dialog).getByRole('button', { name: 'Cancel' })).toHaveFocus();

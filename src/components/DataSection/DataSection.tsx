@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useRef, useState, type ChangeEvent } from 'react';
+import { createPortal } from 'react-dom';
 import { createExportFile, replaceAllData } from '../../data/backup';
 import { formatBackupCounts, MAX_BACKUP_BYTES, parseBackup, type Backup } from '../../lib/backup';
 import styles from './DataSection.module.css';
@@ -38,6 +39,9 @@ export function DataSection() {
   const cancelRef = useRef<HTMLButtonElement>(null);
   const [pending, setPending] = useState<PendingImport | null>(null);
   const [message, setMessage] = useState<Message | null>(null);
+  // True while Replace is writing: the dialog can't be closed then, so "Cancel" never pretends
+  // to stop an import that's already running.
+  const [importing, setImporting] = useState(false);
 
   // A modal <dialog> opens only through showModal(), a DOM method React can't call for us, so an
   // effect keeps the dialog in step with the `pending` state.
@@ -91,11 +95,13 @@ export function DataSection() {
   }
 
   async function handleReplace() {
-    if (pending === null) return;
+    if (pending === null || importing) return;
     const { lists, items } = pending.backup;
+    setImporting(true);
     try {
       await replaceAllData(pending.backup);
     } catch {
+      setImporting(false);
       setPending(null);
       setMessage({
         kind: 'error',
@@ -103,6 +109,7 @@ export function DataSection() {
       });
       return;
     }
+    setImporting(false);
     setPending(null);
     setMessage({
       kind: 'success',
@@ -157,40 +164,59 @@ export function DataSection() {
         </p>
       )}
 
-      {/* Escape and Cancel close it (the `close` event clears `pending`); nothing is changed. */}
-      <dialog
-        ref={dialogRef}
-        className={styles.dialog}
-        aria-labelledby={dialogTitleId}
-        aria-describedby={dialogTextId}
-        onClose={() => setPending(null)}
-      >
-        {pending !== null && (
-          <>
-            <h2 id={dialogTitleId} className={styles.dialogTitle}>
-              Replace all lists?
-            </h2>
-            <p id={dialogTextId} className={styles.dialogText}>
-              This replaces all lists on this device with the{' '}
-              {formatBackupCounts(pending.backup.lists.length, pending.backup.items.length)} in{' '}
-              {pending.fileName}. It can’t be undone.
-            </p>
-            <div className={styles.dialogButtons}>
-              <button
-                ref={cancelRef}
-                type="button"
-                className={styles.button}
-                onClick={() => setPending(null)}
-              >
-                Cancel
-              </button>
-              <button type="button" className={styles.primary} onClick={handleReplace}>
-                Replace
-              </button>
-            </div>
-          </>
-        )}
-      </dialog>
+      {/*
+        Escape and Cancel close it (the `close` event clears `pending`); nothing is changed.
+        A portal renders the dialog at the end of <body>, outside this section: one of the two
+        Data sections is always inside a `display: none` wrapper (phone vs wide screen), and an
+        open modal dialog there would vanish on a resize or rotation while the page stayed inert.
+        React events and state work as if it were still here.
+      */}
+      {createPortal(
+        <dialog
+          ref={dialogRef}
+          className={styles.dialog}
+          aria-labelledby={dialogTitleId}
+          aria-describedby={dialogTextId}
+          onClose={() => setPending(null)}
+          onCancel={(event) => {
+            // Escape while the import is running: keep the dialog open until it's done.
+            if (importing) event.preventDefault();
+          }}
+        >
+          {pending !== null && (
+            <>
+              <h2 id={dialogTitleId} className={styles.dialogTitle}>
+                Replace all lists?
+              </h2>
+              <p id={dialogTextId} className={styles.dialogText}>
+                This replaces all lists on this device with the{' '}
+                {formatBackupCounts(pending.backup.lists.length, pending.backup.items.length)} in{' '}
+                {pending.fileName}. It can’t be undone.
+              </p>
+              <div className={styles.dialogButtons}>
+                <button
+                  ref={cancelRef}
+                  type="button"
+                  className={styles.button}
+                  disabled={importing}
+                  onClick={() => setPending(null)}
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  className={styles.primary}
+                  disabled={importing}
+                  onClick={handleReplace}
+                >
+                  Replace
+                </button>
+              </div>
+            </>
+          )}
+        </dialog>,
+        document.body,
+      )}
     </section>
   );
 }
