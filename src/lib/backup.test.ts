@@ -65,6 +65,17 @@ describe('serializeBackup', () => {
     });
   });
 
+  it('writes only the stored fields of each row', () => {
+    const rows = {
+      lists: lists.map((list) => ({ ...list, $key: list.id, $origin: 'local' })),
+      items: items.map((item) => ({ ...item, $key: item.id, $hasPendingWrites: false })),
+    };
+    const file = JSON.parse(serializeBackup(rows.lists, rows.items, now));
+
+    expect(file.lists).toEqual([lists[1], lists[0]]);
+    expect(file.items).toEqual(items);
+  });
+
   it('keeps a missing sortKey missing', () => {
     expect(validFile().items[2]).not.toHaveProperty('sortKey');
   });

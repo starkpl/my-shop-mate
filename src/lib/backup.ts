@@ -39,11 +39,27 @@ export function serializeBackup(
     app: 'myshopmate',
     schemaVersion: BACKUP_SCHEMA_VERSION,
     exportedAt: now.toISOString(),
-    // Lists newest first, like the app shows them; items as stored (with `sortKey` where they have one).
-    lists: [...lists].sort((a, b) => b.id.localeCompare(a.id)),
-    items: [...items],
+    // Lists newest first, like the app shows them; items in the order given.
+    lists: [...lists].sort((a, b) => b.id.localeCompare(a.id)).map(listFields),
+    items: items.map(itemFields),
   };
   return JSON.stringify(backup, null, 2);
+}
+
+/**
+ * A list with only its stored fields. Rows read from a collection also carry TanStack DB's virtual
+ * fields (`$key`, `$origin`…), which don't belong in the file.
+ */
+function listFields(list: ShoppingList): ShoppingList {
+  return { id: list.id, createdAt: list.createdAt };
+}
+
+/** An item with only its stored fields; `sortKey` only when it has one (D-25). */
+function itemFields(item: Item): Item {
+  const { id, listId, name, checked, createdAt, sortKey } = item;
+  return sortKey === undefined
+    ? { id, listId, name, checked, createdAt }
+    : { id, listId, name, checked, createdAt, sortKey };
 }
 
 /** Thrown while checking a file; its message is shown to the user. */
@@ -78,7 +94,7 @@ function parseList(value: unknown, index: number): ShoppingList {
   if (!isListId(value.id)) fail(`${where} doesn't have a date as its id (YYYY-MM-DD).`);
   if (!isTimestamp(value.createdAt)) fail(`${where} has no valid creation time.`);
   // A new object with only the known fields: anything else in the file is dropped.
-  return { id: value.id, createdAt: value.createdAt };
+  return listFields({ id: value.id, createdAt: value.createdAt });
 }
 
 function parseItem(value: unknown, index: number, listIds: ReadonlySet<string>): Item {
@@ -96,16 +112,16 @@ function parseItem(value: unknown, index: number, listIds: ReadonlySet<string>):
     fail(`${where} has an invalid position.`);
   }
 
-  const item: Item = {
+  // A new object with only the known fields. `sortKey` is optional (D-25): items saved before
+  // slice 11 have none, and stay without one.
+  return itemFields({
     id: value.id,
     listId: value.listId,
     name: value.name.trim(), // R6: names are stored trimmed
     checked: value.checked,
     createdAt: value.createdAt,
-  };
-  // Optional (D-25): items saved before slice 11 have none, and stay without one.
-  if (sortKey !== undefined) item.sortKey = sortKey;
-  return item;
+    sortKey,
+  });
 }
 
 function parseBackupValue(value: unknown): Backup {
