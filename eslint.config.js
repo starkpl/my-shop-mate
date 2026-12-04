@@ -22,11 +22,27 @@ export default defineConfig([
     },
   },
   {
-    // Route files may export the `Route` object (TanStack Router convention); page components
-    // live in src/components/ (AGENTS.md).
+    // Route files export only the `Route` object (TanStack Router convention); page components
+    // live in src/components/ (AGENTS.md). react-refresh flags components defined here, and
+    // no-restricted-syntax rejects any export other than `Route`.
     files: ['src/routes/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
     rules: {
       'react-refresh/only-export-components': ['error', { allowExportNames: ['Route'] }],
+      'no-restricted-syntax': [
+        'error',
+        ...[
+          'ExportDefaultDeclaration',
+          'ExportAllDeclaration',
+          'ExportNamedDeclaration[declaration=null]',
+          'ExportNamedDeclaration > FunctionDeclaration',
+          'ExportNamedDeclaration > ClassDeclaration',
+          "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator[id.name!='Route']",
+        ].map((selector) => ({
+          selector,
+          message: 'Route files export only `Route`. Move other code to src/components or src/lib.',
+        })),
+      ],
     },
   },
 ]);
