@@ -28,5 +28,7 @@
 }
 
 .appearance {
+  /* Plus the switch's own 16 px: lines up with the list text and the title (24 px). */
+  padding-inline: 8px;
   border-top: 1px solid var(--color-border);
 }
