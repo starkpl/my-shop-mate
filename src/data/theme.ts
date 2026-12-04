@@ -42,20 +42,20 @@ function notify(): void {
   for (const listener of listeners) listener();
 }
 
-/** Another tab changed the theme: apply it here too. `key` is null when storage was cleared. */
-function onStorage(event: StorageEvent): void {
+/**
+ * Another tab changed the theme: apply it here too. `key` is null when storage was cleared.
+ * Listening from the start (not only while a component uses the theme) keeps the page in step on
+ * every screen, so the switch never shows a theme the page doesn't have.
+ */
+window.addEventListener('storage', (event) => {
   if (event.key !== STORAGE_KEY && event.key !== null) return;
   applyTheme(readStoredTheme());
   notify();
-}
+});
 
 function subscribe(listener: () => void): () => void {
-  if (listeners.size === 0) window.addEventListener('storage', onStorage);
   listeners.add(listener);
-  return () => {
-    listeners.delete(listener);
-    if (listeners.size === 0) window.removeEventListener('storage', onStorage);
-  };
+  return () => listeners.delete(listener);
 }
 
 /** The active theme. Every component using it re-renders when `setTheme` changes it. */

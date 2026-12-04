@@ -50,7 +50,14 @@ describe('theme', () => {
       expect(result.current).toBe('dark');
     });
 
-    it('follows a change made in another tab', () => {
+    it('follows a change made in another tab, also when no component uses the theme', () => {
+      localStorage.setItem('msm:theme', 'light');
+      window.dispatchEvent(new StorageEvent('storage', { key: 'msm:theme' }));
+      expect(root.dataset.theme).toBe('light');
+      expect(themeColorMeta()?.getAttribute('content')).toBe(themeColors.light);
+    });
+
+    it('re-renders on a change made in another tab', () => {
       const { result } = renderHook(() => useTheme());
       act(() => {
         localStorage.setItem('msm:theme', 'light');

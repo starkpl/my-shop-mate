@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { setTheme, useTheme } from '../../data/theme';
 import type { Theme } from '../../data/types';
 import styles from './AppearanceSwitch.module.css';
@@ -30,10 +30,12 @@ const options: ThemeOption[] = [
 /** "Appearance" (N5): a Dark / Light segmented control. The pressed button is the active theme. */
 export function AppearanceSwitch() {
   const activeTheme = useTheme();
+  // A unique id for aria-labelledby, so the switch can appear more than once on a page.
+  const labelId = useId();
 
   return (
-    <section className={styles.section} aria-labelledby="appearance-label">
-      <h2 id="appearance-label" className={styles.label}>
+    <section className={styles.section} aria-labelledby={labelId}>
+      <h2 id={labelId} className={styles.label}>
         Appearance
       </h2>
       <div className={styles.segments}>
