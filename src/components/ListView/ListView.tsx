@@ -1,15 +1,16 @@
 import { addItem, deleteItem, toggleItem, useListItems } from '../../data/items';
-import { formatListDate } from '../../lib/dates';
 import { AddItemForm } from '../AddItemForm/AddItemForm';
 import { ItemRow } from '../ItemRow/ItemRow';
 import styles from './ListView.module.css';
 
 type ListViewProps = {
   listId: string;
+  /** Whether this is the current list. Previous lists get a quieter add form, as in the design. */
+  isCurrent: boolean;
 };
 
-/** One shopping list: its date, the add-item form and the items, newest first. */
-export function ListView({ listId }: ListViewProps) {
+/** The body of a list: the add-item form, the progress line and the items, newest first. */
+export function ListView({ listId, isCurrent }: ListViewProps) {
   // A live query: re-renders by itself whenever this list's items change.
   const items = useListItems(listId);
 
@@ -21,12 +22,12 @@ export function ListView({ listId }: ListViewProps) {
       : `${checkedCount} of ${items.length} in the basket`;
 
   return (
-    <main className={styles.page}>
-      <header className={styles.header}>
-        <h1>{formatListDate(listId)}</h1>
-      </header>
-
-      <AddItemForm onAdd={(name) => addItem(listId, name)} />
+    <>
+      <AddItemForm
+        onAdd={(name) => addItem(listId, name)}
+        variant={isCurrent ? 'primary' : 'outline'}
+        placeholder={isCurrent ? 'Add an item…' : 'Add to this list…'}
+      />
 
       <p className={styles.summary}>{summary}</p>
 
@@ -38,6 +39,6 @@ export function ListView({ listId }: ListViewProps) {
           ))}
         </ul>
       )}
-    </main>
+    </>
   );
 }
