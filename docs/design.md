@@ -6,7 +6,8 @@ The visual design lives in a **Claude Design canvas** (an artifact on claude.ai)
 - **Artifact slug:** `e6459673-46eb-40a8-b26d-526fb2e7ce2f`
 - **Status:** approved by the owner (2026-12-04). Build the UI from it. Later changes to the canvas will be noted here.
 - **Desktop:** the canvas has mobile artboards only. Slice 9 (R13) builds the desktop layout from the tokens and existing components; a desktop artboard may be added afterwards from what was built.
-- **Shopping mode divider:** the "In the basket · N" label between unticked and ticked items (R11, slice 10) isn't on the Shopping artboard. As built: a row inside the list card, 13 px / 600 uppercase with 0.06em letter-spacing in `--color-text-muted` (the eyebrow style), 20 px side padding, with `--color-divider` lines above and below. The canvas may be updated afterwards.
+- **Shopping mode rows** were made the same size as the normal view's on 2026-12-04 (D-26), in code and on the Shopping artboard: 56 px rows, 17 px text at weight 400, a 24 px checkbox, and a 16 px card with 16 px side margins.
+- **Shopping mode divider:** the "In the basket · N" label between unticked and ticked items (R11, slice 10) isn't on the Shopping artboard. As built: a row inside the list card, 13 px / 600 uppercase with 0.06em letter-spacing in `--color-text-muted` (the eyebrow style), 16 px side padding (lined up with the checkboxes), with `--color-divider` lines above and below. The canvas may be updated afterwards.
 - **Drag handle:** the reorder handle (R14, slice 11) isn't on the canvas. As built: a six-dot grip icon (20 px, `--color-text-checked`, like the other icon buttons) in a 44 × 56 px button between the name (or Copy / "On list") and delete, with a `grab` cursor. The row being dragged gets a `--color-surface` background and a 2 px inset `--color-accent` outline (inset, because the list card clips its rows), and the other rows slide out of its way (no animation with reduced motion). The canvas may be updated afterwards.
 
 [product.md](product.md) is the source of truth for **behaviour**. The canvas is the source of truth for **look and layout**. If they disagree, product.md wins: flag the mismatch instead of copying it into code.
@@ -19,7 +20,7 @@ The visual design lives in a **Claude Design canvas** (an artifact on claude.ai)
 | `project/Previous.dc.html` | Previous list with Copy / "On list" buttons (interactive)          | `/lists/$listId` (previous) |
 | `project/History.dc.html`  | All lists, newest first, with the Appearance (Dark / Light) switch | `/lists`                    |
 | `project/Empty.dc.html`    | No lists yet                                                       | `/` with no data            |
-| `project/Shopping.dc.html` | Shopping mode: tick only, larger rows, progress bar (interactive)  | `/lists/$listId/shop`       |
+| `project/Shopping.dc.html` | Shopping mode: tick only, progress bar (interactive)               | `/lists/$listId/shop`       |
 
 The canvas has two **pages**: **Dark (default)** and **Light**. Each screen is one file with a `theme` prop (`dark` by default), mirroring how a component in code reads CSS variables. The Light page holds thin wrappers (`MainLight.dc.html`, `PreviousLight.dc.html`, …) that import the same screen with `theme="light"`. Edit a screen once and both pages update. Each screen file has a `THEMES` object that must match the token table below.
 
@@ -63,10 +64,10 @@ The dark accent is a lighter green than the light one, so it keeps enough contra
 
 | Other   | Value                                                                                                            |
 | ------- | ---------------------------------------------------------------------------------------------------------------- |
-| Fonts   | Inter (body, 17 px; 20 px in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use.       |
+| Fonts   | Inter (body, 17 px, also in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use.        |
 | Weights | Inter 400 (body), 500, 600 (buttons, labels, counts); Space Grotesk 500, 700 (headings). Only these are bundled. |
-| Radii   | 16 px cards (18 px in shopping mode), 14 px inputs and primary buttons, 10–12 px small buttons                   |
-| Targets | Item rows 56 px (68 px in shopping mode), buttons ≥ 44 px (N4)                                                   |
+| Radii   | 16 px cards, 14 px inputs and primary buttons, 10–12 px small buttons                                            |
+| Targets | Item rows 56 px (also in shopping mode), buttons ≥ 44 px (N4)                                                    |
 
 ## Working with the canvas (agents)
 

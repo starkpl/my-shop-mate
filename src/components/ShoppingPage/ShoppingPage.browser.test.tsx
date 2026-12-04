@@ -7,7 +7,7 @@ import { seedLists } from '../../test/seed';
 
 /** Row size and the bar's fill need real layout (jsdom has none). */
 describe('shopping mode layout (real browser)', () => {
-  it('has 68 px rows with 20 px text, and the bar fills by the ticked share', async () => {
+  it('has rows the size of the normal view, and the bar fills by the ticked share', async () => {
     await page.viewport(375, 812);
     await seedLists({
       '2026-12-04': [
@@ -21,11 +21,16 @@ describe('shopping mode layout (real browser)', () => {
 
     const milk = await screen.findByRole('checkbox', { name: 'Milk' });
     const row = milk.closest('label');
+    const next = screen.getByRole('checkbox', { name: 'Eggs' }).closest('label');
     expect(row).not.toBeNull();
-    if (row) {
-      expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(68);
-      expect(getComputedStyle(row).fontSize).toBe('20px');
+    expect(next).not.toBeNull();
+    if (row && next) {
+      // The tap target is the whole row (N4), 56 px with 17 px text, as in the normal view (D-26).
+      expect(row.getBoundingClientRect().height).toBeGreaterThanOrEqual(56);
+      expect(getComputedStyle(row).fontSize).toBe('17px');
       expect(row.getBoundingClientRect().right).toBeLessThanOrEqual(375);
+      // One-line rows sit 56 px apart, the divider included.
+      expect(next.getBoundingClientRect().top - row.getBoundingClientRect().top).toBe(56);
     }
 
     const done = screen.getByRole('link', { name: 'Done' });

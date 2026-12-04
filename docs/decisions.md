@@ -157,3 +157,10 @@ _Renumbered during slice 7: this entry was first published as a second "D-21". I
 **Why:** A drag handle is the familiar mobile pattern for reordering. Starting the drag only from the handle keeps scrolling and tap-to-tick intact. dnd-kit is stable, and covers touch, mouse, keyboard and screen-reader announcements; native HTML drag-and-drop doesn't work on touch screens. The optional key with a fallback needs no storage migration and no `schemaVersion` bump, and a drop touches one item instead of the whole list.
 **Consequences:** A new runtime dependency (dnd-kit). The export format (slice 8) carries the optional `sortKey`. Rows on previous lists hold four controls (checkbox, Copy, handle, delete), which needs checking at 375 px.
 **Alternatives considered:** A separate reorder mode: cleaner rows, but an extra mode to enter and leave. Up/down buttons: no dependency, but many taps for long moves. Long-press on the whole row: conflicts with tap-to-tick and scrolling. A required `order` field with a migration: more code for the same result. The pre-1.0 `@dnd-kit/react`: API still changing.
+
+### D-26 — Shopping mode rows are the same size as the normal view's (2026-12-04)
+
+**Decision:** Shopping mode's item rows use the normal list view's sizes: 56 px rows, 17 px text, a 24 px checkbox and the same list card (16 px radius, 16 px side margins). This changes R11, which used to say rows and text are larger in shopping mode. The header, progress bar and Done button keep their size.
+**Why:** The owner found that the larger rows show fewer items on the screen, which matters more in the shop than bigger tap targets. The normal rows already meet the touch-target minimum (N4).
+**Consequences:** The canvas's Shopping screen was updated to match. The divider label's side padding went from 20 px to 16 px, so it lines up with the checkboxes.
+**Alternatives considered:** A compact/large setting: more UI for one user's preference. Shrinking only the text: the rows would still take the extra space.
