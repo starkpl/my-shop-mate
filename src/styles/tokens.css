@@ -1,0 +1,59 @@
+/*
+ * Design tokens. Values must match the token table in docs/design.md.
+ * Dark is the default theme (D-17); the active theme is <html data-theme="…">.
+ */
+
+:root,
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-bg: #121413;
+  --color-surface: #1b1e1c;
+  --color-text: #eceeea;
+  --color-text-muted: #a6aba6;
+  --color-text-checked: #8c928c;
+  --color-accent: #4cc38a;
+  --color-on-accent: #0d1a12;
+  --color-accent-soft: #183b29;
+  --color-on-accent-soft: #9be3bd;
+  --color-inverse: #eceeea;
+  --color-on-inverse: #121413;
+  --color-border: #2a2e2b;
+  --color-border-input: #3d433f;
+  --color-divider: #252926;
+  --color-track: #2e332f;
+}
+
+[data-theme='light'] {
+  color-scheme: light;
+
+  --color-bg: #f6f6f2;
+  --color-surface: #ffffff;
+  --color-text: #1b1f1d;
+  --color-text-muted: #5c615d;
+  --color-text-checked: #6b706c;
+  --color-accent: #1f7a4d;
+  --color-on-accent: #ffffff;
+  --color-accent-soft: #e3f1e8;
+  --color-on-accent-soft: #165c3a;
+  --color-inverse: #1b1f1d;
+  --color-on-inverse: #ffffff;
+  --color-border: #e4e5e0;
+  --color-border-input: #c9ccc6;
+  --color-divider: #eeefea;
+  --color-track: #dfe1db;
+}
+
+/* Non-colour tokens (same in both themes). */
+:root {
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Space Grotesk', system-ui, sans-serif;
+  --font-size-body: 17px;
+  --font-size-heading: 28px;
+
+  --radius-card: 16px;
+  --radius-input: 14px;
+  --radius-small: 12px;
+
+  --touch-target: 44px;
+}

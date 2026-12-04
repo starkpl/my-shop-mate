@@ -1,8 +1,8 @@
 ---
 name: Bug
 about: Something behaves differently than docs/product.md says
-title: ""
-labels: ["bug"]
+title: ''
+labels: ['bug']
 ---
 
 ## What happens

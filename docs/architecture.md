@@ -4,18 +4,18 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 
 ## Tech stack
 
-| Concern | Choice | Notes |
-|---|---|---|
-| Language | TypeScript (strict mode) | |
-| Build / dev server | Vite | |
-| UI | React 19 | Function components and hooks only |
-| Routing | TanStack Router (file-based, via `@tanstack/router-plugin`) | Hash history, see [Routes](#routes) |
-| Data / persistence | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery` |
-| Offline / PWA | `vite-plugin-pwa` (Workbox service worker, precaching) | |
-| Styling | Plain CSS + CSS Modules, CSS custom properties for theme | No UI framework |
-| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom | |
-| Lint / format | ESLint (typescript-eslint, react-hooks plugin) + Prettier | |
-| CI / hosting | GitHub Actions → GitHub Pages | |
+| Concern                | Choice                                                                  | Notes                               |
+| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
+| Language               | TypeScript (strict mode)                                                |                                     |
+| Build / dev server     | Vite                                                                    |                                     |
+| UI                     | React 19                                                                | Function components and hooks only  |
+| Routing                | TanStack Router (file-based, via `@tanstack/router-plugin`)             | Hash history, see [Routes](#routes) |
+| Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery`     |
+| Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                  |                                     |
+| Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                | No UI framework                     |
+| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   |                                     |
+| Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier               |                                     |
+| CI / hosting           | GitHub Actions → GitHub Pages                                           |                                     |
 
 **Deliberately not used:** Redux or Zustand (TanStack DB plus local component state is enough), TanStack Query (there is no server), UI component libraries, CSS-in-JS.
 
@@ -24,14 +24,14 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 ```ts
 /** One shopping trip. The id IS the local date, which enforces one list per date (R2). */
 type ShoppingList = {
-  id: string;        // "YYYY-MM-DD", local time
+  id: string; // "YYYY-MM-DD", local time
   createdAt: string; // ISO timestamp
 };
 
 type Item = {
-  id: string;        // crypto.randomUUID()
-  listId: string;    // ShoppingList.id
-  name: string;      // trimmed, original casing kept for display
+  id: string; // crypto.randomUUID()
+  listId: string; // ShoppingList.id
+  name: string; // trimmed, original casing kept for display
   checked: boolean;
   createdAt: string; // ISO timestamp; items are shown newest first
 };
@@ -57,11 +57,11 @@ Components never call `localStorage` directly. All reads go through live queries
 
 File-based routes with TanStack Router, using **hash history** (`/#/lists/2026-12-04`) so deep links work on GitHub Pages without server rewrites.
 
-| Path | Purpose |
-|---|---|
-| `/` | Redirects to the current list; if there are no lists, shows the empty state with "New list". |
-| `/lists` | History: all lists, newest first; each links to its list. |
-| `/lists/$listId` | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home. |
+| Path                  | Purpose                                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | Redirects to the current list; if there are no lists, shows the empty state with "New list".                                                                                                                                                            |
+| `/lists`              | History: all lists, newest first; each links to its list.                                                                                                                                                                                               |
+| `/lists/$listId`      | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home.                                                                                |
 | `/lists/$listId/shop` | Shopping mode (R11, R12): tick-only view of one list, with no add/delete/copy. "Done" goes back to `/lists/$listId`. Only for the current list: a previous `$listId` redirects to `/lists/$listId`. Unknown `$listId` shows the same not-found message. |
 
 The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`.
@@ -71,8 +71,9 @@ The "New list" action (R1/R2) creates today's list if needed, then navigates to 
 ```
 src/
   main.tsx              # app entry: router, providers, global CSS
+  router.ts             # createAppRouter(history = hash history); tests pass a memory history
   routeTree.gen.ts      # generated by the router plugin; do not edit, commit it
-  routes/               # TanStack Router file routes (thin: compose components, read params)
+  routes/               # TanStack Router file routes (thin: export only `Route`, page components come from components/)
     __root.tsx
     index.tsx
     lists.index.tsx
@@ -82,7 +83,7 @@ src/
   data/                 # TanStack DB collections, types, query/mutation hooks
   lib/                  # pure domain logic + unit tests
   styles/               # global CSS, CSS variables (theme)
-  test/                 # test setup and helpers (e.g. resetting collections between tests)
+  test/                 # test setup and helpers (e.g. renderRoute(path), resetting collections between tests)
 public/                 # PWA icons, static assets
 ```
 
@@ -105,8 +106,8 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
 
 ## Deployment
 
-- GitHub Actions workflow on push to `main`: install → lint → typecheck → test → build → deploy to GitHub Pages.
-- Pull requests run the same checks without deploying.
+- `.github/workflows/deploy.yml`, on push to `main`: `npm ci` → `npm run check` (lint, typecheck, format:check, test) → `npm run build` → deploy `dist/` with `actions/upload-pages-artifact` + `actions/deploy-pages`. GitHub Pages' source must be set to **GitHub Actions**.
+- `.github/workflows/ci.yml`, on pull requests and pushes to `main`: the same checks and build, without deploying.
 - Vite `base` is `/my-shop-mate/` (the repository name) for GitHub Pages.
 
 ## UI guidelines
@@ -114,6 +115,6 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
 - Mobile-first: design for ~360–430 px wide, then let it grow to a centred column on desktop.
 - Minimal: the list fills the screen; the add-item input is always easy to reach.
 - Touch targets at least 44×44 px; no hover-only interactions.
-- Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build (no font CDN) so they work offline. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
+- Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache (slice 7) should include only the latin and latin-ext `.woff2` files. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
 - Dark theme by default, light theme on request (N5). See [Theming](#theming).
 - Accessible: semantic HTML (`<ul>`, `<button>`, `<label>`, real checkboxes), visible focus, and buttons with icons only must have `aria-label`.

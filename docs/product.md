@@ -16,16 +16,17 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 - Mobile-first, used one-handed in a shop. Desktop is a bonus.
 - Very simple, minimalistic UI: the list and its items are the most important part and must be easy to read.
 - Personal use only: a single user, no accounts, no backend.
+- The UI is in English. Item names are typed in English or Polish, so Polish letters (ą, ć, ę, ł, ń, ó, ś, ź, ż) must display correctly, offline too.
 
 ## Glossary
 
-| Term | Meaning |
-|---|---|
-| **List** | One shopping trip's list, identified by its date (`YYYY-MM-DD`, local time). |
-| **Current list** | The newest list, i.e. the one with the latest date. |
-| **Previous list** | Any list that is not the current list. |
-| **Item** | One product on a list, e.g. "milk". It has a name and a checked state. |
-| **Checked** | The item is already in the basket. |
+| Term              | Meaning                                                                      |
+| ----------------- | ---------------------------------------------------------------------------- |
+| **List**          | One shopping trip's list, identified by its date (`YYYY-MM-DD`, local time). |
+| **Current list**  | The newest list, i.e. the one with the latest date.                          |
+| **Previous list** | Any list that is not the current list.                                       |
+| **Item**          | One product on a list, e.g. "milk". It has a name and a checked state.       |
+| **Checked**       | The item is already in the basket.                                           |
 
 ## Requirements
 

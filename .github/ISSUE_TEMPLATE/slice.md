@@ -1,8 +1,8 @@
 ---
 name: Slice / feature
 about: A thin, end-to-end increment for a coding agent to implement
-title: ""
-labels: ["slice"]
+title: ''
+labels: ['slice']
 ---
 
 ## Goal
@@ -17,7 +17,7 @@ labels: ["slice"]
 
 ## Scope
 
-<!-- What to build. Be specific about UI, data and routes. -->
+<!-- What to build. Be specific about UI, data and routes. Settle small choices here (placeholder text, which meta tags, what the CI step runs) so the agent doesn't have to guess. -->
 
 -
 
@@ -29,11 +29,17 @@ labels: ["slice"]
 
 ## Acceptance criteria
 
-<!-- Testable statements. Each should map to at least one test or a manual check. -->
+<!-- Statements an agent can verify: a test, the build output, or a browser check with the run-app skill. Put checks only the owner can do in "Owner checks". -->
 
 - [ ]
 - [ ] `npm run check` and `npm run build` pass
 - [ ] Docs updated where needed (see Definition of done in AGENTS.md)
+
+## Owner checks
+
+<!-- Checks only the owner can do, e.g. on the phone, after merge, or in GitHub settings. Optional. -->
+
+-
 
 ## Notes for the implementer
 
