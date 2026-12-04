@@ -27,7 +27,8 @@ npm ci              # install (use npm, not yarn/pnpm)
 npx playwright install chromium  # once per machine: headless Chromium for *.browser.test.tsx
 npm run dev         # dev server: http://localhost:5173/my-shop-mate/
 npm run build       # production build (also type-checks)
-npm run preview     # serve the production build (needed to test the PWA)
+npm run preview     # serve the production build (needed to test the PWA, see README)
+npm run icons       # re-render the PWA icons in public/ from public/favicon.svg
 npm run test        # Vitest, single run (jsdom tests + browser layout tests)
 npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint

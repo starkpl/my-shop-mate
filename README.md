@@ -6,7 +6,7 @@ Write down what you need during the week, tick items off in the shop (even with 
 
 ## Status
 
-Early stage: the project scaffold, CI and deploy are in place (slice 1); features come next. Work is tracked as GitHub Issues, one per "thin slice" from the [roadmap](docs/roadmap.md).
+In daily use: lists, items, copying from previous lists, shopping mode, and offline use as an installable app are done. The rest is in the roadmap. Work is tracked as GitHub Issues, one per "thin slice" from the [roadmap](docs/roadmap.md).
 
 ## Documentation
 
@@ -34,5 +34,15 @@ npm run dev     # open http://localhost:5173/my-shop-mate/
 npm run check   # lint + typecheck + format:check + tests
 npm run build   # production build in dist/
 ```
+
+### Test the offline app (PWA)
+
+The service worker exists only in the production build, so test offline behaviour with the preview server:
+
+```sh
+npm run build && npm run preview   # open http://localhost:4173/my-shop-mate/
+```
+
+Load the app once online, then in Chrome DevTools tick **Network → Offline** and reload: it still opens, with its data and fonts. **Application → Manifest** shows whether it's installable, and **Application → Service workers** lets you unregister it to start fresh. On a phone, test the deployed GitHub Pages site (service workers need HTTPS): add it to the home screen, turn on airplane mode and open it.
 
 The full list of scripts is in [AGENTS.md](AGENTS.md#commands). Every push to `main` deploys to GitHub Pages (Settings → Pages → Source must be **GitHub Actions**).

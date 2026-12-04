@@ -58,6 +58,7 @@ Components never call `localStorage` directly. All reads go through live queries
 
 - `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
 - `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `startTodayList()` is the "New list" action (R1, R2): it ensures today's list and returns its id. `loadCurrentListId()` and `listExists(id)` are for route `beforeLoad`/`loader` checks. `useCurrentListId()` and `useListSummaries()` are live queries (the current list's id; every list newest first with its item counts).
+- `storage.ts`: `requestPersistentStorage()`, called once from `main.tsx` (N2, D-10). See [Offline and PWA](#offline-and-pwa).
 - `items.ts`: `useListItems(listId)` (a live query, newest first; pass `undefined` to switch the query off and get `[]`), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`, and `copyItemToList(item, targetListId)` (R9, R10: adds an unchecked copy unless `isAlreadyOnList` says the name is already there; returns whether it added one).
 
 ## Routes
@@ -96,16 +97,21 @@ src/
   lib/                  # pure domain logic + unit tests
   styles/               # global CSS, CSS variables (theme)
   test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test), seedLists()
-public/                 # PWA icons, static assets
+public/                 # favicon.svg (the icon source) and the PNG icons rendered from it
+scripts/                # generate-icons.mjs (`npm run icons`)
 ```
 
 Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (jsdom, almost every test) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`; the browser project sets the same zone in Playwright's `timezoneId`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
 
 ## Offline and PWA
 
-- `vite-plugin-pwa` with `registerType: 'autoUpdate'` precaches the built app shell, so the app starts with no network (N1).
-- The web app manifest (name, icons, `display: standalone`, theme colour) makes it installable (N2).
-- On first launch the app calls `navigator.storage.persist()` to ask the browser not to evict data. This matters on iOS Safari, which can clear storage for sites that haven't been visited for a while. Installing to the home screen also helps.
+- `vite-plugin-pwa` (configured in `vite.config.ts`) generates a Workbox service worker on `npm run build`. It precaches the whole app shell, so the app starts with no network (N1): HTML, JS, CSS, the icons, and only the latin and latin-ext `.woff2` font files (the other subsets and the `.woff` fallbacks are never loaded by English or Polish text). Hash routing means every deep link is the same `index.html`, so links like `/#/lists/2026-12-04` work offline too. The dev server has no service worker.
+- `registerType: 'autoUpdate'`: after a deploy, the next visit installs the new service worker, which takes over and reloads open tabs. There's no "update available" prompt (D-23).
+- The web app manifest (`manifest.webmanifest`) makes it installable (N2): name "MyShopMate", `display: standalone`, `theme_color` and `background_color` = the dark `--color-bg`, icons at 192, 512 and maskable 512 px. Its `scope` and `start_url` come from Vite's `base`, `/my-shop-mate/`. `index.html` links the SVG favicon and a 180 px `apple-touch-icon`.
+- **Icons:** `public/favicon.svg` is the source. `npm run icons` (`scripts/generate-icons.mjs`) renders the PNGs from it with the Playwright Chromium the layout tests already use. Re-run it after changing the SVG and commit the PNGs. The check mark stays inside the central 80 % circle, so the same drawing works as a maskable icon.
+- **Safe areas:** `viewport-fit=cover` lets the installed app draw under the notch, status bar and home indicator. The body is padded with `env(safe-area-inset-*)`. Full-height pages use `--app-min-height` (100dvh minus the top and bottom insets) instead of `100dvh`. The sticky "Start shopping" bar reaches the screen's bottom edge, with its button above the home indicator.
+- On start the app calls `requestPersistentStorage()` (`src/data/storage.ts`). It asks the browser, via `navigator.storage.persist()`, not to evict data, unless storage is already persistent. The answer is ignored. This matters on iOS Safari, which can clear storage for sites that haven't been visited for a while. Installing to the home screen also helps.
+- **Testing it locally:** `npm run build && npm run preview`, then open `http://localhost:4173/my-shop-mate/`. Load it once online, then tick "Offline" in DevTools → Network (or Application → Service workers) and reload. DevTools → Application → Manifest shows the installability.
 
 ## Theming
 
@@ -125,7 +131,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 ## UI guidelines
 
 - Mobile-first: design for ~360–430 px wide first.
-- Desktop layout (R13, D-21): from 960 px (`@media (min-width: 60rem)`), a centred container of max 1080 px with a ~300 px sidebar of lists next to the main pane (content max ~640 px). A layout route around `/lists` and `/lists/$listId` renders the sidebar; CSS alone decides whether it's visible, with no JS viewport detection. Shopping mode, the empty state and error/not-found pages stay a centred single column. Built in slice 9.
+- Desktop layout (R13, D-22): from 960 px (`@media (min-width: 60rem)`), a centred container of max 1080 px with a ~300 px sidebar of lists next to the main pane (content max ~640 px). A layout route around `/lists` and `/lists/$listId` renders the sidebar; CSS alone decides whether it's visible, with no JS viewport detection. Shopping mode, the empty state and error/not-found pages stay a centred single column. Built in slice 9.
 - Minimal: the list fills the screen; the add-item input is always easy to reach.
 - Touch targets at least 44×44 px; no hover-only interactions.
 - Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache (slice 7) should include only the latin and latin-ext `.woff2` files. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
