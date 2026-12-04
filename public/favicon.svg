@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <!-- Source of every app icon: `npm run icons` renders the PNGs from it. The colours are the dark
+       theme's background and accent tokens (docs/design.md). The check stays inside the central
+       80% circle, so the maskable icon can use this file unchanged. -->
+  <rect width="512" height="512" rx="112" fill="#121413" />
+  <path
+    d="M146 266 L222 342 L370 188"
+    fill="none"
+    stroke="#4CC38A"
+    stroke-width="56"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+</svg>
