@@ -69,6 +69,30 @@ export function ListPage() {
       {/* key: moving to another list (e.g. the "Current" link) reuses this page, so without it the
           add form would keep text typed on the previous list. A new key gives a fresh form. */}
       <ListView key={listId} listId={listId} currentListId={currentListId} />
+
+      {/* Shopping mode exists for the current list only (R12, D-16). A link, not a button,
+          because it goes to another URL. */}
+      {isCurrent && (
+        <div className={styles.shopBar}>
+          <Link to="/lists/$listId/shop" params={{ listId }} className={styles.shop}>
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M5 7h14l-1.5 11a2 2 0 0 1-2 1.7h-7A2 2 0 0 1 6.5 18z" />
+              <path d="M9 7V5a3 3 0 0 1 6 0v2" />
+            </svg>
+            Start shopping
+          </Link>
+        </div>
+      )}
     </main>
   );
 }

@@ -1,4 +1,5 @@
 .page {
+  flex-grow: 1;
   display: flex;
   flex-direction: column;
   padding-bottom: 16px;
@@ -54,6 +55,31 @@
   background: var(--color-accent);
   color: var(--color-on-accent);
   font-size: 15px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+/* "Start shopping": at the bottom of the screen on a short list, and kept in view (sticky) while a
+   long list scrolls under it. */
+.shopBar {
+  position: sticky;
+  bottom: 0;
+  margin-top: auto;
+  /* Cancels the page's bottom padding; the bar brings its own, plus the iPhone home-bar inset. */
+  margin-bottom: -16px;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  background: var(--color-bg);
+}
+
+.shop {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  border-radius: var(--radius-input);
+  background: var(--color-inverse);
+  color: var(--color-on-inverse);
   font-weight: 600;
   text-decoration: none;
 }
