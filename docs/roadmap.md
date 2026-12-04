@@ -4,16 +4,17 @@ The app is built in **thin slices**. Each slice is a small, end-to-end, usable i
 
 Requirement ids (R*, N*) refer to [product.md](product.md).
 
-| #                                                     | Slice                                        | Covers                  | Status      |
-| ----------------------------------------------------- | -------------------------------------------- | ----------------------- | ----------- |
-| [1](https://github.com/starkpl/my-shop-mate/issues/1) | Project scaffold, CI and deploy              | —                       | Done        |
-| [2](https://github.com/starkpl/my-shop-mate/issues/2) | A single list: add, tick, delete (persisted) | R3 (partly), R6, R7, R8 | Done        |
-| [3](https://github.com/starkpl/my-shop-mate/issues/3) | Multiple lists and navigation                | R1, R2, R3, R4, R5      | Done        |
-| [4](https://github.com/starkpl/my-shop-mate/issues/4) | Copy item from a previous list               | R9, R10                 | Done        |
-| [5](https://github.com/starkpl/my-shop-mate/issues/5) | Shopping mode                                | R11, R12                | Done        |
-| [6](https://github.com/starkpl/my-shop-mate/issues/6) | Light/dark theme switch                      | N5                      | Not started |
-| [7](https://github.com/starkpl/my-shop-mate/issues/7) | Offline and installable (PWA)                | N1, N2                  | Not started |
-| [8](https://github.com/starkpl/my-shop-mate/issues/8) | Export / import JSON file                    | Future idea             | Not started |
+| #                                                      | Slice                                          | Covers                  | Status      |
+| ------------------------------------------------------ | ---------------------------------------------- | ----------------------- | ----------- |
+| [1](https://github.com/starkpl/my-shop-mate/issues/1)  | Project scaffold, CI and deploy                | —                       | Done        |
+| [2](https://github.com/starkpl/my-shop-mate/issues/2)  | A single list: add, tick, delete (persisted)   | R3 (partly), R6, R7, R8 | Done        |
+| [3](https://github.com/starkpl/my-shop-mate/issues/3)  | Multiple lists and navigation                  | R1, R2, R3, R4, R5      | Done        |
+| [4](https://github.com/starkpl/my-shop-mate/issues/4)  | Copy item from a previous list                 | R9, R10                 | Done        |
+| [5](https://github.com/starkpl/my-shop-mate/issues/5)  | Shopping mode                                  | R11, R12                | Done        |
+| [6](https://github.com/starkpl/my-shop-mate/issues/6)  | Light/dark theme switch                        | N5                      | Not started |
+| [7](https://github.com/starkpl/my-shop-mate/issues/7)  | Offline and installable (PWA)                  | N1, N2                  | Not started |
+| [8](https://github.com/starkpl/my-shop-mate/issues/8)  | Export / import JSON file                      | Future idea             | Not started |
+| [9](https://github.com/starkpl/my-shop-mate/issues/14) | Better desktop experience (sidebar with lists) | R13                     | Not started |
 
 ---
 
@@ -92,6 +93,17 @@ Set up the empty app with all tooling, so later slices only add features.
 - Import a file: validate it, then replace all local data (with a confirmation prompt).
 
 **Done when:** I can move my data to another browser.
+
+## 9. Better desktop experience
+
+Issue [#14](https://github.com/starkpl/my-shop-mate/issues/14). It can be done any time after slice 6 (the Appearance switch moves into the sidebar).
+
+- From 960 px: a centred container (max 1080 px), with a sidebar of all lists (New list, newest first, item counts, the selected list highlighted, Appearance at the bottom) next to the selected list.
+- A layout route around `/lists` and `/lists/$listId`; URLs unchanged. Visibility is pure CSS.
+- Shopping mode, the empty state and error pages stay a single centred column without the sidebar. Mobile is unchanged.
+- There's no desktop artboard: build from the tokens and existing components, and list the visual choices for a later canvas artboard.
+
+**Done when:** on my laptop I can click between lists in the sidebar and the app doesn't sprawl across the screen.
 
 ## Later (unscheduled)
 

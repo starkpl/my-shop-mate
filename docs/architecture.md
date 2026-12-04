@@ -124,7 +124,8 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 
 ## UI guidelines
 
-- Mobile-first: design for ~360–430 px wide, then let it grow to a centred column on desktop.
+- Mobile-first: design for ~360–430 px wide first.
+- Desktop layout (R13, D-21): from 960 px (`@media (min-width: 60rem)`), a centred container of max 1080 px with a ~300 px sidebar of lists next to the main pane (content max ~640 px). A layout route around `/lists` and `/lists/$listId` renders the sidebar; CSS alone decides whether it's visible, with no JS viewport detection. Shopping mode, the empty state and error/not-found pages stay a centred single column. Built in slice 9.
 - Minimal: the list fills the screen; the add-item input is always easy to reach.
 - Touch targets at least 44×44 px; no hover-only interactions.
 - Fonts: Inter (body) and Space Grotesk (headings), self-hosted in the build via `@fontsource` (no font CDN) so they work offline. `src/styles/global.css` imports the per-weight files, whose `unicode-range` makes the browser download only the subsets the text needs (latin, plus latin-ext for Polish). The build also contains the other subsets and `.woff` fallbacks; the PWA precache (slice 7) should include only the latin and latin-ext `.woff2` files. Base font size ≥ 16 px (this also stops iOS zooming into inputs).
