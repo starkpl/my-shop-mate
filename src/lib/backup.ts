@@ -178,3 +178,10 @@ export function parseBackup(text: string): ParseBackupResult {
     throw error;
   }
 }
+
+/** How much a file holds, for messages: "3 lists and 24 items", "1 list and 1 item". */
+export function formatBackupCounts(listCount: number, itemCount: number): string {
+  const lists = listCount === 1 ? '1 list' : `${listCount} lists`;
+  const items = itemCount === 1 ? '1 item' : `${itemCount} items`;
+  return `${lists} and ${items}`;
+}

@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { Item, ShoppingList } from '../data/types';
-import { exportFileName, isListId, parseBackup, serializeBackup } from './backup';
+import {
+  exportFileName,
+  formatBackupCounts,
+  isListId,
+  parseBackup,
+  serializeBackup,
+} from './backup';
 import { sortItems } from './items';
 
 const lists: ShoppingList[] = [
@@ -226,5 +232,13 @@ describe('isListId', () => {
   it('rejects impossible dates', () => {
     expect(isListId('2026-02-29')).toBe(false);
     expect(isListId('2026-00-10')).toBe(false);
+  });
+});
+
+describe('formatBackupCounts', () => {
+  it('counts lists and items, singular for one', () => {
+    expect(formatBackupCounts(3, 24)).toBe('3 lists and 24 items');
+    expect(formatBackupCounts(1, 1)).toBe('1 list and 1 item');
+    expect(formatBackupCounts(0, 0)).toBe('0 lists and 0 items');
   });
 });

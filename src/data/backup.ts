@@ -3,17 +3,20 @@ import { exportFileName, serializeBackup, type Backup } from '../lib/backup';
 import { sortItems } from '../lib/items';
 import { ensureSchemaVersion, itemsCollection, listsCollection } from './collections';
 
-/** An export ready to download: its file name and text. */
-export type ExportFile = { fileName: string; text: string };
+/** An export ready to download: its file name and text, and how much it holds. */
+export type ExportFile = { fileName: string; text: string; listCount: number; itemCount: number };
 
 /** Every list and item, as an export file (R16). Waits for both collections to load first. */
 export async function createExportFile(now: Date = new Date()): Promise<ExportFile> {
   await Promise.all([listsCollection.preload(), itemsCollection.preload()]);
   // Items in list order (R14), so the file is easy to read; each keeps its own `sortKey`.
+  const lists = listsCollection.toArray;
   const items = sortItems(itemsCollection.toArray);
   return {
     fileName: exportFileName(now),
-    text: serializeBackup(listsCollection.toArray, items, now),
+    text: serializeBackup(lists, items, now),
+    listCount: lists.length,
+    itemCount: items.length,
   };
 }
 

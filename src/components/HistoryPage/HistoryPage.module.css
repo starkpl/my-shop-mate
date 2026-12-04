@@ -61,7 +61,7 @@
 }
 
 /* At the bottom of the screen on a short list, after the last list on a long one. */
-.appearance {
+.settings {
   margin-top: auto;
   padding-top: 8px;
 }
