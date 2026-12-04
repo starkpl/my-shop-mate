@@ -20,7 +20,7 @@ If the issue conflicts with the docs, or something is ambiguous, stop and ask in
 
 ## Commands
 
-> Node 22 (`.nvmrc`; `engines` requires `>=22.12`). If a script here differs from `package.json`, `package.json` wins; update this section.
+> Node 22 (`.nvmrc`; `engines` requires `^22.22.2 || ^24.15.0 || >=26`, the range the dev tools support). If a script here differs from `package.json`, `package.json` wins; update this section.
 
 ```sh
 npm ci              # install (use npm, not yarn/pnpm)
