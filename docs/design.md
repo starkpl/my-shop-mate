@@ -10,13 +10,13 @@ The visual design lives in a **Claude Design canvas** (an artifact on claude.ai)
 
 ## Screens on the canvas
 
-| Artboard file | Screen | Route |
-|---|---|---|
-| `project/Main.dc.html` | Current list, with the "Start shopping" button (interactive) | `/lists/$listId` (current) |
-| `project/Previous.dc.html` | Previous list with Copy / "On list" buttons (interactive) | `/lists/$listId` (previous) |
-| `project/History.dc.html` | All lists, newest first, with the Appearance (Dark / Light) switch | `/lists` |
-| `project/Empty.dc.html` | No lists yet | `/` with no data |
-| `project/Shopping.dc.html` | Shopping mode: tick only, larger rows, progress bar (interactive) | `/lists/$listId/shop` |
+| Artboard file              | Screen                                                             | Route                       |
+| -------------------------- | ------------------------------------------------------------------ | --------------------------- |
+| `project/Main.dc.html`     | Current list, with the "Start shopping" button (interactive)       | `/lists/$listId` (current)  |
+| `project/Previous.dc.html` | Previous list with Copy / "On list" buttons (interactive)          | `/lists/$listId` (previous) |
+| `project/History.dc.html`  | All lists, newest first, with the Appearance (Dark / Light) switch | `/lists`                    |
+| `project/Empty.dc.html`    | No lists yet                                                       | `/` with no data            |
+| `project/Shopping.dc.html` | Shopping mode: tick only, larger rows, progress bar (interactive)  | `/lists/$listId/shop`       |
 
 The canvas has two **pages**: **Dark (default)** and **Light**. Each screen is one file with a `theme` prop (`dark` by default), mirroring how a component in code reads CSS variables. The Light page holds thin wrappers (`MainLight.dc.html`, `PreviousLight.dc.html`, …) that import the same screen with `theme="light"`. Edit a screen once and both pages update. Each screen file has a `THEMES` object that must match the token table below.
 
@@ -26,31 +26,31 @@ The canvas has two **pages**: **Dark (default)** and **Light**. Each screen is o
 
 These are kept here so sessions that can't open the canvas can still build the UI. When the canvas changes, update this table and `src/styles/tokens.css`. **Dark is the default theme** (N5, D-17).
 
-| Token | Dark (default) | Light | Use |
-|---|---|---|---|
-| `--color-bg` | `#121413` | `#F6F6F2` | App background |
-| `--color-surface` | `#1B1E1C` | `#FFFFFF` | List card, inputs, segmented control |
-| `--color-text` | `#ECEEEA` | `#1B1F1D` | Primary text, outlined buttons |
-| `--color-text-muted` | `#A6ABA6` | `#5C615D` | Secondary text (counts, hints, section labels) |
-| `--color-text-checked` | `#8C928C` | `#6B706C` | Checked item (with line-through), icon buttons, chevrons |
-| `--color-accent` | `#4CC38A` | `#1F7A4D` | Primary buttons, Copy button, checkbox `accent-color`, focus ring |
-| `--color-on-accent` | `#0D1A12` | `#FFFFFF` | Text/icons on accent |
-| `--color-accent-soft` | `#183B29` | `#E3F1E8` | "On list" state, empty-state icon, all-done banner |
-| `--color-on-accent-soft` | `#9BE3BD` | `#165C3A` | Text/icons on accent-soft |
-| `--color-inverse` | `#ECEEEA` | `#1B1F1D` | "Start shopping" button, selected segment |
-| `--color-on-inverse` | `#121413` | `#FFFFFF` | Text on inverse |
-| `--color-border` | `#2A2E2B` | `#E4E5E0` | Card borders |
-| `--color-border-input` | `#3D433F` | `#C9CCC6` | Input borders |
-| `--color-divider` | `#252926` | `#EEEFEA` | Lines between items |
-| `--color-track` | `#2E332F` | `#DFE1DB` | Progress bar track |
+| Token                    | Dark (default) | Light     | Use                                                               |
+| ------------------------ | -------------- | --------- | ----------------------------------------------------------------- |
+| `--color-bg`             | `#121413`      | `#F6F6F2` | App background                                                    |
+| `--color-surface`        | `#1B1E1C`      | `#FFFFFF` | List card, inputs, segmented control                              |
+| `--color-text`           | `#ECEEEA`      | `#1B1F1D` | Primary text, outlined buttons                                    |
+| `--color-text-muted`     | `#A6ABA6`      | `#5C615D` | Secondary text (counts, hints, section labels)                    |
+| `--color-text-checked`   | `#8C928C`      | `#6B706C` | Checked item (with line-through), icon buttons, chevrons          |
+| `--color-accent`         | `#4CC38A`      | `#1F7A4D` | Primary buttons, Copy button, checkbox `accent-color`, focus ring |
+| `--color-on-accent`      | `#0D1A12`      | `#FFFFFF` | Text/icons on accent                                              |
+| `--color-accent-soft`    | `#183B29`      | `#E3F1E8` | "On list" state, empty-state icon, all-done banner                |
+| `--color-on-accent-soft` | `#9BE3BD`      | `#165C3A` | Text/icons on accent-soft                                         |
+| `--color-inverse`        | `#ECEEEA`      | `#1B1F1D` | "Start shopping" button, selected segment                         |
+| `--color-on-inverse`     | `#121413`      | `#FFFFFF` | Text on inverse                                                   |
+| `--color-border`         | `#2A2E2B`      | `#E4E5E0` | Card borders                                                      |
+| `--color-border-input`   | `#3D433F`      | `#C9CCC6` | Input borders                                                     |
+| `--color-divider`        | `#252926`      | `#EEEFEA` | Lines between items                                               |
+| `--color-track`          | `#2E332F`      | `#DFE1DB` | Progress bar track                                                |
 
 The dark accent is a lighter green than the light one, so it keeps enough contrast on a dark background. Text pairs meet WCAG AA (4.5:1).
 
-| Other | Value |
-|---|---|
-| Fonts | Inter (body, 17 px; 20 px in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use. |
-| Radii | 16 px cards (18 px in shopping mode), 14 px inputs and primary buttons, 10–12 px small buttons |
-| Targets | Item rows 56 px (68 px in shopping mode), buttons ≥ 44 px (N4) |
+| Other   | Value                                                                                                      |
+| ------- | ---------------------------------------------------------------------------------------------------------- |
+| Fonts   | Inter (body, 17 px; 20 px in shopping mode), Space Grotesk (headings, 28 px). Self-hosted for offline use. |
+| Radii   | 16 px cards (18 px in shopping mode), 14 px inputs and primary buttons, 10–12 px small buttons             |
+| Targets | Item rows 56 px (68 px in shopping mode), buttons ≥ 44 px (N4)                                             |
 
 ## Working with the canvas (agents)
 

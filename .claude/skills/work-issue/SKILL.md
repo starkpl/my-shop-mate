@@ -52,6 +52,7 @@ Write a short plan to the owner (5–15 bullets): files to add or change, data a
 ## Phase 6: Docs
 
 Apply the "Definition of done" in AGENTS.md:
+
 - Update product.md, architecture.md or design.md if behaviour, structure or tokens changed.
 - Add a decisions.md entry for any new or changed decision.
 - Set this slice's **Status** in docs/roadmap.md to `Done`.
@@ -87,6 +88,7 @@ A quick self-check before the PR, to catch obvious problems early. It doesn't re
 ## Phase 8: Report
 
 End with a short report to the owner:
+
 - PR link and CI status
 - Acceptance criteria met or not met
 - Anything the owner must check manually (e.g. on the phone)

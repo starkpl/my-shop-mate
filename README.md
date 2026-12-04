@@ -10,14 +10,14 @@ Early stage: the project scaffold, CI and deploy are in place (slice 1); feature
 
 ## Documentation
 
-| Document | What's inside |
-|---|---|
-| [docs/product.md](docs/product.md) | The problem, requirements and exact behavior rules |
-| [docs/architecture.md](docs/architecture.md) | Tech stack, data model, routes, folder layout, offline and deployment |
-| [docs/design.md](docs/design.md) | Where the visual design lives (Claude Design canvas) and the design tokens |
-| [docs/decisions.md](docs/decisions.md) | Decision log: what was decided and why |
-| [docs/roadmap.md](docs/roadmap.md) | Thin slices (milestones) in delivery order |
-| [AGENTS.md](AGENTS.md) | Working rules for coding agents (and humans) |
+| Document                                     | What's inside                                                              |
+| -------------------------------------------- | -------------------------------------------------------------------------- |
+| [docs/product.md](docs/product.md)           | The problem, requirements and exact behavior rules                         |
+| [docs/architecture.md](docs/architecture.md) | Tech stack, data model, routes, folder layout, offline and deployment      |
+| [docs/design.md](docs/design.md)             | Where the visual design lives (Claude Design canvas) and the design tokens |
+| [docs/decisions.md](docs/decisions.md)       | Decision log: what was decided and why                                     |
+| [docs/roadmap.md](docs/roadmap.md)           | Thin slices (milestones) in delivery order                                 |
+| [AGENTS.md](AGENTS.md)                       | Working rules for coding agents (and humans)                               |
 
 ## Tech in one line
 

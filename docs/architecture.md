@@ -4,18 +4,18 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 
 ## Tech stack
 
-| Concern | Choice | Notes |
-|---|---|---|
-| Language | TypeScript (strict mode) | |
-| Build / dev server | Vite | |
-| UI | React 19 | Function components and hooks only |
-| Routing | TanStack Router (file-based, via `@tanstack/router-plugin`) | Hash history, see [Routes](#routes) |
-| Data / persistence | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery` |
-| Offline / PWA | `vite-plugin-pwa` (Workbox service worker, precaching) | |
-| Styling | Plain CSS + CSS Modules, CSS custom properties for theme | No UI framework |
-| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom | |
-| Lint / format | ESLint (typescript-eslint, react-hooks plugin) + Prettier | |
-| CI / hosting | GitHub Actions → GitHub Pages | |
+| Concern                | Choice                                                                  | Notes                               |
+| ---------------------- | ----------------------------------------------------------------------- | ----------------------------------- |
+| Language               | TypeScript (strict mode)                                                |                                     |
+| Build / dev server     | Vite                                                                    |                                     |
+| UI                     | React 19                                                                | Function components and hooks only  |
+| Routing                | TanStack Router (file-based, via `@tanstack/router-plugin`)             | Hash history, see [Routes](#routes) |
+| Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery`     |
+| Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                  |                                     |
+| Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                | No UI framework                     |
+| Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   |                                     |
+| Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier               |                                     |
+| CI / hosting           | GitHub Actions → GitHub Pages                                           |                                     |
 
 **Deliberately not used:** Redux or Zustand (TanStack DB plus local component state is enough), TanStack Query (there is no server), UI component libraries, CSS-in-JS.
 
@@ -24,14 +24,14 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 ```ts
 /** One shopping trip. The id IS the local date, which enforces one list per date (R2). */
 type ShoppingList = {
-  id: string;        // "YYYY-MM-DD", local time
+  id: string; // "YYYY-MM-DD", local time
   createdAt: string; // ISO timestamp
 };
 
 type Item = {
-  id: string;        // crypto.randomUUID()
-  listId: string;    // ShoppingList.id
-  name: string;      // trimmed, original casing kept for display
+  id: string; // crypto.randomUUID()
+  listId: string; // ShoppingList.id
+  name: string; // trimmed, original casing kept for display
   checked: boolean;
   createdAt: string; // ISO timestamp; items are shown newest first
 };
@@ -57,11 +57,11 @@ Components never call `localStorage` directly. All reads go through live queries
 
 File-based routes with TanStack Router, using **hash history** (`/#/lists/2026-12-04`) so deep links work on GitHub Pages without server rewrites.
 
-| Path | Purpose |
-|---|---|
-| `/` | Redirects to the current list; if there are no lists, shows the empty state with "New list". |
-| `/lists` | History: all lists, newest first; each links to its list. |
-| `/lists/$listId` | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home. |
+| Path                  | Purpose                                                                                                                                                                                                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`                   | Redirects to the current list; if there are no lists, shows the empty state with "New list".                                                                                                                                                            |
+| `/lists`              | History: all lists, newest first; each links to its list.                                                                                                                                                                                               |
+| `/lists/$listId`      | One list: add, tick, delete items. When it's a previous list, each item also has a copy-to-current button. Unknown `$listId` shows a not-found message with a link home.                                                                                |
 | `/lists/$listId/shop` | Shopping mode (R11, R12): tick-only view of one list, with no add/delete/copy. "Done" goes back to `/lists/$listId`. Only for the current list: a previous `$listId` redirects to `/lists/$listId`. Unknown `$listId` shows the same not-found message. |
 
 The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`.

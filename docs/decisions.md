@@ -7,85 +7,103 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 ---
 
 ### D-01 — Frontend-only, data in the browser (2026-12-04)
+
 **Decision:** No backend. All data is stored locally in the browser.
 **Why:** A single user and personal use. A backend adds cost and complexity without solving the offline problem.
 **Consequences:** Data is tied to one browser until export/import exists (roadmap slice 8).
 
 ### D-02 — React + TypeScript + Vite (2026-12-04)
+
 **Decision:** React with strict TypeScript, built with Vite.
 **Why:** The owner is learning React (coming from advanced Angular + TypeScript). Vite is the standard React tooling.
 **Consequences:** Code should be idiomatic, modern React (function components, hooks) and follow good patterns without overengineering.
 
 ### D-03 — Mobile-first, no hover interactions (2026-12-04)
+
 **Decision:** Design for phones first. Every action is reachable by tap; the "copy to current list" button is always visible.
 **Why:** The app is mainly used in a shop on a phone, and touch screens have no hover.
 
 ### D-04 — Duplicate rule: trim + case-insensitive (2026-12-04)
+
 **Decision:** Two item names are the same if they are equal after `trim()` and lower-casing. Checked items count too.
 **Why:** Simple and covers the common cases ("Milk" vs "milk "). Fuzzy matching (plurals, typos) is not needed yet.
 
 ### D-05 — Current list = newest list (2026-12-04)
+
 **Decision:** The current list is derived as the list with the latest date. It's not a stored flag.
 **Why:** No extra state to keep in sync. Creating a new list automatically makes it current.
 
 ### D-06 — One list per date; the date is the list id (2026-12-04)
+
 **Decision:** List id = local date `YYYY-MM-DD`. "New list" when today's list exists just navigates to it.
 **Why:** The owner doesn't need multiple trips per day. Using the date as the id enforces the rule structurally and gives readable URLs.
 **Alternatives considered:** UUID ids with a uniqueness check: more code, same result.
 
 ### D-07 — Previous lists are editable (for now) (2026-12-04)
+
 **Decision:** Previous lists support add, tick, delete and copy, just like the current list.
 **Why:** Simplest to build. Read-only may be revisited later.
 
 ### D-08 — TanStack DB for persistence (2026-12-04)
+
 **Decision:** Use TanStack DB (`@tanstack/react-db`) collections with `localStorageCollectionOptions`.
 **Why:** The owner already knows some TanStack libraries. TanStack DB gives typed collections, reactive `useLiveQuery` and optimistic mutations, with persistence built in. The data is tiny (text only), so localStorage capacity isn't a concern.
 **Consequences:** At the time of writing TanStack DB is a 1.0 release candidate. All usage stays inside `src/data/` so it can be swapped out if needed.
 **Alternatives considered:** Dexie (IndexedDB), a good fallback; plain localStorage + `useSyncExternalStore`, more hand-written code. TanStack DB's `indexedDBCollectionOptions` is an easy upgrade path if localStorage ever becomes limiting.
 
 ### D-09 — TanStack Router, file-based, hash history (2026-12-04)
+
 **Decision:** TanStack Router with file-based routes and hash history.
 **Why:** Type-safe params, familiar to the owner, conceptually close to the Angular router. Hash history makes deep links and refreshes work on GitHub Pages (static hosting, no rewrites) and in the offline PWA.
 **Alternatives considered:** Browser history with a `404.html` copy of `index.html`, which works but is hacky. No router at all: loses linkable lists and back-button support.
 
 ### D-10 — Offline via PWA (vite-plugin-pwa) (2026-12-04)
+
 **Decision:** A service worker precaches the app shell; the app is installable. It calls `navigator.storage.persist()`.
 **Why:** Storing data locally isn't enough. The app itself must start with no signal (the core problem). Installing it and requesting persistent storage reduce the risk of iOS Safari evicting data.
 
 ### D-11 — Plain CSS + CSS Modules (2026-12-04)
+
 **Decision:** No UI or component library; CSS Modules with CSS variables for theming.
 **Why:** The UI is tiny and meant to be minimal. This avoids dependencies and keeps the focus on learning React itself.
 
 ### D-12 — Testing with Vitest + React Testing Library (2026-12-04)
+
 **Decision:** Unit tests for `src/lib`, component and flow tests with RTL. End-to-end tests (Playwright) are not planned for now.
 **Why:** Fast, integrates with Vite, and tests behaviour from the user's point of view.
 
 ### D-13 — Hosting on GitHub Pages via GitHub Actions (2026-12-04)
+
 **Decision:** Every push to `main` that passes CI deploys to GitHub Pages.
 **Why:** Free, HTTPS (required for service workers), and close to the code.
 
 ### D-14 — Agent-driven development via GitHub Issues (2026-12-04)
+
 **Decision:** Work is split into thin slices ([roadmap](roadmap.md)), each a GitHub Issue implemented by a coding agent in its own branch and PR. Rules for agents are in [AGENTS.md](../AGENTS.md).
 **Why:** Small, reviewable increments; the owner reviews and merges.
 
 ### D-15 — Visual design lives in a Claude Design canvas (2026-12-04)
+
 **Decision:** The screens are designed on a Claude Design canvas (a claude.ai artifact), linked from [design.md](design.md). The canvas is the source of truth for look and layout. The token table in design.md is a copy of its colours, fonts and sizes kept in the repo, and `src/styles/` implements those tokens.
 **Why:** The owner wants designs before building. A canvas gives clickable mockups the owner can comment on and edit directly, and the owner's own agent sessions can read and update it through the claude-artifacts connector.
 **Consequences:** The canvas is private to the owner's account, so other people and CI agents can't open it. They work from the token table instead. When the canvas changes, the token table and `src/styles/` have to be updated by hand. Behaviour still comes from [product.md](product.md), which wins on any conflict.
 **Alternatives considered:** Figma, which needs another tool and account and isn't reachable by the agents. Mockups as HTML files in the repo, which are versioned but harder to view and comment on.
 
 ### D-16 — Shopping mode is its own route (2026-12-04)
+
 **Decision:** The focused, tick-only shopping view (R11, R12) is a separate route, `/lists/$listId/shop`, with its own component. It is not a toggle inside the list view. It exists only for the current list: a previous list's `/shop` URL redirects to its normal view.
 **Why:** The mode lives in the URL, so it survives a reload (common when the phone locks in a shop) and the back button leaves it. A separate component keeps the list view free of "if shopping mode" branches. You only shop from the current list, so offering the mode on old lists adds UI with no use.
 **Alternatives considered:** A `?mode=shop` search param on the list route, which also keeps the mode in the URL but mixes two layouts in one component. A toggle saved in localStorage, which adds stored UI state.
 
 ### D-17 — Dark theme by default, manual light/dark switch (2026-12-04)
+
 **Decision:** Two themes, dark and light. Dark is the default, regardless of `prefers-color-scheme`. The user switches under "Appearance" on the All lists screen. Themes are CSS variables keyed on `<html data-theme>`. The choice lives in a plain localStorage key read by an inline script before first paint, and React reads it via a small `useSyncExternalStore` hook in `src/data/theme.ts`.
 **Why:** The owner prefers dark and wants it as the default. Supporting both themes is a good learning exercise: design tokens, CSS variables, and syncing React with an external store. Setting the attribute before React loads avoids a flash of the wrong theme.
 **Consequences:** This is the one persisted value that doesn't go through TanStack DB: the inline script has to read it before any JS bundle loads, and a TanStack DB collection's storage format isn't meant to be read by hand. It's still accessed only from `src/data/`. Every UI change has to be checked in both themes. This supersedes the earlier "respect `prefers-color-scheme`" guideline in architecture.md.
 **Alternatives considered:** Following `prefers-color-scheme` only: no code, but light for most people and no override. A third "System" option: easy to add later, not needed now. Storing the theme in a TanStack DB collection: consistent, but can't be read before React starts, so the wrong theme would flash.
 
 ### D-18 — AI code review in a separate session; the owner merges (2026-12-04)
+
 **Decision:** Each PR gets an AI self-check from the authoring agent (`/code-review medium --fix` inside `/work-issue`), then an independent AI review in a fresh session (`/code-review high <n> --comment`), then the owner's review. `/steward` addresses comments. High-risk slices (1, 8) may also get `/code-review ultra`, and slice 8 gets `/security-review`. The flow is described in [AGENTS.md](../AGENTS.md#code-review).
 **Why:** An agent reviewing its own work in the same context tends to agree with its own choices, so a fresh session finds more. Inline PR comments keep the AI and human review in one place. The owner's time goes to behaviour, scope and the React learning notes, rather than hunting bugs.
 **Consequences:** AI approval is never a merge requirement; only CI (once it exists) and the owner's merge gate `main`.

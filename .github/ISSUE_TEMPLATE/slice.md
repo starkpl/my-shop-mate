@@ -1,8 +1,8 @@
 ---
 name: Slice / feature
 about: A thin, end-to-end increment for a coding agent to implement
-title: ""
-labels: ["slice"]
+title: ''
+labels: ['slice']
 ---
 
 ## Goal
