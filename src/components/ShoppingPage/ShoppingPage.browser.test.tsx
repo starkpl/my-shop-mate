@@ -109,6 +109,8 @@ describe('shopping mode reorder animation (real browser, R11, D-24)', () => {
     // Untick from the bottom group: moves back at once, with the same animation.
     await user.keyboard(' ');
     await expect.poll(() => startViewTransition.mock.calls.length).toBe(2);
+    // The move back really slides (the held render in handleToggle makes it animate).
+    await expect.poll(() => rowSlides().length).toBeGreaterThan(0);
     await expect.poll(rows).toEqual(['Milk', 'Bread', 'Eggs']);
     await expect.poll(() => rowSlides().length).toBe(0);
     expect(milk).toHaveFocus();

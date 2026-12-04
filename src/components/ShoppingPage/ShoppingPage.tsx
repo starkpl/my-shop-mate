@@ -26,7 +26,8 @@ function without(ids: ReadonlySet<string>, id: string): ReadonlySet<string> {
 
 /**
  * Shopping mode (`/lists/$listId/shop`, R11, R12): the current list, tick only, with larger rows
- * and a progress bar. Ticked items slide below an "In the basket" label after a short delay. The route's loader has already checked this is the current list.
+ * and a progress bar. Ticked items slide below an "In the basket" label after a short delay. The
+ * route's loader has already checked this is the current list.
  */
 export function ShoppingPage() {
   const { listId } = shopRoute.useParams();
@@ -41,23 +42,28 @@ export function ShoppingPage() {
   const [pendingIds, setPendingIds] = useState<ReadonlySet<string>>(new Set());
   // Unticked from the bottom group: held there for one render, then moved back (see handleToggle).
   const [returningIds, setReturningIds] = useState<ReadonlySet<string>>(new Set());
+  // Counts ticks, so the timer restarts on each tick but not on an untick within the delay
+  // (R11: "1 s after the last tick").
+  const [tickCount, setTickCount] = useState(0);
 
-  // One shared timer: each change to the pending set (a new tick) clears the old timer in the
-  // cleanup and starts a new one, so quick ticks all move together. The cleanup also runs when the
-  // page unmounts (Done during the delay), so no update fires on a page that's gone.
+  // One shared timer: each tick clears the old timer in the cleanup and starts a new one, so quick
+  // ticks all move together. The cleanup also runs when the page unmounts (Done during the delay),
+  // so no update fires on a page that's gone.
   useEffect(() => {
-    if (pendingIds.size === 0) return;
+    if (tickCount === 0) return;
     const timer = setTimeout(() => {
-      // In a transition, so the <ViewTransition> rows below slide to their new places.
-      startTransition(() => setPendingIds(new Set()));
+      // In a transition, so the <ViewTransition> rows below slide to their new places. Returning
+      // the same set when nothing is pending (all unticked again) skips the re-render.
+      startTransition(() => setPendingIds((ids) => (ids.size === 0 ? ids : new Set())));
     }, MOVE_DELAY_MS);
     return () => clearTimeout(timer);
-  }, [pendingIds]);
+  }, [tickCount]);
 
   function handleToggle(item: Item) {
     if (!item.checked) {
       // Ticking: stays in place until the timer moves it.
       setPendingIds((ids) => new Set(ids).add(item.id));
+      setTickCount((count) => count + 1);
     } else if (pendingIds.has(item.id)) {
       // Unticking within the delay: it never moved, so it just stops being pending.
       setPendingIds((ids) => without(ids, item.id));
@@ -108,12 +114,14 @@ export function ShoppingPage() {
 
   // On a list taller than the screen the banner renders below the fold, so bring it into view
   // when the last item is ticked (R11: "the screen says so"). Scrolling is a side effect outside
-  // React, so it belongs in an effect; `[allDone]` runs it only when that value changes.
+  // React, so it belongs in an effect, which runs only when its dependencies change: when
+  // everything becomes ticked, and again when the delayed move lands (`inBasket.length`), because
+  // the "In the basket" label can appear then and push the banner back below the fold.
   // `nearest` doesn't move the page if the banner is already visible.
   const bannerRef = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (allDone) bannerRef.current?.scrollIntoView({ block: 'nearest' });
-  }, [allDone]);
+  }, [allDone, inBasket.length]);
 
   if (currentListId !== undefined && currentListId !== listId) {
     return <Navigate to="/lists/$listId" params={{ listId }} replace />;
