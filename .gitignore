@@ -24,6 +24,9 @@ npm-debug.log*
 # Test coverage
 coverage/
 
+# Vitest browser mode output (failure screenshots)
+.vitest/
+
 # Claude Code local settings
 .claude/settings.local.json
 

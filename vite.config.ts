@@ -1,5 +1,6 @@
 /// <reference types="vitest/config" />
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
+import { playwright } from '@vitest/browser-playwright';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
@@ -18,11 +19,37 @@ export default defineConfig({
     react(),
   ],
   test: {
-    environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: true,
     // A time zone ahead of UTC, so tests catch code that uses the UTC date instead of the local
     // one (on CI the machine's zone is UTC, where the two are the same).
     env: { TZ: 'Europe/Warsaw' },
+    projects: [
+      {
+        // Most tests: fast, in jsdom (a simulated DOM, no real layout).
+        extends: true,
+        test: {
+          name: 'unit',
+          environment: 'jsdom',
+          exclude: ['**/node_modules/**', '**/*.browser.test.{ts,tsx}'],
+        },
+      },
+      {
+        // Layout tests (`*.browser.test.tsx`): real headless Chromium via Playwright, so CSS is
+        // applied and element sizes are real (D-21). Needs `npx playwright install chromium` once.
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['src/**/*.browser.test.{ts,tsx}'],
+          setupFiles: ['./src/test/browserSetup.ts'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright(),
+            instances: [{ browser: 'chromium' }],
+          },
+        },
+      },
+    ],
   },
 });

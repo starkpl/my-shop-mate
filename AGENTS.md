@@ -24,10 +24,11 @@ If the issue conflicts with the docs, or something is ambiguous, stop and ask in
 
 ```sh
 npm ci              # install (use npm, not yarn/pnpm)
+npx playwright install chromium  # once per machine: headless Chromium for *.browser.test.tsx
 npm run dev         # dev server: http://localhost:5173/my-shop-mate/
 npm run build       # production build (also type-checks)
 npm run preview     # serve the production build (needed to test the PWA)
-npm run test        # Vitest, single run
+npm run test        # Vitest, single run (jsdom tests + browser layout tests)
 npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint
 npm run typecheck   # tsc -b (type-check only, no output)
@@ -116,6 +117,7 @@ Session A:             /steward                         → addresses review com
 **Tests**
 
 - Vitest + React Testing Library + user-event. Query by role or label text, not by class or test id (unless there's no alternative).
+- Tests run in jsdom, which has no layout. When a test must check real layout (sizes, positions, centring), name it `*.browser.test.tsx`: it runs in headless Chromium (Vitest browser mode, D-21). Keep these few; prefer jsdom tests for behaviour.
 - Test behaviour, not implementation details. Reset storage and collections between tests.
 - Inject or mock the current date in tests that depend on "today".
 
