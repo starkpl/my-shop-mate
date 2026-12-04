@@ -3,7 +3,7 @@ import styles from './ShoppingItemRow.module.css';
 
 type ShoppingItemRowProps = {
   item: Item;
-  onToggle: (id: string) => void;
+  onToggle: () => void;
 };
 
 /**
@@ -19,7 +19,7 @@ export function ShoppingItemRow({ item, onToggle }: ShoppingItemRowProps) {
           type="checkbox"
           className={styles.checkbox}
           checked={item.checked}
-          onChange={() => onToggle(item.id)}
+          onChange={onToggle}
         />
         <span className={item.checked ? styles.checkedName : styles.name}>{item.name}</span>
       </label>
