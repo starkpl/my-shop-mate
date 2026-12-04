@@ -35,7 +35,7 @@ Set up the empty app with all tooling, so later slices only add features.
 
 - TanStack DB collections for `lists` and `items` (localStorage), types from the data model.
 - `src/lib` domain functions with unit tests (`todayListId`, `normalizeItemName`, …).
-- Opening the app ensures today's list exists and shows it.
+- Opening the app shows the current (newest) list. Only when there are no lists at all does it create today's list (there's no empty state or "New list" yet), so a list started days ago stays current (R3).
 - Add item (top of list, trimmed, empty ignored), toggle checked, delete.
 - Data survives a page reload.
 
@@ -47,7 +47,7 @@ Set up the empty app with all tooling, so later slices only add features.
 - "New list" action with the one-list-per-date rule (navigates if today's list exists).
 - History view (newest first), easy navigation between current and previous lists; previous lists are fully editable.
 - Not-found state for unknown list ids.
-- The app no longer auto-creates today's list on open (that was slice 2's stopgap); creating is explicit via "New list".
+- The app no longer auto-creates today's list when there are no lists (that was slice 2's stopgap); it shows the empty state, and creating is explicit via "New list".
 
 **Done when:** I can start a new trip's list and browse/edit old ones.
 

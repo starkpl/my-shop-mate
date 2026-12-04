@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
 import { itemsCollection, listsCollection } from './collections';
 import { addItem, deleteItem, toggleItem } from './items';
-import { ensureList } from './lists';
+import { ensureList, openCurrentList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
 
@@ -24,6 +24,21 @@ describe('data layer', () => {
     localStorage.setItem('msm:schemaVersion', '7');
     await ensureList('2026-12-04');
     expect(localStorage.getItem('msm:schemaVersion')).toBe('7');
+  });
+
+  it("openCurrentList creates today's list only when there are no lists", async () => {
+    expect(await openCurrentList('2026-12-04')).toBe('2026-12-04');
+    expect(listsCollection.size).toBe(1);
+    expect(localStorage.getItem('msm:schemaVersion')).toBe('1');
+  });
+
+  it('openCurrentList returns the newest list and creates nothing', async () => {
+    await ensureList('2026-11-28');
+    await ensureList('2026-12-01');
+
+    expect(await openCurrentList('2026-12-04')).toBe('2026-12-01');
+    expect(listsCollection.size).toBe(2);
+    expect(listsCollection.has('2026-12-04')).toBe(false);
   });
 
   it('addItem trims the name, ignores blanks and persists', async () => {

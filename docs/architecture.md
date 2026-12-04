@@ -55,7 +55,7 @@ Pure functions live in `src/lib/` with no React or storage imports, and are unit
 Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`:
 
 - `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
-- `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing.
+- `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `openCurrentList(todayId)` returns the newest list's id, creating today's list only when there are none (slice 2's stopgap for `/`).
 - `items.ts`: `useListItems(listId)` (a live query, newest first), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`.
 
 ## Routes

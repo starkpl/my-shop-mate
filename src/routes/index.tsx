@@ -1,15 +1,12 @@
 import { createFileRoute } from '@tanstack/react-router';
-import { TodayPage } from '../components/TodayPage/TodayPage';
-import { ensureList } from '../data/lists';
+import { CurrentListPage } from '../components/CurrentListPage/CurrentListPage';
+import { openCurrentList } from '../data/lists';
 import { todayListId } from '../lib/dates';
 
 export const Route = createFileRoute('/')({
-  // Stopgap until slice 3: opening the app creates today's list if needed, then shows it.
+  // Stopgap until slice 3: the app opens on the current (newest) list. With no lists at all it
+  // creates today's, because there's no empty state or "New list" yet.
   // The loader runs before the page renders (like an Angular resolver).
-  loader: async () => {
-    const listId = todayListId();
-    await ensureList(listId);
-    return { listId };
-  },
-  component: TodayPage,
+  loader: async () => ({ listId: await openCurrentList(todayListId()) }),
+  component: CurrentListPage,
 });
