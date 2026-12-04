@@ -20,16 +20,17 @@ If the issue conflicts with the docs, or something is ambiguous, stop and ask in
 
 ## Commands
 
-> These are introduced in roadmap slice 1. If a script is missing or different, the `scripts` in `package.json` take precedence; update this section.
+> Node 22 (`.nvmrc`; `engines` requires `>=22.12`). If a script here differs from `package.json`, `package.json` wins; update this section.
 
 ```sh
 npm ci              # install (use npm, not yarn/pnpm)
-npm run dev         # dev server
+npm run dev         # dev server: http://localhost:5173/my-shop-mate/
 npm run build       # production build (also type-checks)
 npm run preview     # serve the production build (needed to test the PWA)
 npm run test        # Vitest, single run
+npm run test:watch  # Vitest, watch mode
 npm run lint        # ESLint
-npm run typecheck   # tsc --noEmit
+npm run typecheck   # tsc -b (type-check only, no output)
 npm run format      # Prettier write
 npm run check       # lint + typecheck + test; must pass before you open a PR
 ```
@@ -71,7 +72,7 @@ Session A:             /steward                         → addresses review com
 
 **Structure** (details in architecture.md)
 
-- `src/routes/`: TanStack Router file routes. Keep them thin: read params, compose components.
+- `src/routes/`: TanStack Router file routes. Keep them thin: read params, compose components. A route file exports only `Route`; its page component lives in `src/components/` (ESLint's react-refresh rule enforces this).
 - `src/components/`: one component per folder or file: `Name.tsx`, `Name.module.css`, `Name.test.tsx`.
 - `src/data/`: the **only** place that touches TanStack DB collections and storage. Exposes typed hooks and mutation functions.
 - `src/lib/`: pure TypeScript domain logic, with no React or storage imports, fully unit tested.

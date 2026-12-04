@@ -6,7 +6,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 
 | # | Slice | Covers | Status |
 |---|---|---|---|
-| [1](https://github.com/starkpl/my-shop-mate/issues/1) | Project scaffold, CI and deploy | — | Not started |
+| [1](https://github.com/starkpl/my-shop-mate/issues/1) | Project scaffold, CI and deploy | — | Done |
 | [2](https://github.com/starkpl/my-shop-mate/issues/2) | A single list: add, tick, delete (persisted) | R3 (partly), R6, R7, R8 | Not started |
 | [3](https://github.com/starkpl/my-shop-mate/issues/3) | Multiple lists and navigation | R1, R2, R3, R4, R5 | Not started |
 | [4](https://github.com/starkpl/my-shop-mate/issues/4) | Copy item from a previous list | R9, R10 | Not started |
