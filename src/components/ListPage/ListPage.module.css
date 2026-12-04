@@ -59,6 +59,13 @@
   text-decoration: none;
 }
 
+/* While the sticky bar is shown, keep its height free when the browser scrolls a focused row
+   into view, so the bar never covers it (WCAG 2.4.11). 88 px = the bar's 16 + 56 + 16. The page
+   scrolls the document, hence `html`. */
+:global(html):has(.shopBar) {
+  scroll-padding-bottom: 88px;
+}
+
 /* "Start shopping": at the bottom of the screen on a short list, and kept in view (sticky) while a
    long list scrolls under it. */
 .shopBar {
