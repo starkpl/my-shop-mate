@@ -2,6 +2,7 @@ import { act, cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../data/collections';
+import { moveItem } from '../data/items';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -307,6 +308,27 @@ describe('shopping mode order: ticked items move to the bottom (R11, D-24)', () 
 
     await screen.findByRole('checkbox', { name: 'Milk' });
     expect(rows()).toEqual(['Bread', 'Eggs', 'In the basket · 1', 'Milk']);
+  });
+
+  it('both groups follow the custom order from the normal view, with no handles (R14)', async () => {
+    await seedLists({
+      '2026-12-04': [
+        'Milk',
+        { name: 'Bread', checked: true },
+        'Eggs',
+        { name: 'Tea', checked: true },
+      ],
+    });
+    const idOf = (name: string) =>
+      itemsCollection.toArray.find((item) => item.name === name)?.id ?? '';
+    // As if dragged in the normal view: Eggs to the top, Bread to the bottom.
+    moveItem('2026-12-04', idOf('Eggs'), 0);
+    moveItem('2026-12-04', idOf('Bread'), 3);
+    renderRoute('/lists/2026-12-04/shop');
+
+    await screen.findByRole('checkbox', { name: 'Milk' });
+    expect(rows()).toEqual(['Eggs', 'Milk', 'In the basket · 2', 'Tea', 'Bread']);
+    expect(screen.queryByRole('button', { name: /^Reorder/ })).not.toBeInTheDocument();
   });
 
   it('after a reload, an item ticked just before it is at the bottom straight away', async () => {

@@ -2,10 +2,18 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { resetData } from '../test/resetData';
 import { seedLists } from '../test/seed';
 import { itemsCollection, listsCollection } from './collections';
-import { addItem, copyItemToList, deleteItem, toggleItem } from './items';
+import { addItem, copyItemToList, deleteItem, moveItem, toggleItem } from './items';
+import { sortItems } from '../lib/items';
 import { ensureList, listExists, loadCurrentListId, startTodayList } from './lists';
 
 const storedItems = () => JSON.parse(localStorage.getItem('msm:items') ?? '{}');
+
+/** A list's item names in list order (R14), as `useListItems` shows them. */
+const namesInOrder = (listId: string) =>
+  sortItems(itemsCollection.toArray.filter((item) => item.listId === listId)).map(
+    (item) => item.name,
+  );
+const idOf = (name: string) => itemsCollection.toArray.find((item) => item.name === name)?.id ?? '';
 
 describe('data layer', () => {
   afterEach(() => vi.useRealTimers());
@@ -155,5 +163,67 @@ describe('data layer', () => {
     expect(fresh.listsCollection.has('2026-12-04')).toBe(true);
     expect(fresh.itemsCollection.toArray.map((item) => item.name)).toEqual(['Milk']);
     await Promise.all([fresh.listsCollection.cleanup(), fresh.itemsCollection.cleanup()]);
+  });
+
+  describe('item order (R14, D-25)', () => {
+    it('items saved before slice 11 (no sortKey) keep newest-first order', async () => {
+      await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'] });
+      expect(itemsCollection.toArray.every((item) => item.sortKey === undefined)).toBe(true);
+      expect(namesInOrder('2026-12-04')).toEqual(['Milk', 'Bread', 'Eggs']);
+    });
+
+    it('moveItem writes only the moved item, and the order persists', async () => {
+      await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'] });
+      moveItem('2026-12-04', idOf('Milk'), 2);
+
+      expect(namesInOrder('2026-12-04')).toEqual(['Bread', 'Eggs', 'Milk']);
+      await vi.waitFor(() => expect(localStorage.getItem('msm:items')).toContain('"sortKey"'));
+      const keyed = itemsCollection.toArray.filter((item) => item.sortKey !== undefined);
+      expect(keyed.map((item) => item.name)).toEqual(['Milk']);
+    });
+
+    it('moveItem to the same place, or out of range, writes nothing', async () => {
+      await seedLists({ '2026-12-04': ['Milk', 'Bread'] });
+      const before = localStorage.getItem('msm:items');
+      const update = vi.spyOn(itemsCollection, 'update');
+
+      moveItem('2026-12-04', idOf('Bread'), 1);
+      // An index outside the list (e.g. the drop target vanished mid-drag) is ignored too.
+      moveItem('2026-12-04', idOf('Bread'), -1);
+      moveItem('2026-12-04', idOf('Bread'), 2);
+
+      expect(update).not.toHaveBeenCalled();
+      expect(localStorage.getItem('msm:items')).toBe(before);
+    });
+
+    it('moveItem renumbers the list when the keys are too close together', async () => {
+      await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'] });
+      const low = -1_700_000_000_000;
+      itemsCollection.update(idOf('Milk'), (draft) => {
+        draft.sortKey = low;
+      });
+      itemsCollection.update(idOf('Bread'), (draft) => {
+        draft.sortKey = low + 2 ** -12;
+      });
+
+      moveItem('2026-12-04', idOf('Eggs'), 1);
+
+      expect(namesInOrder('2026-12-04')).toEqual(['Milk', 'Eggs', 'Bread']);
+      expect(
+        Object.fromEntries(itemsCollection.toArray.map((item) => [item.name, item.sortKey])),
+      ).toEqual({ Milk: 0, Eggs: 1, Bread: 2 });
+    });
+
+    it('a new item and a copied item go to the top, even above an item dragged there', async () => {
+      await seedLists({ '2026-12-04': ['Milk', 'Bread', 'Eggs'], '2026-11-28': ['Butter'] });
+      moveItem('2026-12-04', idOf('Eggs'), 0);
+      expect(namesInOrder('2026-12-04')).toEqual(['Eggs', 'Milk', 'Bread']);
+
+      addItem('2026-12-04', 'Coffee');
+      expect(namesInOrder('2026-12-04')).toEqual(['Coffee', 'Eggs', 'Milk', 'Bread']);
+
+      expect(await copyItemToList({ name: 'Butter' }, '2026-12-04')).toBe(true);
+      expect(namesInOrder('2026-12-04')).toEqual(['Butter', 'Coffee', 'Eggs', 'Milk', 'Bread']);
+    });
   });
 });

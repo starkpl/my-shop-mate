@@ -12,6 +12,7 @@ A frontend-only single-page app. No backend, no accounts. All data lives in the 
 | Routing                | TanStack Router (file-based, via `@tanstack/router-plugin`)             | Hash history, see [Routes](#routes) |
 | Data / persistence     | TanStack DB (`@tanstack/react-db`) with `localStorageCollectionOptions` | Live queries via `useLiveQuery`     |
 | Offline / PWA          | `vite-plugin-pwa` (Workbox service worker, precaching)                  |                                     |
+| Drag to reorder        | `@dnd-kit/core` + `@dnd-kit/sortable` (+ `utilities`, `modifiers`)      | Normal list view only (R14, D-25)   |
 | Styling                | Plain CSS + CSS Modules, CSS custom properties for theme                | No UI framework                     |
 | Unit / component tests | Vitest + React Testing Library + `@testing-library/user-event`, jsdom   | Layout tests: Vitest browser mode   |
 | Lint / format          | ESLint (typescript-eslint, react-hooks plugin) + Prettier               |                                     |
@@ -54,6 +55,8 @@ Pure functions live in `src/lib/` with no React or storage imports, and are unit
 - `summarizeLists(lists, items): ListSummary[]`: every list newest first, with its item and checked counts (history screen).
 - `formatListMeta(itemCount, checkedCount): string`: e.g. `"6 items · 2 in the basket"`, `"4 items · all in the basket"`.
 - `formatListDate(listId: string): string`: a list id as a heading, e.g. `"Fri 4 Dec"`.
+- Item order (R14, D-25): `itemSortKey(item)` (`sortKey ?? -Date.parse(createdAt)`), `sortItems(items)` (ascending, `id` breaks ties), `sortKeyForTop(items)` (min − 1, or `-Date.now()` for an empty list) and `sortKeyForMove(orderedItems, fromIndex, toIndex)` (the midpoint between the new neighbours, first − 1 or last + 1 at the ends, or `'renumber'` when the midpoint can't be told apart from a neighbour). Near today's keys (about −1.7e12) doubles are 2^−12 apart. Items added since slice 11 are 1 apart (min − 1), so about 12 drops into the same gap trigger a renumber. Legacy items 1 s apart allow about 22.
+- `orderForShopping(items, held)`: shopping mode's two groups (R11, D-24).
 
 Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`:
 
@@ -61,7 +64,7 @@ Components never call `localStorage` directly. All reads go through live queries
 - `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `startTodayList()` is the "New list" action (R1, R2): it ensures today's list and returns its id. `loadCurrentListId()` and `listExists(id)` are for route `beforeLoad`/`loader` checks. `useCurrentListId()` and `useListSummaries()` are live queries (the current list's id; every list newest first with its item counts).
 - `storage.ts`: `requestPersistentStorage()`, called once from `main.tsx` (N2, D-10). See [Offline and PWA](#offline-and-pwa).
 - `staleChunkReload.ts`: `installStaleChunkReload()`, called once from `main.tsx`; reloads the page when a deploy has removed a route chunk the open page still needs (it keeps its retry guard in sessionStorage). See [Offline and PWA](#offline-and-pwa).
-- `items.ts`: `useListItems(listId)` (a live query, newest first; pass `undefined` to switch the query off and get `[]`), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`, and `copyItemToList(item, targetListId)` (R9, R10: adds an unchecked copy unless `isAlreadyOnList` says the name is already there; returns whether it added one).
+- `items.ts`: `useListItems(listId)` (a live query, sorted with `sortItems` in JS after the query; pass `undefined` to switch the query off and get `[]`), `addItem(listId, name)` (its `sortKey` puts it on top), `moveItem(listId, itemId, toIndex)` (R14: called once on drop; writes one item's `sortKey`, nothing for a drop in the same place, or renumbers the list `0, 1, 2…` in one transaction when `sortKeyForMove` says so), `toggleItem(id)`, `deleteItem(id)`, and `copyItemToList(item, targetListId)` (R9, R10: adds an unchecked copy unless `isAlreadyOnList` says the name is already there; returns whether it added one).
 
 ## Routes
 
@@ -78,6 +81,7 @@ The "New list" action (R1/R2) creates today's list if needed, then navigates to 
 
 - `/` decides in `beforeLoad`: with lists, it throws `redirect` (with `replace`) to the current list; otherwise its component, the empty state, renders.
 - `/lists/$listId` checks in its `loader` that the list exists and throws `notFound()` if not. The page reads the data itself with live queries; the loader doesn't pass data down.
+- Reorder (R14): `ListView` wraps the rows in dnd-kit's `DndContext` (a pointer sensor that starts after 4 px of movement, a keyboard sensor, movement restricted to the vertical axis and the list card, item-name announcements) and a `SortableContext`. Each row is a `SortableItemRow`, which calls `useSortable` and renders the plain `ItemRow` with a `handle` button, a `ref`, a transform `style` and `isDragging`. Only the handle gets dnd-kit's listeners and `touch-action: none`. `ItemRow` itself knows nothing about dnd-kit.
 - `/lists/$listId/shop` checks in its `loader` too: `notFound()` for an unknown id, then `redirect` (with `replace`) to `/lists/$listId` when the list isn't the current one. Its page, `ShoppingPage`, uses the same `useListItems` and `toggleItem` as the list view, with its own larger row component, `ShoppingItemRow`, which has no delete or copy button.
 - The root route has a `notFoundComponent` (any unknown URL) and an `errorComponent` (a route threw, e.g. storage is full or blocked).
 

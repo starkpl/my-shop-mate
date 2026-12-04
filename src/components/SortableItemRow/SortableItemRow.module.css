@@ -1,0 +1,21 @@
+/* Drag handle (R14). `touch-action: none` only here: a touch on the handle drags, a touch anywhere
+   else in the row still scrolls the page or ticks the item. */
+.handle {
+  width: var(--touch-target);
+  height: 56px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-checked);
+  cursor: grab;
+  touch-action: none;
+}
+
+/* dnd-kit sets `aria-pressed` on the handle while its row is being dragged. */
+.handle[aria-pressed='true'] {
+  cursor: grabbing;
+}

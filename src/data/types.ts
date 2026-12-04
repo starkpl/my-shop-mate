@@ -9,7 +9,12 @@ export type Item = {
   listId: string; // ShoppingList.id
   name: string; // trimmed, original casing kept for display
   checked: boolean;
-  createdAt: string; // ISO timestamp; items are shown newest first
+  createdAt: string; // ISO timestamp
+  /**
+   * Position in the list, lower first (R14, D-25). Optional: items saved before slice 11 have none
+   * and fall back to newest first (see `itemSortKey` in src/lib/items.ts).
+   */
+  sortKey?: number;
 };
 
 /** A list with its item counts: one row of the history screen (R4). Derived, never stored. */

@@ -138,6 +138,6 @@ Session A:             /steward                         → addresses review com
 
 - A list's id **is** its local date `YYYY-MM-DD` (not UTC). There is at most one list per date.
 - The "current list" is derived (the newest id). It's never stored.
-- New items go to the **top** (sort by `createdAt` descending).
+- New items go to the **top**: `addItem` gives them `sortKeyForTop`, and lists are shown in `sortItems` order (`sortKey`, falling back to newest first for items without one; D-25). Don't sort by `createdAt` directly.
 - Duplicate check = `trim()` + case-insensitive, and checked items count. Display the name as typed (trimmed), never lower-cased.
 - The copy button appears only on **previous** lists and is always visible (no hover).

@@ -1,11 +1,12 @@
 import { eq, useLiveQuery } from '@tanstack/react-db';
-import { isAlreadyOnList } from '../lib/items';
+import { isAlreadyOnList, sortItems, sortKeyForMove, sortKeyForTop } from '../lib/items';
 import { itemsCollection } from './collections';
 import type { Item } from './types';
 
 /**
- * The items of one list, newest first (R6). Re-renders whenever those items change.
- * With no `listId` the query is switched off and the result is an empty array.
+ * The items of one list, in list order (R14): the order set by dragging, new items on top (R6).
+ * Re-renders whenever those items change. With no `listId` the query is switched off and the
+ * result is an empty array.
  */
 export function useListItems(listId: string | undefined): Item[] {
   const { data } = useLiveQuery({
@@ -14,12 +15,16 @@ export function useListItems(listId: string | undefined): Item[] {
     query: (q) =>
       listId === undefined
         ? undefined
-        : q
-            .from({ item: itemsCollection })
-            .where(({ item }) => eq(item.listId, listId))
-            .orderBy(({ item }) => item.createdAt, 'desc'),
+        : q.from({ item: itemsCollection }).where(({ item }) => eq(item.listId, listId)),
   });
-  return data ?? [];
+  // Sorted in JS rather than with the query's `orderBy`: the order key has a fallback for items
+  // saved before slice 11 (`itemSortKey`), and a list holds only a few dozen items.
+  return sortItems(data ?? []);
+}
+
+/** The items of one list as they are in the collection right now, outside React. */
+function itemsOfList(listId: string): Item[] {
+  return itemsCollection.toArray.filter((item) => item.listId === listId);
 }
 
 /** Adds an unchecked item to the top of a list. Ignores empty or whitespace-only names (R6). */
@@ -32,7 +37,43 @@ export function addItem(listId: string, name: string): void {
     name: trimmed,
     checked: false,
     createdAt: new Date().toISOString(),
+    // Above every other item, even one that was dragged to the top (R6, R14).
+    sortKey: sortKeyForTop(itemsOfList(listId)),
   });
+}
+
+/**
+ * Moves an item to position `toIndex` (0 = top) of its list, as shown by `useListItems` (R14).
+ * Writes only the moved item's `sortKey`, or nothing if it's already there or `toIndex` is out of
+ * range. In the rare case that the keys around the new position are too close together (D-25), it
+ * renumbers the whole list.
+ */
+export function moveItem(listId: string, itemId: string, toIndex: number): void {
+  const ordered = sortItems(itemsOfList(listId));
+  const moved = ordered.find((item) => item.id === itemId);
+  if (moved === undefined || toIndex < 0 || toIndex >= ordered.length) return;
+  const fromIndex = ordered.indexOf(moved);
+  if (fromIndex === toIndex) return;
+
+  const sortKey = sortKeyForMove(ordered, fromIndex, toIndex);
+  if (sortKey !== 'renumber') {
+    itemsCollection.update(itemId, (draft) => {
+      draft.sortKey = sortKey;
+    });
+    return;
+  }
+
+  // Renumber: the new order, with integer keys 0, 1, 2…, written in one transaction.
+  const reordered = ordered.filter((item) => item.id !== itemId);
+  reordered.splice(toIndex, 0, moved);
+  itemsCollection.update(
+    reordered.map((item) => item.id),
+    (drafts) => {
+      drafts.forEach((draft, index) => {
+        draft.sortKey = index;
+      });
+    },
+  );
 }
 
 /** Flips an item between checked and unchecked (R7). */
@@ -58,8 +99,7 @@ export async function copyItemToList(
   targetListId: string,
 ): Promise<boolean> {
   await itemsCollection.preload();
-  const targetItems = itemsCollection.toArray.filter((other) => other.listId === targetListId);
-  if (isAlreadyOnList(item.name, targetItems)) return false;
+  if (isAlreadyOnList(item.name, itemsOfList(targetListId))) return false;
   addItem(targetListId, item.name);
   return true;
 }

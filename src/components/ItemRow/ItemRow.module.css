@@ -1,12 +1,31 @@
+/* Each row draws the divider above itself and moves up 1 px onto the row before. The list card
+   clips the first row's line. The line belongs to the row rather than to its place in the DOM, so it
+   travels with the row while dnd-kit slides rows around (R14), and no row ends up with a line
+   against the card's edge. */
 .row {
   display: flex;
   align-items: center;
   min-height: 56px;
-  border-bottom: 1px solid var(--color-divider);
+  margin-top: -1px;
+  border-top: 1px solid var(--color-divider);
 }
 
-.row:last-child {
-  border-bottom: 0;
+/* The row being dragged (R14): lifted above the others, with an accent outline. Inset, because the
+   list card clips anything outside it. The handle switches to `grabbing` itself (see
+   SortableItemRow.module.css). */
+.dragging {
+  position: relative;
+  z-index: 1;
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-accent);
+  cursor: grabbing;
+}
+
+/* dnd-kit sets the slide animation as an inline style, which only !important can override. */
+@media (prefers-reduced-motion: reduce) {
+  .row {
+    transition: none !important;
+  }
 }
 
 .label {
