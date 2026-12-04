@@ -14,6 +14,18 @@ export function isAlreadyOnList(name: string, items: readonly Pick<Item, 'name'>
   return items.some((item) => normalizeItemName(item.name) === wanted);
 }
 
+/**
+ * The name to save after editing an item (R15, D-27), or `undefined` when nothing should be written:
+ * the input is trimmed (R6), an empty one keeps the old name (deleting is R8's job), and an unchanged
+ * one writes nothing. The check is case-sensitive, so changing only the casing is a real edit.
+ * Duplicates are allowed: R10 is only about copying.
+ */
+export function editedName(oldName: string, input: string): string | undefined {
+  const trimmed = input.trim();
+  if (trimmed === '' || trimmed === oldName) return undefined;
+  return trimmed;
+}
+
 /** Items whose move between the shopping-mode groups hasn't happened yet (R11, D-24). */
 export type HeldItems = {
   /** Just ticked: still shown in the top group, in place, until the delay ends. */

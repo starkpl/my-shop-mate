@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  editedName,
   isAlreadyOnList,
   itemSortKey,
   normalizeItemName,
@@ -225,5 +226,26 @@ describe('item order (R14, D-25)', () => {
       }
       expect(moves).toBeGreaterThanOrEqual(20);
     });
+  });
+});
+
+describe('editedName (R15)', () => {
+  it('returns the new name, trimmed', () => {
+    expect(editedName('Milk', '  Milk 2% ')).toBe('Milk 2%');
+  });
+
+  it('keeps the old name (undefined) for empty or whitespace-only input', () => {
+    expect(editedName('Milk', '')).toBeUndefined();
+    expect(editedName('Milk', '   ')).toBeUndefined();
+  });
+
+  it('writes nothing when the trimmed name is unchanged', () => {
+    expect(editedName('Milk', 'Milk')).toBeUndefined();
+    expect(editedName('Milk', ' Milk  ')).toBeUndefined();
+  });
+
+  it('counts a change of casing only as a real edit, shown as typed', () => {
+    expect(editedName('milk', 'Milk')).toBe('Milk');
+    expect(editedName('MILK', 'milk')).toBe('milk');
   });
 });
