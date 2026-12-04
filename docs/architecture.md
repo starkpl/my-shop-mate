@@ -98,7 +98,7 @@ src/
 public/                 # PWA icons, static assets
 ```
 
-Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (jsdom, almost every test) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
+Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has two projects: `unit` (jsdom, almost every test) and `browser` (`*.browser.test.tsx`, headless Chromium through `@vitest/browser-playwright`, for the few tests that need real CSS layout; `src/test/browserSetup.ts` loads the global styles). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`; the browser project sets the same zone in Playwright's `timezoneId`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
 
 ## Offline and PWA
 

@@ -45,7 +45,8 @@ export default defineConfig({
           browser: {
             enabled: true,
             headless: true,
-            provider: playwright(),
+            // Same zone as the Node tests above: env.TZ doesn't reach the browser.
+            provider: playwright({ contextOptions: { timezoneId: 'Europe/Warsaw' } }),
             instances: [{ browser: 'chromium' }],
           },
         },

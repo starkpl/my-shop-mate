@@ -6,20 +6,26 @@ type NewListButtonProps = {
   /** `primary`: the big accent button (empty state). `outline`: the small header button. */
   variant: 'primary' | 'outline';
   label?: string;
+  /** Replace the current history entry instead of adding one (used on `/`, see EmptyState). */
+  replace?: boolean;
 };
 
 /**
  * "New list" (R1, R2): opens today's list, creating it first if it doesn't exist yet.
  * If today's list already exists, nothing is created; it just navigates there.
  */
-export function NewListButton({ variant, label = 'New list' }: NewListButtonProps) {
+export function NewListButton({
+  variant,
+  label = 'New list',
+  replace = false,
+}: NewListButtonProps) {
   // useNavigate gives imperative navigation, like Angular's Router.navigate().
   const navigate = useNavigate();
 
   async function handleClick() {
     const listId = await startTodayList();
     // Typed: `to` must be a real route and `params` must match its `$listId` segment.
-    await navigate({ to: '/lists/$listId', params: { listId } });
+    await navigate({ to: '/lists/$listId', params: { listId }, replace });
   }
 
   return (

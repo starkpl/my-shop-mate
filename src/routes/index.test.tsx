@@ -34,6 +34,8 @@ describe('home route /', () => {
     expect(screen.getByText('Current list')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/lists/2026-12-04');
     expect(listIds()).toEqual(['2026-12-04']);
+    // The list replaces `/` in the history, so Back doesn't land on `/` and bounce straight back.
+    expect(router.history.length).toBe(1);
   });
 
   it('with lists, opens the newest one, even if it is from an earlier day', async () => {

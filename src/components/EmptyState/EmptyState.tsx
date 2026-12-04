@@ -33,7 +33,10 @@ export function EmptyState() {
       }
       title="No lists yet"
       text="Start a list for today, add what you need, and tick items off in the shop."
-      action={<NewListButton variant="primary" label="New list for today" />}
+      // `replace`, like the <Navigate> above: creating the list also makes the live query fire that
+      // redirect, and whichever navigation wins, `/` must not stay in the history (Back would land
+      // on `/` and bounce straight back to the list).
+      action={<NewListButton variant="primary" label="New list for today" replace />}
     />
   );
 }
