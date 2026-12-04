@@ -1,4 +1,4 @@
-import { useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react';
 import type { Item } from '../../data/types';
 import { editedName } from '../../lib/items';
 import styles from './ItemRow.module.css';
@@ -65,7 +65,7 @@ export function ItemRow({
   const checkboxRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
-  function startEditing(how: 'keyboard' | string) {
+  function startEditing(how: 'keyboard' | 'touch' | 'pointer') {
     if (editing.current) return;
     editing.current = true;
     startedWithKeyboard.current = how === 'keyboard';
@@ -75,9 +75,15 @@ export function ItemRow({
     setDraft(item.name);
   }
 
-  function finishEditing(save: boolean) {
+  /**
+   * Ends the edit. `restoreFocus`: for Enter and Escape, which remove the input from under the focus.
+   * A blur doesn't, because focus has already moved where the user chose.
+   */
+  function finishEditing(save: boolean, restoreFocus = false) {
     if (!editing.current) return;
     editing.current = false;
+    // A touch long press may end without a click; one left over must not swallow a later tick.
+    longPress.swallowClick();
     if (save && draft !== null) {
       const name = editedName(item.name, draft);
       if (name !== undefined) onRename(item.id, name);
@@ -85,25 +91,35 @@ export function ItemRow({
     setDraft(null);
     setFocusOnRelease(false);
     // Back to where a keyboard user was. With touch or a mouse, nothing needs focus.
-    if (startedWithKeyboard.current) checkboxRef.current?.focus();
+    if (restoreFocus && startedWithKeyboard.current) checkboxRef.current?.focus();
   }
 
-  const longPress = useLongPress(startEditing);
+  const longPress = useLongPress((pointerType) =>
+    startEditing(pointerType === 'touch' ? 'touch' : 'pointer'),
+  );
 
-  // The finger lifted after a touch long press: a user gesture, so focusing now opens the keyboard.
-  const focusInputOnRelease = () => {
+  // After a touch long press, focus the input when the finger lifts: a user gesture, so iOS opens
+  // the keyboard. On `document`, a real side effect outside React: the name under the finger is
+  // gone, so the release can land on any element, even another row.
+  useEffect(() => {
     if (!focusOnRelease) return;
-    setFocusOnRelease(false);
-    inputRef.current?.focus();
-  };
+    const focusInput = () => {
+      setFocusOnRelease(false);
+      inputRef.current?.focus();
+    };
+    document.addEventListener('pointerup', focusInput);
+    document.addEventListener('pointercancel', focusInput);
+    return () => {
+      document.removeEventListener('pointerup', focusInput);
+      document.removeEventListener('pointercancel', focusInput);
+    };
+  }, [focusOnRelease]);
 
   return (
     <li
       ref={ref}
       style={style}
       className={isDragging ? `${styles.row} ${styles.dragging}` : styles.row}
-      onPointerUp={focusInputOnRelease}
-      onPointerCancel={focusInputOnRelease}
     >
       {/* The label and its checkbox stay mounted while editing, so the checkbox keeps its place and
           its focus, and the row doesn't jump. Only the name is swapped for the edit form. */}
@@ -149,7 +165,7 @@ export function ItemRow({
           className={styles.editForm}
           onSubmit={(event) => {
             event.preventDefault(); // stop the browser's full-page form submit
-            finishEditing(true);
+            finishEditing(true, true);
           }}
         >
           <input
@@ -172,7 +188,7 @@ export function ItemRow({
             onKeyDown={(event) => {
               if (event.key !== 'Escape') return;
               event.preventDefault();
-              finishEditing(false);
+              finishEditing(false, true);
             }}
           />
         </form>

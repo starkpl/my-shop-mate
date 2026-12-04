@@ -1,4 +1,4 @@
-import { act, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection } from '../../data/collections';
@@ -325,9 +325,34 @@ describe('ListView: edit an item (R15)', () => {
     const input = screen.getByRole('textbox', { name: 'Edit Milk' });
     expect(input).not.toHaveFocus();
 
-    await user.pointer({ keys: '[/TouchA]', target: input });
+    // Just the `pointerup`: user-event would add the mouse events a browser fires after a tap, but
+    // not after a long press, and their mousedown would move focus by itself.
+    fireEvent.pointerUp(input, { pointerType: 'touch' });
     expect(input).toHaveFocus();
     expect(screen.getByRole('checkbox', { name: 'Milk' })).not.toBeChecked();
+  });
+
+  it('with touch, the input is focused even when the finger lifts over another row', async () => {
+    const user = await showList(['Milk', 'Bread']);
+
+    await user.pointer({ keys: '[TouchA>]', target: within(rowOf('Milk')).getByText('Milk') });
+    await act(() => vi.advanceTimersByTime(500));
+    // Only a `pointerup` (see the test above), on the other row.
+    fireEvent.pointerUp(within(rowOf('Bread')).getByText('Bread'), { pointerType: 'touch' });
+
+    expect(screen.getByRole('textbox', { name: 'Edit Milk' })).toHaveFocus();
+    expect(screen.getByRole('checkbox', { name: 'Bread' })).not.toBeChecked();
+  });
+
+  it('after F2, leaving the input for another control saves and keeps focus there', async () => {
+    const user = await showList(['Milk']);
+
+    screen.getByRole('checkbox', { name: 'Milk' }).focus();
+    await user.keyboard('{F2} 2%');
+    await user.click(screen.getByLabelText('Item name'));
+
+    expect(itemNames()).toEqual(['Milk 2%']);
+    expect(screen.getByLabelText('Item name')).toHaveFocus();
   });
 
   it('F2 on a focused checkbox edits the name; focus goes back to the checkbox after', async () => {

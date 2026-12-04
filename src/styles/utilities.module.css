@@ -1,0 +1,12 @@
+/* Shared helper classes. Pull one into a component's module with `composes`, e.g.
+   `composes: visuallyHidden from '../../styles/utilities.module.css';` */
+
+/* Read by screen readers only: in the accessibility tree, but not on screen. */
+.visuallyHidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

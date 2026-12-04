@@ -14,7 +14,8 @@ export const MOVE_TOLERANCE_PX = 10;
  * Returns:
  * - `handlers` to spread on the element: the pointer handlers, plus `onContextMenu`, which stops
  *   Android's long-press context menu;
- * - `swallowClick()`, which returns `true` once for the click that follows a long press. The browser
+ * - `swallowClick()`, which returns `true` once for the click that follows a long press (calling it
+ *   also clears a leftover one). The browser
  *   still fires that click when the pointer is released, and on a label it would tick the checkbox
  *   (R7). The component decides how to drop it.
  *
