@@ -18,7 +18,7 @@ Use the **Playwright MCP** tools (`mcp__playwright__*`, load them with ToolSearc
 1. `browser_resize` to **375 × 812**, then `browser_navigate` to the route you changed.
 2. `browser_snapshot` (use `boxes: true` to measure touch targets: ≥ 44 px, item rows 56 px) checks structure, roles and labels.
 3. `browser_take_screenshot` with a **relative** filename like `.playwright-mcp/<screen>-dark.png`. Absolute paths outside the repo are refused. Look at it with the Read tool and compare it with the canvas artboard (docs/design.md).
-4. `browser_console_messages` (level `warning`): there should be no errors. A 404 for `/favicon.ico` is expected until the PWA slice adds icons.
+4. `browser_console_messages` (level `warning`): there should be no errors.
 5. Check there's no horizontal scroll: `document.documentElement.scrollWidth === 375`.
 
 ## 3. Check both themes
@@ -35,7 +35,8 @@ Check that text is readable and nothing uses a hard-coded colour that only works
 - **No external requests** (fonts are self-hosted): `browser_evaluate` → `() => performance.getEntriesByType('resource').map(r => r.name)`. Every URL should be on `localhost`.
 - **Fonts:** `await document.fonts.ready`, then list the fonts with `status === 'loaded'`. Expect Inter and Space Grotesk.
 - **Fresh data:** app data is in localStorage under `msm:*` keys. `localStorage.clear()` then reload to start empty.
-- **Offline (PWA, from slice 7):** use the preview server. Load once so the service worker installs, then `browser_run_code_unsafe` with `await page.context().setOffline(true)`, and reload.
+- **Offline (PWA):** use the preview server. Load once so the service worker installs (`await navigator.serviceWorker.ready`), then `browser_run_code_unsafe` with `await page.context().setOffline(true)`, and reload. In the same snippet, `(await page.context().newCDPSession(page)).send('Page.getInstallabilityErrors')` should return an empty list.
+- **Safe areas (iPhone notch / home indicator):** in `browser_run_code_unsafe`, open a CDP session and send `Emulation.setSafeAreaInsetsOverride` with `{ insets: { top: 47, bottom: 34, left: 0, right: 0 } }`. Then check nothing sits under the top 47 px or the bottom 34 px, and that `document.documentElement.scrollHeight` doesn't grow on short pages.
 
 ## 5. Clean up
 

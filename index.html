@@ -2,7 +2,13 @@
 <html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- viewport-fit=cover: the installed app draws under the notch and the home indicator, and
+         global.css pads the page with env(safe-area-inset-*) to keep content clear of them. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- The dark theme's background; slice 6 makes it follow the chosen theme. -->
+    <meta name="theme-color" content="#121413" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
     <title>MyShopMate</title>
   </head>
   <body>

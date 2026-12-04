@@ -32,6 +32,7 @@ Where the code deliberately differs from the canvas:
 - **Hint under the add form on a previous list.** The Previous screen shows "Tap Copy to add an item to today's list." The code keeps the same "x of y in the basket" line as the current list (it would also say "today", see above).
 - **"Start shopping" position.** The Main screen pins it to the bottom of a fixed-height phone. In code it sits at the bottom of a short list and stays in view (`position: sticky`) while a long list scrolls under it.
 - **Shopping mode empty state** isn't on the canvas. An empty list shows a short muted line under the header ("Nothing on this list yet. Tap Done and add some items first.") with no progress bar.
+- **App icon** isn't on the canvas. A placeholder: an accent check mark on a dark tile (`public/favicon.svg`, the dark `--color-bg` and `--color-accent`). The PNGs are rendered from it with `npm run icons`.
 - **Not-found and error screens** aren't on the canvas. They reuse the Empty screen's centred layout, without the icon.
 
 ## Design tokens

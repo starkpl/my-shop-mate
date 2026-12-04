@@ -3,6 +3,11 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import { playwright } from '@vitest/browser-playwright';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { VitePWA } from 'vite-plugin-pwa';
+
+// The dark theme's --color-bg (src/styles/tokens.css): the installed app's splash screen and
+// title bar. Dark is the default theme (D-17).
+const darkBackground = '#121413';
 
 // https://vite.dev/config/
 export default defineConfig({
@@ -17,6 +22,44 @@ export default defineConfig({
       routeFileIgnorePattern: '\\.test\\.tsx?$',
     }),
     react(),
+    // Offline and installable (N1, N2, D-10). Only on `build`: the dev server has no service worker.
+    // The manifest's scope and start_url default to `base`, so the app installs as /my-shop-mate/.
+    VitePWA({
+      // A new deploy's service worker installs and takes control straight away (skipWaiting,
+      // clientsClaim), with no "update" prompt. An open page keeps running the old version until
+      // it's next opened or reloaded, or until it needs an old route chunk the new worker has
+      // deleted: then installStaleChunkReload() (src/data/staleChunkReload.ts) reloads it.
+      registerType: 'autoUpdate',
+      manifest: {
+        name: 'MyShopMate',
+        short_name: 'MyShopMate',
+        description: 'A simple offline grocery list.',
+        display: 'standalone',
+        theme_color: darkBackground,
+        background_color: darkBackground,
+        icons: [
+          { src: 'pwa-192x192.png', sizes: '192x192', type: 'image/png' },
+          { src: 'pwa-512x512.png', sizes: '512x512', type: 'image/png' },
+          {
+            src: 'maskable-icon-512x512.png',
+            sizes: '512x512',
+            type: 'image/png',
+            purpose: 'maskable',
+          },
+        ],
+      },
+      // The glob below already precaches every icon in public/; don't list them twice.
+      includeManifestIcons: false,
+      workbox: {
+        // The whole app shell, including the icons from public/. Fonts: only the latin and latin-ext .woff2 files (English and
+        // Polish text). The build also has the other subsets and .woff fallbacks, which this app's
+        // text never loads, so they'd only make the first install bigger.
+        globPatterns: ['**/*.{html,js,css,svg,png}', '**/*-latin-*.woff2'],
+        // Workbox silently leaves out (with only a build warning) any file over 2 MiB, which would
+        // break offline start. The main chunk is ~0.5 MB; if a file ever gets near the limit,
+        // split it rather than raising this.
+      },
+    }),
   ],
   test: {
     setupFiles: ['./src/test/setup.ts'],
