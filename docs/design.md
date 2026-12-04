@@ -27,6 +27,8 @@ The canvas has two **pages**: **Dark (default)** and **Light**. Each screen is o
 Where the code deliberately differs from the canvas:
 
 - **"Today" label.** The Main screen's eyebrow reads "Current list · Today" and the Previous screen's link to the current list reads "Today". The current list is the newest one, which isn't always today's (R3), and a "Today" label went stale when the installed app stayed open overnight (PR #10). The code shows "Current list" and "Current" instead.
+- **Copy / "On list" button height.** The Previous screen draws them 40 px tall. The code makes them 44 px, the minimum touch target (N4).
+- **Hint under the add form on a previous list.** The Previous screen shows "Tap Copy to add an item to today's list." The code keeps the same "x of y in the basket" line as the current list (it would also say "today", see above).
 - **Not-found and error screens** aren't on the canvas. They reuse the Empty screen's centred layout, without the icon.
 
 ## Design tokens
