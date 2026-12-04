@@ -206,6 +206,20 @@ describe('ListView: edit an item (R15)', () => {
     expect(screen.getByRole('button', { name: 'Delete Bread' })).toBeInTheDocument();
   });
 
+  it('a long press on the checkbox itself opens editing too, and the click after it does not tick', async () => {
+    const user = await showList(['Milk']);
+    const checkbox = screen.getByRole('checkbox', { name: 'Milk' });
+
+    await user.pointer({ keys: '[MouseLeft>]', target: checkbox });
+    await act(() => vi.advanceTimersByTime(500));
+    // The checkbox stays mounted while editing, so the release and its click land on it.
+    await user.pointer({ keys: '[/MouseLeft]', target: checkbox });
+
+    expect(screen.getByRole('textbox', { name: 'Edit Milk' })).toBeInTheDocument();
+    expect(checkbox).not.toBeChecked();
+    expect(stored('Milk')?.checked).toBe(false);
+  });
+
   it('a press shorter than 500 ms ticks as before, and opens nothing', async () => {
     const user = await showList(['Milk']);
 

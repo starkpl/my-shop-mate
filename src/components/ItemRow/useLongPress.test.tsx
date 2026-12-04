@@ -5,11 +5,19 @@ import { useLongPress } from './useLongPress';
 
 type PressableProps = { onLongPress: (pointerType: string) => void };
 
-/** A label around a checkbox, like an item row: a tap ticks, a long press calls `onLongPress`. */
+/**
+ * A label around a checkbox, like an item row: a tap ticks, a long press calls `onLongPress`, and
+ * the click after a long press is cancelled.
+ */
 function Pressable({ onLongPress }: PressableProps) {
-  const longPress = useLongPress(onLongPress);
+  const { handlers, swallowClick } = useLongPress(onLongPress);
   return (
-    <label {...longPress}>
+    <label
+      {...handlers}
+      onClick={(event) => {
+        if (swallowClick()) event.preventDefault();
+      }}
+    >
       <input type="checkbox" />
       <span>Milk</span>
     </label>

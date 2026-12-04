@@ -11,10 +11,12 @@ export const MOVE_TOLERANCE_PX = 10;
  * early, moving (the user is scrolling) or `pointercancel` (the browser took over, e.g. to scroll)
  * cancels the press.
  *
- * Spread the returned handlers on the element. Besides the pointer handlers they include:
- * - `onClickCapture`, which swallows the click that follows a long press, so a long press on a
- *   label doesn't also tick its checkbox (R7);
- * - `onContextMenu`, which stops Android's long-press context menu.
+ * Returns:
+ * - `handlers` to spread on the element: the pointer handlers, plus `onContextMenu`, which stops
+ *   Android's long-press context menu;
+ * - `swallowClick()`, which returns `true` once for the click that follows a long press. The browser
+ *   still fires that click when the pointer is released, and on a label it would tick the checkbox
+ *   (R7). The component decides how to drop it.
  *
  * A custom hook is just a function whose name starts with `use` and that calls other hooks, here
  * `useRef` and `useEffect`. Each component that calls it gets its own refs, like a per-instance
@@ -24,7 +26,8 @@ export function useLongPress(onLongPress: (pointerType: string) => void) {
   // Refs, not state: they only matter inside event handlers and must not re-render the component.
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const start = useRef<{ x: number; y: number } | undefined>(undefined);
-  // Set when a press fires, until the click that follows it (or the next press) clears it.
+  // Set when a press fires, until the click that follows it is swallowed. A touch long press may
+  // end without any click, so the next press or key press clears it too.
   const fired = useRef(false);
 
   const cancel = () => {
@@ -36,7 +39,7 @@ export function useLongPress(onLongPress: (pointerType: string) => void) {
   // A real side effect outside React: don't let a pending timer fire after the component is gone.
   useEffect(() => cancel, []);
 
-  return {
+  const handlers = {
     onPointerDown: (event: PointerEvent) => {
       // A new press: whatever the last one left behind no longer applies.
       cancel();
@@ -59,16 +62,16 @@ export function useLongPress(onLongPress: (pointerType: string) => void) {
     onPointerUp: cancel,
     onPointerCancel: cancel,
     onContextMenu: (event: MouseEvent) => event.preventDefault(),
-    onClickCapture: (event: MouseEvent) => {
-      if (!fired.current) return;
-      fired.current = false;
-      // Stops the label from passing the click on to its checkbox. A click straight on the
-      // checkbox still reaches React's onChange, which checks `defaultPrevented` itself.
-      event.preventDefault();
-    },
-    // A touch long press may end without any click. Typing next must not be swallowed then.
     onKeyDown: () => {
       fired.current = false;
     },
   };
+
+  const swallowClick = () => {
+    const swallow = fired.current;
+    fired.current = false;
+    return swallow;
+  };
+
+  return { handlers, swallowClick };
 }

@@ -107,7 +107,19 @@ export function ItemRow({
     >
       {/* The label and its checkbox stay mounted while editing, so the checkbox keeps its place and
           its focus, and the row doesn't jump. Only the name is swapped for the edit form. */}
-      <label className={isEditing ? styles.labelEditing : styles.label} {...longPress}>
+      <label
+        className={isEditing ? styles.labelEditing : styles.label}
+        {...longPress.handlers}
+        onClick={(event) => {
+          // The click after a long press, on the name or around the checkbox: cancelled, so the
+          // label doesn't pass it on to the checkbox (R7). A click straight on the checkbox is
+          // handled in its onChange: cancelling a checkbox's click confuses React's controlled
+          // input, which restores the value itself.
+          if (event.target !== checkboxRef.current && longPress.swallowClick()) {
+            event.preventDefault();
+          }
+        }}
+      >
         <input
           ref={checkboxRef}
           type="checkbox"
@@ -116,10 +128,10 @@ export function ItemRow({
           // While editing, the label has no text left to name the checkbox.
           aria-label={isEditing ? item.name : undefined}
           aria-describedby={isEditing ? undefined : editHintId}
-          onChange={(event) => {
-            // The click after a long press, straight on the checkbox: `useLongPress` cancelled it,
-            // but React still reports the change. Without this check it would tick (R7).
-            if (event.nativeEvent.defaultPrevented) return;
+          onChange={() => {
+            // The click after a long press, straight on the checkbox, doesn't tick (R7). React then
+            // puts the box back as `checked` says, as it does for any controlled input.
+            if (longPress.swallowClick()) return;
             onToggle(item.id);
           }}
           onKeyDown={(event) => {
