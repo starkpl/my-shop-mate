@@ -36,11 +36,28 @@ npm run check       # lint + typecheck + test; must pass before you open a PR
 
 ## Workflow
 
+- In Claude Code, `/work-issue <number>` runs this whole workflow (see `.claude/skills/work-issue/SKILL.md`).
 - One issue → one branch → one PR. Branch name: `issue/<number>-<short-slug>`, e.g. `issue/3-new-list`.
 - Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
 - The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner's learning; skip if nothing notable).
 - Never push to `main` directly and never merge PRs. The owner reviews and merges.
+
+## Code review
+
+Every PR gets an AI review from a **different session** than the one that wrote the code, and then the owner's review. The owner's merge is the only approval.
+
+```
+Session A (author):    /work-issue <n>                  → implements, self-checks (/code-review medium --fix), opens PR, CI green
+Session B (reviewer):  /code-review high <n> --comment  → fresh-context review, findings posted as inline PR comments
+Owner:                 reviews the PR and the AI comments, adds own comments
+Session A:             /steward                         → addresses review comments and CI failures until the owner merges
+```
+
+- Reviewers check against this file: behaviour must match `docs/product.md`, conventions must match the sections here, and acceptance criteria must match the issue.
+- For high-risk slices, the owner may also run `/code-review ultra <n>` (deep cloud review): slice 1 (sets the patterns for everything) and slice 8 (import replaces all data). Slice 8 also gets `/security-review` (it parses an untrusted file).
+- When addressing review comments, reply to each one: fixed (with the commit) or not changed (with the reason). Don't silently ignore a comment.
+- AI review findings are input, not orders. If a finding contradicts the docs or the issue scope, say so in the reply rather than "fixing" it.
 
 ## Definition of done
 
