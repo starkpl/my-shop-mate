@@ -1,10 +1,12 @@
 import { RouterProvider } from '@tanstack/react-router';
 import { render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'vitest';
 import { createAppRouter } from './router';
 
 describe('createAppRouter', () => {
-  afterEach(() => {
+  // Reset before each test, not after: an afterEach here would run before setup.ts's cleanup()
+  // (hooks run in reverse order), so the still-mounted router would react to the hash change.
+  beforeEach(() => {
     window.location.hash = '';
   });
 
