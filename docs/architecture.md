@@ -75,6 +75,7 @@ The "New list" action (R1/R2) creates today's list if needed, then navigates to 
 
 - `/` decides in `beforeLoad`: with lists, it throws `redirect` (with `replace`) to the current list; otherwise its component, the empty state, renders.
 - `/lists/$listId` checks in its `loader` that the list exists and throws `notFound()` if not. The page reads the data itself with live queries; the loader doesn't pass data down.
+- `/lists/$listId/shop` checks in its `loader` too: `notFound()` for an unknown id, then `redirect` (with `replace`) to `/lists/$listId` when the list isn't the current one. Its page, `ShoppingPage`, uses the same `useListItems` and `toggleItem` as the list view, with its own larger row component, `ShoppingItemRow`, which has no delete or copy button.
 - The root route has a `notFoundComponent` (any unknown URL) and an `errorComponent` (a route threw, e.g. storage is full or blocked).
 
 ## Folder layout

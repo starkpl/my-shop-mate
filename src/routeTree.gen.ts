@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ListsIndexRouteImport } from './routes/lists.index'
 import { Route as ListsListIdRouteImport } from './routes/lists.$listId'
+import { Route as ListsListIdShopRouteImport } from './routes/lists.$listId_.shop'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const ListsListIdRoute = ListsListIdRouteImport.update({
   path: '/lists/$listId',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ListsListIdShopRoute = ListsListIdShopRouteImport.update({
+  id: '/lists/$listId_/shop',
+  path: '/lists/$listId/shop',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/lists/': typeof ListsIndexRoute
+  '/lists/$listId/shop': typeof ListsListIdShopRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/lists': typeof ListsIndexRoute
+  '/lists/$listId/shop': typeof ListsListIdShopRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/lists/$listId': typeof ListsListIdRoute
   '/lists/': typeof ListsIndexRoute
+  '/lists/$listId_/shop': typeof ListsListIdShopRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/lists/$listId' | '/lists/'
+  fullPaths: '/' | '/lists/$listId' | '/lists/' | '/lists/$listId/shop'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/lists/$listId' | '/lists'
-  id: '__root__' | '/' | '/lists/$listId' | '/lists/'
+  to: '/' | '/lists/$listId' | '/lists' | '/lists/$listId/shop'
+  id: '__root__' | '/' | '/lists/$listId' | '/lists/' | '/lists/$listId_/shop'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ListsListIdRoute: typeof ListsListIdRoute
   ListsIndexRoute: typeof ListsIndexRoute
+  ListsListIdShopRoute: typeof ListsListIdShopRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ListsListIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/lists/$listId_/shop': {
+      id: '/lists/$listId_/shop'
+      path: '/lists/$listId/shop'
+      fullPath: '/lists/$listId/shop'
+      preLoaderRoute: typeof ListsListIdShopRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ListsListIdRoute: ListsListIdRoute,
   ListsIndexRoute: ListsIndexRoute,
+  ListsListIdShopRoute: ListsListIdShopRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
