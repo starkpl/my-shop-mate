@@ -1,12 +1,17 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { CurrentListPage } from '../components/CurrentListPage/CurrentListPage';
-import { openCurrentList } from '../data/lists';
-import { todayListId } from '../lib/dates';
+import { createFileRoute, redirect } from '@tanstack/react-router';
+import { EmptyState } from '../components/EmptyState/EmptyState';
+import { loadCurrentListId } from '../data/lists';
 
 export const Route = createFileRoute('/')({
-  // Stopgap until slice 3: the app opens on the current (newest) list. With no lists at all it
-  // creates today's, because there's no empty state or "New list" yet.
-  // The loader runs before the page renders (like an Angular resolver).
-  loader: async () => ({ listId: await openCurrentList(todayListId()) }),
-  component: CurrentListPage,
+  // The app opens on the current (newest) list (R3). beforeLoad runs before the route renders,
+  // like an Angular guard; throwing `redirect` sends the user elsewhere. `replace` swaps the `/`
+  // history entry for the list, so the back button doesn't bounce off `/` again.
+  beforeLoad: async () => {
+    const listId = await loadCurrentListId();
+    if (listId !== undefined) {
+      throw redirect({ to: '/lists/$listId', params: { listId }, replace: true });
+    }
+  },
+  // Only reached when there are no lists.
+  component: EmptyState,
 });

@@ -1,46 +1,57 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { listsCollection } from '../data/collections';
 import { renderRoute } from '../test/renderRoute';
+import { seedLists } from '../test/seed';
 
-describe('home route (slice 2 stopgap: opens the current list)', () => {
+const listIds = () => listsCollection.toArray.map((list) => list.id).sort();
+
+describe('home route /', () => {
   beforeEach(() => {
+    // "Today" is Fri 4 Dec, late in the evening (still before local midnight).
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(new Date(2026, 11, 4, 23, 30));
   });
   afterEach(() => vi.useRealTimers());
 
-  it("with no lists, creates today's list and shows it", async () => {
+  it('with no lists, shows the empty state and creates nothing', async () => {
     renderRoute('/');
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
-    expect(localStorage.getItem('msm:lists')).toContain('2026-12-04');
+    expect(
+      await screen.findByRole('heading', { level: 1, name: 'No lists yet' }),
+    ).toBeInTheDocument();
+    expect(listIds()).toEqual([]);
   });
 
-  it('keeps items when the app is opened again', async () => {
+  it('"New list for today" creates today\'s list and opens it', async () => {
     const user = userEvent.setup();
-    const first = renderRoute('/');
-    await user.type(await screen.findByLabelText('Item name'), 'Milk{Enter}');
-    await user.click(await screen.findByRole('checkbox', { name: 'Milk' }));
-    first.unmount();
+    const { router } = renderRoute('/');
 
-    renderRoute('/');
-
-    expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeChecked();
-  });
-
-  it('opens the newest list on a later day, without creating a new one', async () => {
-    const user = userEvent.setup();
-    const monday = renderRoute('/');
-    await user.type(await screen.findByLabelText('Item name'), 'Milk{Enter}');
-    expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
-    monday.unmount();
-
-    vi.setSystemTime(new Date(2026, 11, 7, 9, 0)); // three days later
-    renderRoute('/');
+    await user.click(await screen.findByRole('button', { name: 'New list for today' }));
 
     expect(await screen.findByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
+    expect(screen.getByText('Current list')).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/lists/2026-12-04');
+    expect(listIds()).toEqual(['2026-12-04']);
+  });
+
+  it('with lists, opens the newest one, even if it is from an earlier day', async () => {
+    await seedLists({ '2026-11-28': ['Bread'], '2026-12-01': ['Milk'] });
+    const { router } = renderRoute('/');
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Tue 1 Dec' })).toBeInTheDocument();
     expect(screen.getByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
-    expect(localStorage.getItem('msm:lists')).not.toContain('2026-12-07');
+    expect(router.state.location.pathname).toBe('/lists/2026-12-01');
+    expect(listIds()).not.toContain('2026-12-04');
+  });
+
+  it('replaces / in the history, so back does not return to it', async () => {
+    await seedLists({ '2026-12-01': [] });
+    const { router } = renderRoute('/');
+
+    await screen.findByRole('heading', { level: 1, name: 'Tue 1 Dec' });
+
+    expect(router.history.length).toBe(1);
   });
 });

@@ -1,0 +1,10 @@
+.reload {
+  min-height: var(--touch-target);
+  padding: 0 20px;
+  border: 1.5px solid var(--color-text);
+  border-radius: var(--radius-small);
+  background: transparent;
+  color: var(--color-text);
+  font-weight: 600;
+  cursor: pointer;
+}
