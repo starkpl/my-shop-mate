@@ -22,6 +22,13 @@ The canvas has two **pages**: **Dark (default)** and **Light**. Each screen is o
 
 `project/canvas.json` is the index: it lists every artboard, its page and its position.
 
+### Differences in code
+
+Where the code deliberately differs from the canvas:
+
+- **"Today" label.** The Main screen's eyebrow reads "Current list · Today" and the Previous screen's link to the current list reads "Today". The current list is the newest one, which isn't always today's (R3), and a "Today" label went stale when the installed app stayed open overnight (PR #10). The code shows "Current list" and "Current" instead.
+- **Not-found and error screens** aren't on the canvas. They reuse the Empty screen's centred layout, without the icon.
+
 ## Design tokens
 
 These are kept here so sessions that can't open the canvas can still build the UI. When the canvas changes, update this table and `src/styles/tokens.css`. **Dark is the default theme** (N5, D-17).

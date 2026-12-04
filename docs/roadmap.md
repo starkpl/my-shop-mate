@@ -8,7 +8,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | ----------------------------------------------------- | -------------------------------------------- | ----------------------- | ----------- |
 | [1](https://github.com/starkpl/my-shop-mate/issues/1) | Project scaffold, CI and deploy              | —                       | Done        |
 | [2](https://github.com/starkpl/my-shop-mate/issues/2) | A single list: add, tick, delete (persisted) | R3 (partly), R6, R7, R8 | Done        |
-| [3](https://github.com/starkpl/my-shop-mate/issues/3) | Multiple lists and navigation                | R1, R2, R3, R4, R5      | Not started |
+| [3](https://github.com/starkpl/my-shop-mate/issues/3) | Multiple lists and navigation                | R1, R2, R3, R4, R5      | Done        |
 | [4](https://github.com/starkpl/my-shop-mate/issues/4) | Copy item from a previous list               | R9, R10                 | Not started |
 | [5](https://github.com/starkpl/my-shop-mate/issues/5) | Shopping mode                                | R11, R12                | Not started |
 | [6](https://github.com/starkpl/my-shop-mate/issues/6) | Light/dark theme switch                      | N5                      | Not started |
@@ -100,5 +100,6 @@ Google Drive export/import (one-way), read-only previous lists, deleting lists, 
 Technical follow-ups:
 
 - **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
+- **Error screen design:** the root `errorComponent` (storage full or blocked) has no design on the canvas yet; it reuses the empty-state layout. From slice 3.
 - **Failed storage writes:** a failed localStorage write currently rolls back silently. Show an error message, which needs a small design. From PR #10.
 - **Same-millisecond items:** two items with the same `createdAt` have no defined order. This can't happen by typing; revisit if imports or bulk copy ever create items in a batch. From PR #10.
