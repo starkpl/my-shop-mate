@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { itemsCollection } from '../data/collections';
+import { itemsCollection, listsCollection } from '../data/collections';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -155,7 +155,7 @@ describe('copy to the current list (R9, R10)', () => {
     await user.click(await screen.findByRole('button', { name: 'Copy Olive oil to current list' }));
 
     expect(
-      await screen.findByRole('button', { name: 'Olive oil is already on current list' }),
+      await screen.findByRole('button', { name: 'On list: Olive oil is already on current list' }),
     ).toHaveTextContent('On list');
     expect(currentListNames()).toEqual([
       { name: 'Olive oil', checked: false },
@@ -176,8 +176,10 @@ describe('copy to the current list (R9, R10)', () => {
     });
     renderRoute('/lists/2026-11-28');
 
-    const milk = await screen.findByRole('button', { name: 'Milk is already on current list' });
-    const bread = screen.getByRole('button', { name: 'Bread is already on current list' });
+    const milk = await screen.findByRole('button', {
+      name: 'On list: Milk is already on current list',
+    });
+    const bread = screen.getByRole('button', { name: 'On list: Bread is already on current list' });
     expect(milk).toHaveTextContent('On list');
     expect(milk).toHaveAttribute('aria-disabled', 'true');
     expect(screen.getByRole('button', { name: 'Copy Eggs to current list' })).toHaveTextContent(
@@ -199,7 +201,7 @@ describe('copy to the current list (R9, R10)', () => {
     const { router } = renderRoute('/lists/2026-11-28');
 
     await user.click(await screen.findByRole('button', { name: 'Copy Milk to current list' }));
-    await screen.findByRole('button', { name: 'Milk is already on current list' });
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
 
     // Delete it on the current list, then come back.
     await user.click(screen.getByRole('link', { name: 'Current' }));
@@ -216,7 +218,7 @@ describe('copy to the current list (R9, R10)', () => {
   it('switches back live, while the previous list stays on screen', async () => {
     await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': ['milk'] });
     renderRoute('/lists/2026-11-28');
-    await screen.findByRole('button', { name: 'Milk is already on current list' });
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
 
     // Deleted from the current list while this page stays mounted.
     const [onCurrent] = itemsCollection.toArray.filter((item) => item.listId === '2026-12-01');
@@ -225,6 +227,26 @@ describe('copy to the current list (R9, R10)', () => {
     expect(
       await screen.findByRole('button', { name: 'Copy Milk to current list' }),
     ).toBeInTheDocument();
+  });
+
+  it('never flashes Copy for an item already on the current list, even on a cold start', async () => {
+    await seedLists({ '2026-11-28': ['Milk'], '2026-12-01': ['milk'] });
+    // As on app start: the collections haven't synced from storage yet.
+    await Promise.all([itemsCollection.cleanup(), listsCollection.cleanup()]);
+
+    // Record every state the button is in, from the first render on.
+    const labels = new Set<string>();
+    const observer = new MutationObserver(() => {
+      for (const button of screen.queryAllByRole('button', { name: /Milk.*current list/ })) {
+        labels.add(button.getAttribute('aria-label') ?? '');
+      }
+    });
+    observer.observe(document.body, { subtree: true, childList: true, attributes: true });
+    renderRoute('/lists/2026-11-28');
+    await screen.findByRole('button', { name: /Milk is already on current list/ });
+    observer.disconnect();
+
+    expect([...labels]).toEqual(['On list: Milk is already on current list']);
   });
 
   it('the current list shows no copy buttons', async () => {
@@ -246,7 +268,7 @@ describe('copy to the current list (R9, R10)', () => {
     await seedLists({ '2026-12-04': [] });
 
     await user.click(await screen.findByRole('button', { name: 'Copy Milk to current list' }));
-    await screen.findByRole('button', { name: 'Milk is already on current list' });
+    await screen.findByRole('button', { name: 'On list: Milk is already on current list' });
     const copied = itemsCollection.toArray.filter((item) => item.listId === '2026-12-04');
     expect(copied.map((item) => item.name)).toEqual(['Milk']);
   });

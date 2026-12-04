@@ -39,16 +39,37 @@ export function ItemRow({ item, onToggle, onDelete, copy }: ItemRowProps) {
           type="button"
           className={copy.isOnCurrentList ? styles.onList : styles.copy}
           aria-disabled={copy.isOnCurrentList}
+          // Each name starts with the visible text ("Copy", "On list"), so voice control users can
+          // say what they see (WCAG 2.5.3 Label in Name).
           aria-label={
             copy.isOnCurrentList
-              ? `${item.name} is already on current list`
+              ? `On list: ${item.name} is already on current list`
               : `Copy ${item.name} to current list`
           }
           onClick={() => {
             if (!copy.isOnCurrentList) copy.onCopy(item);
           }}
         >
-          {copy.isOnCurrentList ? <CheckIcon /> : <CopyIcon />}
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth={copy.isOnCurrentList ? 2.6 : 2.2}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {copy.isOnCurrentList ? (
+              <path d="M5 12l5 5 9-10" />
+            ) : (
+              <>
+                <rect x="8" y="8" width="12" height="12" rx="2" />
+                <path d="M4 16V6a2 2 0 0 1 2-2h10" />
+              </>
+            )}
+          </svg>
           {copy.isOnCurrentList ? 'On list' : 'Copy'}
         </button>
       )}
@@ -72,42 +93,5 @@ export function ItemRow({ item, onToggle, onDelete, copy }: ItemRowProps) {
         </svg>
       </button>
     </li>
-  );
-}
-
-function CopyIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <rect x="8" y="8" width="12" height="12" rx="2" />
-      <path d="M4 16V6a2 2 0 0 1 2-2h10" />
-    </svg>
-  );
-}
-
-function CheckIcon() {
-  return (
-    <svg
-      width="16"
-      height="16"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.6"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-    >
-      <path d="M5 12l5 5 9-10" />
-    </svg>
   );
 }

@@ -14,7 +14,9 @@ describe('ItemRow copy buttons (real browser)', () => {
     });
     renderRoute('/lists/2026-11-28');
 
-    const onList = await screen.findByRole('button', { name: 'Milk is already on current list' });
+    const onList = await screen.findByRole('button', {
+      name: 'On list: Milk is already on current list',
+    });
     const copy = screen.getByRole('button', { name: /^Copy Extra virgin olive oil/ });
 
     for (const button of [onList, copy]) {
