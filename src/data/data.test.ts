@@ -182,12 +182,15 @@ describe('data layer', () => {
       expect(keyed.map((item) => item.name)).toEqual(['Milk']);
     });
 
-    it('moveItem to the same place writes nothing', async () => {
+    it('moveItem to the same place, or out of range, writes nothing', async () => {
       await seedLists({ '2026-12-04': ['Milk', 'Bread'] });
       const before = localStorage.getItem('msm:items');
       const update = vi.spyOn(itemsCollection, 'update');
 
       moveItem('2026-12-04', idOf('Bread'), 1);
+      // An index outside the list (e.g. the drop target vanished mid-drag) is ignored too.
+      moveItem('2026-12-04', idOf('Bread'), -1);
+      moveItem('2026-12-04', idOf('Bread'), 2);
 
       expect(update).not.toHaveBeenCalled();
       expect(localStorage.getItem('msm:items')).toBe(before);

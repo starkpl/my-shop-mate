@@ -44,13 +44,14 @@ export function addItem(listId: string, name: string): void {
 
 /**
  * Moves an item to position `toIndex` (0 = top) of its list, as shown by `useListItems` (R14).
- * Writes only the moved item's `sortKey`, or nothing if it's already there. In the rare case that
- * the keys around the new position are too close together (D-25), it renumbers the whole list.
+ * Writes only the moved item's `sortKey`, or nothing if it's already there or `toIndex` is out of
+ * range. In the rare case that the keys around the new position are too close together (D-25), it
+ * renumbers the whole list.
  */
 export function moveItem(listId: string, itemId: string, toIndex: number): void {
   const ordered = sortItems(itemsOfList(listId));
   const moved = ordered.find((item) => item.id === itemId);
-  if (moved === undefined) return;
+  if (moved === undefined || toIndex < 0 || toIndex >= ordered.length) return;
   const fromIndex = ordered.indexOf(moved);
   if (fromIndex === toIndex) return;
 

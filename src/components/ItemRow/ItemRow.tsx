@@ -29,7 +29,7 @@ type ItemRowProps = {
 
 /**
  * One item: tap the row (a label around a real checkbox) to tick it (R7), × to delete it (R8).
- * On a previous list it also has a Copy / "On list" button (R9, R10). With `reorder` it has a
+ * On a previous list it also has a Copy / "On list" button (R9, R10). With `handle` it has a
  * drag handle (R14).
  */
 export function ItemRow({
