@@ -123,10 +123,13 @@
   animation-timing-function: ease-out;
 }
 
+/* Reduced motion: no animation at all, the rows just appear in their new places. `*` also stops
+   the page's own (root) cross-fade, so the transition ends at once; the app has no other view
+   transitions. */
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(.reorder),
-  ::view-transition-old(.reorder),
-  ::view-transition-new(.reorder) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
     animation: none;
   }
 }
