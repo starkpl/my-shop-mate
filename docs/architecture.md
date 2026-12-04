@@ -50,8 +50,13 @@ Pure functions live in `src/lib/` with no React or storage imports, and are unit
 - `normalizeItemName(name: string): string`: `name.trim().toLowerCase()`; used for duplicate checks only, never for display.
 - `isAlreadyOnList(name: string, items: Item[]): boolean`: duplicate rule R10.
 - `getCurrentListId(lists: ShoppingList[]): string | undefined`.
+- `formatListDate(listId: string): string`: a list id as a heading, e.g. `"Fri 4 Dec"`.
 
-Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`.
+Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`:
+
+- `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
+- `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing.
+- `items.ts`: `useListItems(listId)` (a live query, newest first), `addItem(listId, name)`, `toggleItem(id)`, `deleteItem(id)`.
 
 ## Routes
 
@@ -83,11 +88,11 @@ src/
   data/                 # TanStack DB collections, types, query/mutation hooks
   lib/                  # pure domain logic + unit tests
   styles/               # global CSS, CSS variables (theme)
-  test/                 # test setup and helpers (e.g. renderRoute(path), resetting collections between tests)
+  test/                 # test setup and helpers: renderRoute(path), resetData() (runs before every test)
 public/                 # PWA icons, static assets
 ```
 
-Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
+Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest runs with `TZ=Europe/Warsaw` (set in `vite.config.ts`), a zone ahead of UTC, so a test catches code that uses the UTC date where it should use the local one, even on CI, whose machines run in UTC.
 
 ## Offline and PWA
 
