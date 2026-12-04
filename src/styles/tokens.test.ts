@@ -1,5 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import designMd from '../../docs/design.md?raw';
+import indexHtml from '../../index.html?raw';
+import faviconSvg from '../../public/favicon.svg?raw';
+import generateIconsScript from '../../scripts/generate-icons.mjs?raw';
+import viteConfig from '../../vite.config.ts?raw';
 import tokensCssRaw from './tokens.css?raw';
 
 // Normalise line endings so the multi-line selector below also matches on a CRLF checkout.
@@ -46,5 +50,30 @@ describe('tokens.css', () => {
 
   it('has exactly the light token values from design.md', () => {
     expect(colorTokensInBlock(tokensCss, "[data-theme='light']")).toEqual(expected.light);
+  });
+});
+
+// The manifest, the theme-color meta tag and the icons can't use CSS variables, so they hold copies
+// of the dark colours. This keeps the copies in step with tokens.css.
+describe('colour copies outside CSS', () => {
+  const dark = colorTokensInBlock(tokensCss, ":root,\n[data-theme='dark']");
+  const darkBg = dark['--color-bg'];
+  const darkAccent = dark['--color-accent'];
+
+  it.each([
+    [
+      'index.html (theme-color meta)',
+      indexHtml,
+      /<meta name="theme-color" content="(#[0-9a-f]{6})"/i,
+    ],
+    ['vite.config.ts (manifest)', viteConfig, /const darkBackground = '(#[0-9a-f]{6})'/i],
+    ['scripts/generate-icons.mjs', generateIconsScript, /const background = '(#[0-9a-f]{6})'/i],
+    ['public/favicon.svg (tile)', faviconSvg, /<rect [^>]*fill="(#[0-9a-f]{6})"/i],
+  ])('%s uses the dark --color-bg', (_name, source, pattern) => {
+    expect(source.match(pattern)?.[1]?.toLowerCase()).toBe(darkBg);
+  });
+
+  it('public/favicon.svg draws the check in the dark --color-accent', () => {
+    expect(faviconSvg.match(/stroke="(#[0-9a-f]{6})"/i)?.[1]?.toLowerCase()).toBe(darkAccent);
   });
 });
