@@ -106,7 +106,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`).
 
 ## Deployment
 
-- `.github/workflows/deploy.yml`, on push to `main`: `npm ci` → `npm run check` (lint, typecheck, test) → `npm run build` → deploy `dist/` with `actions/upload-pages-artifact` + `actions/deploy-pages`. GitHub Pages' source must be set to **GitHub Actions**.
+- `.github/workflows/deploy.yml`, on push to `main`: `npm ci` → `npm run check` (lint, typecheck, format:check, test) → `npm run build` → deploy `dist/` with `actions/upload-pages-artifact` + `actions/deploy-pages`. GitHub Pages' source must be set to **GitHub Actions**.
 - `.github/workflows/ci.yml`, on pull requests and pushes to `main`: the same checks and build, without deploying.
 - Vite `base` is `/my-shop-mate/` (the repository name) for GitHub Pages.
 

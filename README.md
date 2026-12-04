@@ -30,7 +30,7 @@ Requires Node 22 (see `.nvmrc`; `nvm use` picks it up) and npm.
 ```sh
 npm ci          # install the exact versions from package-lock.json
 npm run dev     # open http://localhost:5173/my-shop-mate/
-npm run check   # lint + typecheck + tests
+npm run check   # lint + typecheck + format:check + tests
 npm run build   # production build in dist/
 ```
 
