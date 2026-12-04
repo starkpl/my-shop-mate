@@ -1,0 +1,8 @@
+dist
+coverage
+package-lock.json
+src/routeTree.gen.ts
+
+# Hand-written docs and agent files keep their own formatting
+*.md
+.claude
