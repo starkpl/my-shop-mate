@@ -13,7 +13,7 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 ## Goals
 
 - Works fully offline, including starting the app with no network.
-- Mobile-first, used one-handed in a shop. Desktop is a bonus.
+- Mobile-first, used one-handed in a shop. On a desktop browser it should also be comfortable to plan the week's shopping (R13).
 - Very simple, minimalistic UI: the list and its items are the most important part and must be easy to read.
 - Personal use only: a single user, no accounts, no backend.
 - The UI is in English. Item names are typed in English or Polish, so Polish letters (ą, ć, ę, ł, ń, ó, ś, ź, ż) must display correctly, offline too.
@@ -50,6 +50,10 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 
 - **R11 — Focused shopping mode.** The **current list** can be opened in a shopping mode for use in the shop. Previous lists have no shopping mode. It shows only the list's date, the items and how many are ticked ("2 of 6 in the basket"). Tapping an item toggles it, as in R7. There are no controls to add, delete or copy items. Rows and text are larger than in the normal view. Checked items stay in place. When every item is checked, the screen says so.
 - **R12 — Entering and leaving.** The current list's view has a "Start shopping" button (previous lists don't). Shopping mode has a "Done" button that goes back to the normal list view. Shopping mode has its own URL, so a reload keeps you in it and the browser's back button leaves it.
+
+### Desktop
+
+- **R13 — Desktop layout.** On a wide screen (a desktop or laptop browser), the app shows all lists in a sidebar on the left and the selected list next to it, so switching lists is one click with no trip to the All lists screen. The sidebar has the "New list" action, marks the selected and the current list, and holds the Appearance switch. The app sits in a centred column of comfortable width, not the full screen width. Shopping mode stays a focused, full view without the sidebar. On a phone nothing changes.
 
 ### Non-functional
 
