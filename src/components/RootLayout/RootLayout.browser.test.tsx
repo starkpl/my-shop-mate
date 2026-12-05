@@ -16,10 +16,10 @@ async function emulateInsets(top: number, bottom: number) {
   });
 }
 
-/** Renders `path` on a phone screen, in a `<div id="root">` as index.html mounts the app. */
+/** Renders `path` on a phone screen. */
 async function renderPage(path: string) {
   await page.viewport(width, height);
-  return renderRoute(path, { inAppRoot: true });
+  return renderRoute(path);
 }
 
 /** True when the document can't be scrolled: its content fits the window exactly. */
@@ -84,5 +84,34 @@ describe.each([
 
     await screen.findByRole('link', { name: /done/i });
     await expect.poll(pageDoesNotScroll).toBe(true);
+  });
+});
+
+describe('full-height pages on a wide screen (real browser)', () => {
+  it('the pane fills the screen and centres "Pick a list", without scrolling', async () => {
+    await page.viewport(1280, 800);
+    await seedLists({ '2026-12-05': [], '2026-12-04': ['Milk'] });
+    renderRoute('/lists');
+
+    const heading = await screen.findByRole('heading', { name: 'Pick a list' });
+    await expect.poll(() => document.documentElement.scrollHeight).toBe(800);
+    const box = heading.getBoundingClientRect();
+    expect(Math.abs(box.top + box.height / 2 - 400)).toBeLessThan(40);
+    expect(
+      screen.getByRole('complementary', { name: 'Lists' }).getBoundingClientRect().height,
+    ).toBe(800);
+  });
+
+  it('a long list scrolls the page while the sidebar stays in view at the screen height', async () => {
+    await page.viewport(1280, 800);
+    const names = Array.from({ length: 30 }, (_, index) => `Item ${index + 1}`);
+    await seedLists({ '2026-12-05': names });
+    renderRoute('/lists/2026-12-05');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Lists' });
+    await expect.poll(() => document.documentElement.scrollHeight).toBeGreaterThan(800);
+    document.documentElement.scrollTop = 500;
+    expect(sidebar.getBoundingClientRect().top).toBe(0);
+    expect(sidebar.getBoundingClientRect().height).toBe(800);
   });
 });

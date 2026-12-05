@@ -19,7 +19,7 @@ describe('ErrorPage layout (real browser)', () => {
   });
 
   async function renderErrorScreen() {
-    renderRoute('/lists/2026-12-04', { inAppRoot: true });
+    renderRoute('/lists/2026-12-04');
     const heading = await screen.findByRole('heading', { level: 1, name: 'Something went wrong' });
     return { heading, main: screen.getByRole('main') };
   }

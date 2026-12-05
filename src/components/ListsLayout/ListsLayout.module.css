@@ -20,13 +20,20 @@
     align-items: start;
   }
 
+  /* The sidebar's grid cell is as tall as the row, which the pane sizes (the screen's height, or
+     the page's when it's longer). It never sizes the row itself, so it can't make a short page
+     scroll (#31, D-31). */
   .sidebar {
     display: block;
+    align-self: stretch;
+  }
+
+  /* The sidebar itself: sticky inside its cell. Never taller than the cell, nor than the screen
+     between the insets, the one place that still uses a viewport unit (D-31). */
+  .sidebar > * {
     position: sticky;
     top: env(safe-area-inset-top);
-    /* A sticky box needs a height of its own, so this is the one place that still uses a
-       viewport unit: the screen's height between the insets (D-31). */
-    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
   /* As tall as the layout (it grows to the screen's height), however short the page. */
