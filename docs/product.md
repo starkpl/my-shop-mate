@@ -57,6 +57,10 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 
 - **R13 — Desktop layout.** On a wide screen (a desktop or laptop browser), the app shows all lists in a sidebar on the left and the selected list next to it, so switching lists is one click with no trip to the All lists screen. The sidebar has the "New list" action, marks the selected and the current list, and holds the Appearance switch. The app sits in a centred column of comfortable width, not the full screen width. Shopping mode stays a focused, full view without the sidebar. On a phone nothing changes.
 
+### Data
+
+- **R16 — Export and import.** The All lists screen (the sidebar on a wide screen, R13) has a "Data" section below Appearance with **Export** and **Import**. Export downloads one JSON file, `myshopmate-YYYY-MM-DD.json` (today's local date), with every list and item, including the order (R14). Import picks such a file, checks it, then asks for confirmation ("This replaces all lists on this device", with the file's list and item counts). Confirming **replaces** all lists and items on the device with the file's; it doesn't merge. Cancelling, or a file that isn't a valid export (not JSON, another app's file, a different `schemaVersion`, an item whose list isn't in the file…), changes nothing, and an invalid file shows why. The theme setting isn't part of the file. Nothing is sent anywhere (N3).
+
 ### Non-functional
 
 - **N1 — Offline.** After the first visit the app loads and works with no network.
@@ -67,7 +71,6 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 
 ## Future ideas (not in scope now)
 
-- Export all data to a JSON file and import it back (e.g. in another browser). Planned as the last roadmap slice.
 - Automatic export to Google Drive and import from it. One-way only, no two-way sync.
 - Read-only previous lists.
 - Deleting whole lists.

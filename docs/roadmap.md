@@ -4,20 +4,20 @@ The app is built in **thin slices**. Each slice is a small, end-to-end, usable i
 
 Requirement ids (R*, N*) refer to [product.md](product.md).
 
-| #                                                       | Slice                                            | Covers                  | Status      |
-| ------------------------------------------------------- | ------------------------------------------------ | ----------------------- | ----------- |
-| [1](https://github.com/starkpl/my-shop-mate/issues/1)   | Project scaffold, CI and deploy                  | —                       | Done        |
-| [2](https://github.com/starkpl/my-shop-mate/issues/2)   | A single list: add, tick, delete (persisted)     | R3 (partly), R6, R7, R8 | Done        |
-| [3](https://github.com/starkpl/my-shop-mate/issues/3)   | Multiple lists and navigation                    | R1, R2, R3, R4, R5      | Done        |
-| [4](https://github.com/starkpl/my-shop-mate/issues/4)   | Copy item from a previous list                   | R9, R10                 | Done        |
-| [5](https://github.com/starkpl/my-shop-mate/issues/5)   | Shopping mode                                    | R11, R12                | Done        |
-| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done        |
-| [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done        |
-| [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | Future idea             | Not started |
-| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Done        |
-| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
-| [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
-| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done        |
+| #                                                       | Slice                                            | Covers                  | Status |
+| ------------------------------------------------------- | ------------------------------------------------ | ----------------------- | ------ |
+| [1](https://github.com/starkpl/my-shop-mate/issues/1)   | Project scaffold, CI and deploy                  | —                       | Done   |
+| [2](https://github.com/starkpl/my-shop-mate/issues/2)   | A single list: add, tick, delete (persisted)     | R3 (partly), R6, R7, R8 | Done   |
+| [3](https://github.com/starkpl/my-shop-mate/issues/3)   | Multiple lists and navigation                    | R1, R2, R3, R4, R5      | Done   |
+| [4](https://github.com/starkpl/my-shop-mate/issues/4)   | Copy item from a previous list                   | R9, R10                 | Done   |
+| [5](https://github.com/starkpl/my-shop-mate/issues/5)   | Shopping mode                                    | R11, R12                | Done   |
+| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done   |
+| [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done   |
+| [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | R16                     | Done   |
+| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Done   |
+| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done   |
+| [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done   |
+| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done   |
 
 ---
 
@@ -148,6 +148,8 @@ Technical follow-ups:
 - **Dependency updates:** Dependabot (or Renovate) for npm and GitHub Actions. From PR #9.
 - **Desktop artboard:** slice 9's desktop layout (sidebar, "Pick a list" pane, 640 px shopping column) has no canvas artboard. Add one from what was built; the visual choices are listed in the slice 9 PR and in design.md. From slice 9.
 - **`aria-current` on "All lists":** TanStack's `<Link>` matches by prefix, so on `/lists/<id>` the list header's "All lists" link (`/lists`) also gets `aria-current="page"`. Pass `activeOptions={{ exact: true }}`. From PR #29.
+- **Data section design:** slice 8's Data section (Export / Import, the result line) and the import confirmation dialog aren't on the canvas. Add them from what was built (design.md, "Data section"). From PR (slice 8).
+- **Export on the installed iOS app:** export downloads through `<a download>` and a Blob URL. If that doesn't save a file in the home-screen app on iOS, use the Web Share API with a file (`navigator.share({ files })`) where it's available. From slice 8.
 - **Error screen design:** the root `errorComponent` (storage full or blocked) has no design on the canvas yet; it reuses the empty-state layout. From slice 3.
 - **Failed storage writes:** a failed localStorage write currently rolls back silently. Slice 3's "New list" button has the same gap: a failed create is an unhandled rejection in its click handler, which the root error screen doesn't catch. Show an error message, which needs a small design. From PR #10.
 - **Today older than the newest list:** "New list" always creates today's local date. If a list has a later date (the phone's clock was wrong, or after travelling west across time zones), the new list isn't the current one, so it opens as "Previous list". Decide whether R2 should say something about this. From slice 3.

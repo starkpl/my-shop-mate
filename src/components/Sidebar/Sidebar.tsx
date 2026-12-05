@@ -1,13 +1,14 @@
 import { useId } from 'react';
 import { useListSummaries } from '../../data/lists';
 import { AppearanceSwitch } from '../AppearanceSwitch/AppearanceSwitch';
+import { DataSection } from '../DataSection/DataSection';
 import { ListLinks } from '../ListLinks/ListLinks';
 import { NewListButton } from '../NewListButton/NewListButton';
 import styles from './Sidebar.module.css';
 
 /**
  * The desktop sidebar (R13): "New list", every list (the open one highlighted), and the
- * Appearance switch at the bottom. ListsLayout shows it on wide screens only.
+ * Appearance switch and the Data section (R16) at the bottom. ListsLayout shows it on wide screens only.
  */
 export function Sidebar() {
   const summaries = useListSummaries();
@@ -26,8 +27,9 @@ export function Sidebar() {
       <div className={styles.lists}>
         <ListLinks summaries={summaries} variant="compact" />
       </div>
-      <div className={styles.appearance}>
+      <div className={styles.settings}>
         <AppearanceSwitch />
+        <DataSection />
       </div>
     </aside>
   );

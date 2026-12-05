@@ -44,6 +44,34 @@ type Item = {
 - The **current list** is not stored. It is derived as the list with the greatest `id`. Because ids are `YYYY-MM-DD`, string ordering equals date ordering.
 - Item order (R14, D-25): ascending by `sortKey`, falling back to `-Date.parse(createdAt)` for items without one. That fallback is exactly the old "newest first" order, so no migration is needed and `schemaVersion` stays 1. New and copied items get a key below the list's smallest (top, R6). A drag writes one item's key (the midpoint between its new neighbours), and the list is renumbered only if floating-point precision runs out. The ordering helpers are pure functions in `src/lib/items.ts`. In the normal list view, checked items keep their position (R7). Shopping mode (R11) shows the same order split into two groups, unticked then ticked, with a ~1 s delay before a freshly ticked item moves, animated with React's `<ViewTransition>` (View Transitions API; instant where unsupported or with reduced motion). That split is display-only (a pure function in `src/lib/items.ts` plus UI state in `ShoppingPage`). `orderForShopping(items, held)` partitions whatever order `useListItems` returns, so it follows any change to that order. `ShoppingPage` holds two UI-only sets: just-ticked items still shown on top (one shared 1 s timer, cleared on unmount) and just-unticked items held at the bottom for one render. The second exists because `useLiveQuery` is built on `useSyncExternalStore`, whose updates React always applies synchronously, even inside `startTransition`, so a data change alone never animates. The move back is a React state change instead (the hold released in a transition), which `<ViewTransition>` can animate.
 
+### Export file
+
+Export / import (R16, D-30) moves the data between browsers as one JSON file, `myshopmate-YYYY-MM-DD.json`:
+
+```json
+{
+  "app": "myshopmate",
+  "schemaVersion": 1,
+  "exportedAt": "2026-12-05T10:00:00.000Z",
+  "lists": [{ "id": "2026-12-04", "createdAt": "2026-12-04T08:00:00.000Z" }],
+  "items": [
+    {
+      "id": "…",
+      "listId": "2026-12-04",
+      "name": "Milk",
+      "checked": false,
+      "createdAt": "2026-12-04T09:00:00.000Z",
+      "sortKey": -1
+    }
+  ]
+}
+```
+
+- `lists` and `items` are the stored rows (see the data model above), lists newest first and items in list order. `sortKey` is written only where an item has one. The theme isn't included.
+- `schemaVersion` follows `msm:schemaVersion`. A file with another version is refused; a later version would add a migration to `parseBackup`.
+- Import validation (`parseBackup`): valid JSON, `app` is `"myshopmate"`, `schemaVersion` is `1`, `exportedAt` parses, `lists` and `items` are arrays. Every list id is a real `YYYY-MM-DD` date, with no list twice, and a parseable `createdAt`. Every item has a non-empty string `id` (unique), a `listId` that's one of the file's lists, a non-empty `name` (trimmed on import), a boolean `checked`, a parseable `createdAt` (the order falls back to it, D-25) and, if present, a finite number `sortKey`. Unknown fields are dropped. Files over 5 MB are refused before reading.
+- The first problem found is shown to the user, and nothing changes. A valid file is imported only after confirmation, and then **replaces** all data (no merge).
+
 ## Domain logic
 
 Pure functions live in `src/lib/` with no React or storage imports, and are unit tested:
@@ -57,11 +85,13 @@ Pure functions live in `src/lib/` with no React or storage imports, and are unit
 - `formatListDate(listId: string): string`: a list id as a heading, e.g. `"Fri 4 Dec"`.
 - Item order (R14, D-25): `itemSortKey(item)` (`sortKey ?? -Date.parse(createdAt)`), `sortItems(items)` (ascending, `id` breaks ties), `sortKeyForTop(items)` (min − 1, or `-Date.now()` for an empty list) and `sortKeyForMove(orderedItems, fromIndex, toIndex)` (the midpoint between the new neighbours, first − 1 or last + 1 at the ends, or `'renumber'` when the midpoint can't be told apart from a neighbour). Near today's keys (about −1.7e12) doubles are 2^−12 apart. Items added since slice 11 are 1 apart (min − 1), so about 12 drops into the same gap trigger a renumber. Legacy items 1 s apart allow about 22.
 - `orderForShopping(items, held)`: shopping mode's two groups (R11, D-24).
+- Export / import (R16, D-30), in `src/lib/backup.ts`: `exportFileName(now)` (`myshopmate-YYYY-MM-DD.json`, local date), `serializeBackup(lists, items, now)` (the file's text; copies only the stored fields, since collection rows also carry TanStack DB's virtual `$…` fields), `parseBackup(text)` (`{ ok: true, backup }` or `{ ok: false, error }` with a message for the user; see [Export file](#export-file)), `isListId(value)` and `formatBackupCounts(lists, items)` (`"3 lists and 24 items"`).
 
 Components never call `localStorage` directly. All reads go through live queries and all writes go through small mutation helpers or hooks in `src/data/`:
 
 - `collections.ts`: the `listsCollection` and `itemsCollection` singletons, and `ensureSchemaVersion()`. Only other `src/data/` files import it.
 - `lists.ts`: `ensureList(id)` waits for the lists collection to load, then creates the list if it's missing. `startTodayList()` is the "New list" action (R1, R2): it ensures today's list and returns its id. `loadCurrentListId()` and `listExists(id)` are for route `beforeLoad`/`loader` checks. `useCurrentListId()` and `useListSummaries()` are live queries (the current list's id; every list newest first with its item counts).
+- `backup.ts` (R16, D-30): `createExportFile(now?)` waits for both collections, then returns the file name, its text and the counts. `replaceAllData(backup)` replaces every list and item in one transaction across both collections (`createTransaction`, whose `mutationFn` calls each collection's `utils.acceptMutations`, items first): delete everything, insert the file's rows. TanStack DB merges a delete and an insert of the same key into one update.
 - `storage.ts`: `requestPersistentStorage()`, called once from `main.tsx` (N2, D-10). See [Offline and PWA](#offline-and-pwa).
 - `staleChunkReload.ts`: `installStaleChunkReload()`, called once from `main.tsx`; reloads the page when a deploy has removed a route chunk the open page still needs (it keeps its retry guard in sessionStorage). See [Offline and PWA](#offline-and-pwa).
 - `items.ts`: `useListItems(listId)` (a live query, sorted with `sortItems` in JS after the query; pass `undefined` to switch the query off and get `[]`), `addItem(listId, name)` (its `sortKey` puts it on top), `moveItem(listId, itemId, toIndex)` (R14: called once on drop; writes one item's `sortKey`, nothing for a drop in the same place, or renumbers the list `0, 1, 2…` in one transaction when `sortKeyForMove` says so), `toggleItem(id)`, `renameItem(id, name)` (R15: one update that writes only the trimmed `name`, so id, checked state and `sortKey` stay; no data model change), `deleteItem(id)`, and `copyItemToList(item, targetListId)` (R9, R10: adds an unchecked copy unless `isAlreadyOnList` says the name is already there; returns whether it added one).
@@ -80,7 +110,7 @@ File-based routes with TanStack Router, using **hash history** (`/#/lists/2026-1
 The "New list" action (R1/R2) creates today's list if needed, then navigates to `/lists/<today>`. It's on the empty state, the All lists header, the current list's header and the desktop sidebar.
 
 - `/lists` and `/lists/$listId` render inside a layout route, `src/routes/lists.tsx`, whose component `ListsLayout` renders the desktop sidebar (`Sidebar`) and an `<Outlet />` for the page (R13, D-22). The sidebar is hidden below 960 px (`@media (min-width: 60rem)` in `ListsLayout.module.css`); no JS reads the viewport. On a wide screen it's a grid: the 300 px sidebar, sticky and `--app-min-height` tall with its own scrolling list, then the main pane, whose page is at most 640 px wide. The document scrolls the pane, so the sticky "Start shopping" bar still works. `RootLayout` widens from 480 px to 1080 px at the same breakpoint. Below it, the layout's wrappers only pass the full-height column on, so phone screens are unchanged.
-- Wide-only and phone-only parts are plain CSS too: `ListPage` hides its "All lists" link, and `HistoryPage` hides its header, cards and Appearance switch and shows "Pick a list" instead (its phone wrapper is `display: contents`).
+- Wide-only and phone-only parts are plain CSS too: `ListPage` hides its "All lists" link, and `HistoryPage` hides its header, cards, Appearance switch and Data section and shows "Pick a list" instead (its phone wrapper is `display: contents`).
 - `ListLinks` (`src/components/ListLinks/`) is the list-of-lists markup, shared by `HistoryPage` (`variant="cards"`) and `Sidebar` (`variant="compact"`); each caller passes `useListSummaries()`. The selected list needs no prop: TanStack's `<Link>` sets `aria-current="page"` on the link to the open page, and the compact CSS styles that attribute.
 - Shopping mode's file is `lists_.$listId_.shop.tsx`: the `lists_` keeps it out of the lists layout, so it never gets the sidebar.
 
@@ -89,6 +119,7 @@ The "New list" action (R1/R2) creates today's list if needed, then navigates to 
 - Reorder (R14): `ListView` wraps the rows in dnd-kit's `DndContext` (a pointer sensor that starts after 4 px of movement, a keyboard sensor, movement restricted to the vertical axis and the list card, item-name announcements) and a `SortableContext`. Each row is a `SortableItemRow`, which calls `useSortable` and renders the plain `ItemRow` with a `handle` button, a `ref`, a transform `style` and `isDragging`. Only the handle gets dnd-kit's listeners and `touch-action: none`. `ItemRow` itself knows nothing about dnd-kit.
 - Edit an item (R15, D-27): `ItemRow` holds the edit state itself (a `draft` in `useState`, `null` while not editing, plus refs for "still editing" and "started with the keyboard"); there's no global state. A long press on the row's label comes from `useLongPress` (`src/components/ItemRow/useLongPress.ts`, next to its only user): a 500 ms timer started on `pointerdown` and cancelled by `pointerup`, `pointercancel` or more than 10 px of movement. It returns the handlers to spread on the label and `swallowClick()`, which drops the click the browser fires after a long press. F2 on the checkbox does the same. While editing, the label stays mounted with only the checkbox, the name becomes a `<form>` with a controlled input, and Copy, the handle and delete aren't rendered. Saving goes through `editedName(oldName, input)` in `src/lib/items.ts` (trimmed; `undefined` for empty or unchanged, so nothing is written) and `renameItem`. After a touch long press, the input is focused on the finger's `pointerup` (a `document` listener, since the release can land anywhere), not when the timer fires, because iOS opens the keyboard only for focus inside a user gesture. Focus goes back to the checkbox only when an F2 edit ends with Enter or Escape; a blur leaves focus where the user moved it. `ListView` renders one visually hidden hint that every checkbox points at with `aria-describedby`. `ShoppingItemRow` has no editing.
 - `/lists/$listId/shop` checks in its `loader` too: `notFound()` for an unknown id, then `redirect` (with `replace`) to `/lists/$listId` when the list isn't the current one. Its page, `ShoppingPage`, uses the same `useListItems` and `toggleItem` as the list view, with its own row component, `ShoppingItemRow` (the same size as the normal row), which has no delete or copy button.
+- Export / import (R16, D-30): `DataSection` is rendered in `HistoryPage` (phone) and `Sidebar` (wide), so exactly one is visible. Export builds the file with `createExportFile()` and downloads it through a temporary `<a download>` pointing at a Blob URL. Import is a hidden `<input type="file">` opened by the button. A valid file is held in `useState` and shown in a native `<dialog>`; an effect calls `showModal()` / `close()` to keep the dialog in step with that state, and the dialog's `close` event (Cancel, Escape) clears it. The dialog is rendered with `createPortal` into `<body>`: one of the two Data sections always sits in a `display: none` wrapper, and an open modal dialog there would vanish on a resize or rotation across 960 px while leaving the page inert. Replace calls `replaceAllData`, then navigates to `/lists`, because the open list may not exist any more. While it writes, both dialog buttons are disabled and Escape is ignored, so Cancel never seems to stop an import that's already running.
 - The root route has a `notFoundComponent` (any unknown URL) and an `errorComponent` (a route threw, e.g. storage is full or blocked).
 
 ## Folder layout
@@ -135,7 +166,7 @@ Tests sit next to the code they test (`*.test.ts` / `*.test.tsx`). Vitest has tw
 - **No flash on start:** a tiny inline `<script>` in `index.html` reads the key and sets `data-theme`, `color-scheme` and `<meta name="theme-color">` before the first paint, before React loads. It mirrors `readStoredTheme()` and `applyTheme()` in `src/data/theme.ts`; keep the two in step. Without the script, `:root` in `tokens.css` still gives dark.
 - `src/data/theme.ts` is the only code that touches that key (the inline script aside). It exports `useTheme()` (built on `useSyncExternalStore`, so every component sees the same value; it also follows a change made in another tab: a module-level `storage` listener applies it on every screen) and `setTheme(theme)`, which writes the key, updates `data-theme` and `color-scheme`, and sets `<meta name="theme-color">` to the theme's `--color-bg`. If storage is blocked, `setTheme` changes nothing, so the page never disagrees with `useTheme()`.
 - `<meta name="theme-color">` can't use CSS variables, so `themeColors` in `theme.ts` and the inline script hold copies of both themes' `--color-bg`; `src/styles/tokens.test.ts` checks them against `tokens.css`.
-- The Appearance switch (`src/components/AppearanceSwitch/`) sits at the bottom of the All lists screen on a phone, and at the bottom of the sidebar on a wide screen.
+- The Appearance switch (`src/components/AppearanceSwitch/`) sits at the bottom of the All lists screen on a phone, and at the bottom of the sidebar on a wide screen. The Data section (`src/components/DataSection/`, R16) follows it in both places.
 - The manifest's `theme_color` / `background_color` use the dark values.
 
 ## Deployment

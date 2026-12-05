@@ -1,0 +1,117 @@
+/* Laid out like the Appearance switch above it: the label on the left, the buttons on the right. */
+.section {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  /* No top padding: the Appearance switch's bottom padding already separates the two. */
+  padding: 0 16px 24px;
+}
+
+.label {
+  flex-grow: 1;
+  min-width: 0;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--color-text-muted);
+}
+
+.buttons {
+  flex-shrink: 0;
+  display: flex;
+  gap: 8px;
+}
+
+/* The outline style of "New list" in the header. */
+.button,
+.primary {
+  height: var(--touch-target);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 14px;
+  border-radius: var(--radius-small);
+  font-size: 15px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.button {
+  border: 1.5px solid var(--color-text);
+  background: transparent;
+  color: var(--color-text);
+}
+
+.primary {
+  border: 1.5px solid var(--color-accent);
+  background: var(--color-accent);
+  color: var(--color-on-accent);
+}
+
+.success,
+.error {
+  flex-basis: 100%;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.success {
+  color: var(--color-text-muted);
+}
+
+/* No error colour in the tokens yet: the text and a bar in the accent mark it. */
+.error {
+  padding-left: 12px;
+  border-left: 3px solid var(--color-accent);
+  color: var(--color-text);
+}
+
+/* The confirmation dialog: a card centred over a dimmed page. */
+.dialog {
+  width: min(360px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+
+.dialog::backdrop {
+  background: color-mix(in srgb, var(--color-bg) 80%, transparent);
+}
+
+.dialogTitle {
+  font-size: 22px;
+}
+
+.dialogText {
+  margin-top: 12px;
+  line-height: 1.5;
+  color: var(--color-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.dialogButtons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+/* Wide screens: the section sits in the narrow sidebar (D-22), so the buttons go below the label,
+   as the Appearance switch does. */
+@media (min-width: 60rem) {
+  .label {
+    flex-basis: 100%;
+  }
+}
+
+.button:disabled,
+.primary:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}

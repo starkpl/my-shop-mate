@@ -1,13 +1,14 @@
 import { Link } from '@tanstack/react-router';
 import { useListSummaries } from '../../data/lists';
 import { AppearanceSwitch } from '../AppearanceSwitch/AppearanceSwitch';
+import { DataSection } from '../DataSection/DataSection';
 import { ListLinks } from '../ListLinks/ListLinks';
 import { NewListButton } from '../NewListButton/NewListButton';
 import styles from './HistoryPage.module.css';
 
 /**
  * "All lists" (`/lists`, R4): every list newest first, each opening its own page, and the
- * Appearance switch (N5) at the bottom. On a wide screen the sidebar already shows all that
+ * Appearance switch (N5) and the Data section (R16) at the bottom. On a wide screen the sidebar already shows all that
  * (R13), so this page shows a short "Pick a list" message instead; CSS picks which.
  */
 export function HistoryPage() {
@@ -40,8 +41,9 @@ export function HistoryPage() {
         <ListLinks summaries={summaries} variant="cards" />
 
         {/* Pushed to the bottom of the screen by its margin (HistoryPage.module.css). */}
-        <div className={styles.appearance}>
+        <div className={styles.settings}>
           <AppearanceSwitch />
+          <DataSection />
         </div>
       </div>
 
