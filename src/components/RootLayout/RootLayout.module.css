@@ -1,6 +1,8 @@
+/* Fills the body's height (global.css): full-height pages grow inside it. */
 .layout {
+  flex-grow: 1;
+  width: 100%;
   max-width: 480px;
-  min-height: var(--app-min-height);
   margin: 0 auto;
   display: flex;
   flex-direction: column;

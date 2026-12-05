@@ -24,11 +24,14 @@
     display: block;
     position: sticky;
     top: env(safe-area-inset-top);
-    height: var(--app-min-height);
+    /* A sticky box needs a height of its own, so this is the one place that still uses a
+       viewport unit: the screen's height between the insets (D-31). */
+    height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
   }
 
+  /* As tall as the layout (it grows to the screen's height), however short the page. */
   .pane {
-    min-height: var(--app-min-height);
+    align-self: stretch;
     padding-inline: 32px;
   }
 

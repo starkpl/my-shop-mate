@@ -26,16 +26,23 @@ html {
 /*
  * Safe areas: with `viewport-fit=cover` (index.html) the installed app draws under the notch, the
  * status bar and the home indicator. The body's padding keeps the content clear of them; the
- * insets are 0 on screens without them. Full-height pages use --app-min-height instead of 100dvh,
- * so they fill the space between the insets without making the page scroll.
+ * insets are 0 on screens without them.
+ *
+ * Full height: the page is sized from the window itself (`height: 100%` on html), not from
+ * viewport units. In the installed app on Android, Chrome's 100dvh can be taller than the window
+ * by about the navigation bar, which made every page scroll a little (#31, D-31). The body is at
+ * least as tall as the window, padding included, and passes its height down as a flex column:
+ * #root and RootLayout grow to fill it, and full-height pages grow inside RootLayout.
  */
-:root {
-  --app-min-height: calc(100dvh - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+html {
+  height: 100%;
 }
 
 body {
   margin: 0;
-  min-height: 100dvh;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   background: var(--color-bg);
@@ -44,6 +51,13 @@ body {
   font-size: var(--font-size-body);
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
+}
+
+/* React's mount point (index.html); the browser tests render into one too. */
+#root {
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
 }
 
 h1,
