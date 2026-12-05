@@ -26,6 +26,9 @@
   .sidebar {
     display: block;
     align-self: stretch;
+    /* The cell asks the row for no height of its own, even when the sidebar's content is taller
+       than the screen; it still stretches to the row, so the sidebar's height: 100% fills it. */
+    contain: size;
   }
 
   /* The sidebar itself: sticky inside its cell. Never taller than the cell, nor than the screen

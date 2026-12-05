@@ -115,3 +115,24 @@ describe('full-height pages on a wide screen (real browser)', () => {
     expect(sidebar.getBoundingClientRect().height).toBe(800);
   });
 });
+
+describe('the desktop sidebar never sets the page height (real browser, #31)', () => {
+  it('a short page does not scroll even if 100dvh were taller than the window', async () => {
+    await page.viewport(1280, 800);
+    const lists = Object.fromEntries(
+      Array.from({ length: 30 }, (_, index) => [
+        `2026-11-${String(index + 1).padStart(2, '0')}`,
+        [],
+      ]),
+    );
+    await seedLists(lists);
+    renderRoute('/lists');
+
+    const sidebar = await screen.findByRole('complementary', { name: 'Lists' });
+    // Headless Chromium's 100dvh matches the window, so act out the Android quirk (D-31): give the
+    // sidebar a cap taller than the screen. A full sidebar must still not make the page taller.
+    sidebar.style.maxHeight = 'calc(100dvh + 100px)';
+    await expect.poll(() => document.documentElement.scrollHeight).toBe(800);
+    expect(sidebar.getBoundingClientRect().height).toBe(800);
+  });
+});
