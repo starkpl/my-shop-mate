@@ -1,9 +1,9 @@
 .page {
-  /* Full height and width-limited by itself too: the root error screen renders outside RootLayout. */
+  /* Full height and width-limited by itself too: the root error screen renders outside RootLayout,
+     straight in #root, which is a full-height column as well (global.css). */
   flex-grow: 1;
   width: 100%;
   max-width: 480px;
-  min-height: var(--app-min-height);
   margin: 0 auto;
   display: flex;
   flex-direction: column;
