@@ -374,3 +374,121 @@ describe('ListView: edit an item (R15)', () => {
     expect(screen.getByRole('checkbox', { name: 'Milk 2%' })).not.toBeChecked();
   });
 });
+
+describe('ListView: suggestions while adding (R18)', () => {
+  const PREVIOUS_ID = '2026-11-27';
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(new Date(2026, 11, 4, 18, 0));
+  });
+  afterEach(() => vi.useRealTimers());
+
+  const optionNames = () => screen.queryAllByRole('option').map((option) => option.textContent);
+
+  it('suggests names from another list and adds a tapped one at the top', async () => {
+    await seedLists({ [PREVIOUS_ID]: ['Mleko', 'Masło', 'Chleb'], [LIST_ID]: ['Jajka'] });
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    await screen.findByRole('checkbox', { name: 'Jajka' });
+    const input = screen.getByRole('combobox', { name: 'Item name' });
+
+    await user.type(input, 'm');
+    expect(optionNames()).toEqual(['Mleko', 'Masło']);
+
+    await user.click(screen.getByRole('option', { name: 'Masło' }));
+
+    expect(itemNames()).toEqual(['Masło', 'Jajka']);
+    expect(input).toHaveValue('');
+    expect(input).toHaveFocus();
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  it('matches without accents, at the start of any word', async () => {
+    await seedLists({ [PREVIOUS_ID]: ['Ser żółty', 'Łosoś'], [LIST_ID]: [] });
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    const input = screen.getByLabelText('Item name');
+
+    await user.type(input, 'zol');
+    expect(await screen.findByRole('option', { name: 'Ser żółty' })).toBeInTheDocument();
+
+    await user.clear(input);
+    await user.type(input, 'los');
+    expect(optionNames()).toEqual(['Łosoś']);
+  });
+
+  it("doesn't suggest a name already on the list, even checked or in other casing", async () => {
+    await seedLists({
+      [PREVIOUS_ID]: ['Mleko', 'Masło', 'Miód'],
+      [LIST_ID]: [' mleko', { name: 'MIÓD', checked: true }],
+    });
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    await screen.findByRole('checkbox', { name: 'mleko' });
+
+    await user.type(screen.getByLabelText('Item name'), 'm');
+
+    expect(optionNames()).toEqual(['Masło']);
+  });
+
+  it('ArrowDown + Enter adds the active suggestion; Enter alone adds the typed text', async () => {
+    await seedLists({ [PREVIOUS_ID]: ['Mleko'], [LIST_ID]: [] });
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    const input = screen.getByLabelText('Item name');
+
+    await user.type(input, 'ml{ArrowDown}{Enter}');
+    expect(await screen.findByRole('checkbox', { name: 'Mleko' })).toBeInTheDocument();
+
+    await user.type(input, 'Ml{Enter}');
+    expect(await screen.findByRole('checkbox', { name: 'Ml' })).toBeInTheDocument();
+    expect(itemNames()).toEqual(['Ml', 'Mleko']);
+  });
+
+  it('Escape closes the suggestions and keeps the text', async () => {
+    await seedLists({ [PREVIOUS_ID]: ['Mleko'], [LIST_ID]: [] });
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    const input = screen.getByLabelText('Item name');
+
+    await user.type(input, 'ml');
+    expect(optionNames()).toEqual(['Mleko']);
+    await user.keyboard('{Escape}');
+
+    expect(optionNames()).toEqual([]);
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(input).toHaveValue('ml');
+  });
+
+  it('works on a previous list, leaving out names on that list', async () => {
+    await seedLists({
+      '2026-11-20': ['Mleko', 'Masło'],
+      [PREVIOUS_ID]: ['Masło'],
+      [LIST_ID]: ['Mąka'],
+    });
+    const user = userEvent.setup();
+    render(<ListView listId={PREVIOUS_ID} currentListId={LIST_ID} />);
+    await screen.findByRole('checkbox', { name: 'Masło' });
+
+    await user.type(screen.getByLabelText('Item name'), 'm');
+    // "Mąka" is on the current list, not on this one, so it's suggested here.
+    expect(optionNames()).toEqual(['Mąka', 'Mleko']);
+
+    await user.click(screen.getByRole('option', { name: 'Mleko' }));
+    expect(itemNames()[0]).toContain('Mleko');
+  });
+
+  it('with no history, suggests nothing and adds as before', async () => {
+    const user = userEvent.setup();
+    render(<ListView listId={LIST_ID} currentListId={LIST_ID} />);
+    const input = screen.getByLabelText('Item name');
+
+    await user.type(input, 'Milk');
+    expect(input).toHaveAttribute('aria-expanded', 'false');
+    expect(optionNames()).toEqual([]);
+
+    await user.keyboard('{Enter}');
+    expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
+  });
+});

@@ -7,11 +7,7 @@ import { isAlreadyOnList, normalizeItemName } from './items';
  * so it's mapped to `l` by hand. Only for matching: names are always shown as stored.
  */
 export function foldForSearch(text: string): string {
-  return text
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .replace(/ł/g, 'l');
+  return text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/ł/g, 'l');
 }
 
 /** A letter or digit, in any script. Anything else (a space, a hyphen, a bracket) ends a word. */
