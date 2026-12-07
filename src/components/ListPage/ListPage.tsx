@@ -1,5 +1,5 @@
-import { Link, getRouteApi } from '@tanstack/react-router';
-import { useCurrentListId } from '../../data/lists';
+import { Link, Navigate, getRouteApi } from '@tanstack/react-router';
+import { useCurrentListId, useListExists } from '../../data/lists';
 import { formatListDate } from '../../lib/dates';
 import { ListView } from '../ListView/ListView';
 import { NewListButton } from '../NewListButton/NewListButton';
@@ -17,6 +17,14 @@ export function ListPage() {
   const currentListId = useCurrentListId();
   // Derived during render: when a newer list is created, this page becomes "previous" by itself.
   const isCurrent = listId === currentListId;
+  const listExists = useListExists(listId);
+
+  // The list is gone: it moved to today (R17), maybe in another tab, which this tab's own
+  // visibility check can't see. Follow it, so nothing gets added to a list that no longer exists.
+  // RootLayout navigates to the same place when the move happens in this tab.
+  if (!listExists && currentListId !== undefined) {
+    return <Navigate to="/lists/$listId" params={{ listId: currentListId }} replace />;
+  }
 
   return (
     <main className={styles.page}>
