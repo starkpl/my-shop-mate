@@ -24,10 +24,12 @@ import {
   moveItem,
   renameItem,
   toggleItem,
+  useAllItems,
   useListItems,
 } from '../../data/items';
 import type { Item } from '../../data/types';
 import { isAlreadyOnList } from '../../lib/items';
+import { suggestItemNames } from '../../lib/suggestions';
 import { AddItemForm } from '../AddItemForm/AddItemForm';
 import { SortableItemRow } from '../SortableItemRow/SortableItemRow';
 import styles from './ListView.module.css';
@@ -80,6 +82,8 @@ export function ListView({ listId, currentListId }: ListViewProps) {
   // The current list's items, so each Copy button knows if its item is already there. With no
   // target (we are on the current list) this query is switched off and returns [].
   const currentItems = useListItems(copyTargetId);
+  // Every item on every list: the history the add input suggests names from (R18).
+  const allItems = useAllItems();
 
   // One hint for every row's checkbox (`aria-describedby`), rather than a copy in each row.
   const editHintId = useId();
@@ -149,6 +153,7 @@ export function ListView({ listId, currentListId }: ListViewProps) {
         onAdd={(name) => addItem(listId, name)}
         variant={isCurrent ? 'primary' : 'outline'}
         placeholder={isCurrent ? 'Add an item…' : 'Add to this list…'}
+        suggestFor={(query) => suggestItemNames(query, allItems, items)}
       />
 
       <p className={styles.summary}>{summary}</p>

@@ -22,6 +22,15 @@ export function useListItems(listId: string | undefined): Item[] {
   return sortItems(data ?? []);
 }
 
+/**
+ * Every item on every list, in no particular order: the history the add input suggests names from
+ * (R18). Re-renders whenever any item changes.
+ */
+export function useAllItems(): Item[] {
+  const { data } = useLiveQuery({ query: (q) => q.from({ item: itemsCollection }) });
+  return data ?? [];
+}
+
 /** The items of one list as they are in the collection right now, outside React. */
 function itemsOfList(listId: string): Item[] {
   return itemsCollection.toArray.filter((item) => item.listId === listId);
