@@ -18,7 +18,7 @@ Requirement ids (R*, N*) refer to [product.md](product.md).
 | [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
 | [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
 | [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done        |
-| [13](https://github.com/starkpl/my-shop-mate/issues/33) | An unstarted current list moves to today's date  | R17                     | Not started |
+| [13](https://github.com/starkpl/my-shop-mate/issues/33) | An unstarted current list moves to today's date  | R17, D-33               | Not started |
 
 ---
 
@@ -146,7 +146,8 @@ Issue [#33](https://github.com/starkpl/my-shop-mate/issues/33). Independent; it 
 
 - On start and when the app comes back to the front: if the current list is dated before today and has no ticked item, it moves to today (a new id, D-06), in one transaction across lists and items.
 - Old-date URLs (the list and its shopping mode) lead to the moved list. Silent: no message, no timer.
-- Pure decision helpers in `src/lib/lists.ts`; `moveCurrentListToToday()` in `src/data/lists.ts`. No data model change.
+- Pure decision helpers in `src/lib/lists.ts`; `moveCurrentListToToday()` in `src/data/lists.ts`.
+- A stable `uid` per list (D-33), because this is the first slice where a list's date id can change: set on create, kept by the move, backfilled on start, carried by export / import. `schemaVersion` stays 1.
 
 **Done when:** a list I started days ago and haven't shopped from yet shows today's date when I open the app.
 
