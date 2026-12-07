@@ -462,11 +462,11 @@ describe('ListView: suggestions while adding (R18)', () => {
   });
 
   it('works on a previous list, leaving out names on that list', async () => {
-    await seedLists({
-      '2026-11-20': ['Mleko', 'Masło'],
-      [PREVIOUS_ID]: ['Masło'],
-      [LIST_ID]: ['Mąka'],
-    });
+    // Seeded oldest first, a minute apart: the fake clock doesn't move by itself, and suggestions
+    // are ordered by `createdAt`.
+    await seedLists({ '2026-11-20': ['Mleko', 'Masło'], [PREVIOUS_ID]: ['Masło'] });
+    vi.advanceTimersByTime(60_000);
+    await seedLists({ [LIST_ID]: ['Mąka'] });
     const user = userEvent.setup();
     render(<ListView listId={PREVIOUS_ID} currentListId={LIST_ID} />);
     await screen.findByRole('checkbox', { name: 'Masło' });
