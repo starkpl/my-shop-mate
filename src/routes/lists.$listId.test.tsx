@@ -1,8 +1,9 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../data/collections';
 import { renameItem } from '../data/items';
+import { moveCurrentListToToday } from '../data/lists';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -33,6 +34,20 @@ describe('list route /lists/$listId', () => {
 
     expect(await screen.findByRole('heading', { level: 1, name: 'All lists' })).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/lists');
+  });
+
+  it('follows its list when the list moves to today, e.g. from another tab (R17)', async () => {
+    await seedLists({ '2026-12-01': ['Milk'] });
+    const { router } = renderRoute('/lists/2026-12-01');
+    await screen.findByRole('heading', { level: 1, name: 'Tue 1 Dec' });
+
+    await act(async () => {
+      await moveCurrentListToToday();
+    });
+
+    expect(await screen.findByRole('heading', { level: 1, name: 'Fri 4 Dec' })).toBeInTheDocument();
+    expect(router.state.location.pathname).toBe('/lists/2026-12-04');
+    expect(screen.getByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
   });
 
   it('a previous list is marked as such and links to the current list', async () => {

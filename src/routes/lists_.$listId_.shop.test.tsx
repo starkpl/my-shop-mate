@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { itemsCollection, listsCollection } from '../data/collections';
 import { moveItem, renameItem } from '../data/items';
+import { moveCurrentListToToday } from '../data/lists';
 import { renderRoute } from '../test/renderRoute';
 import { seedLists } from '../test/seed';
 
@@ -168,10 +169,27 @@ describe('shopping mode /lists/$listId/shop (R11, R12)', () => {
     await screen.findByText('Shopping');
 
     // E.g. "New list" in another tab: this list is no longer the current one.
-    listsCollection.insert({ id: '2026-12-04', createdAt: new Date().toISOString() });
+    listsCollection.insert({
+      id: '2026-12-04',
+      uid: 'uid-2026-12-04',
+      createdAt: new Date().toISOString(),
+    });
 
     expect(await screen.findByText('Previous list')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/lists/2026-12-03');
+  });
+
+  it('follows its list when the list moves to today, e.g. from another tab (R17)', async () => {
+    await seedLists({ '2026-12-03': ['Milk'] });
+    const { router } = renderRoute('/lists/2026-12-03/shop');
+    await screen.findByText('Shopping');
+
+    await act(async () => {
+      await moveCurrentListToToday();
+    });
+
+    await vi.waitFor(() => expect(router.state.location.pathname).toBe('/lists/2026-12-04/shop'));
+    expect(await screen.findByRole('checkbox', { name: 'Milk' })).toBeInTheDocument();
   });
 
   it('an unknown list id shows not found', async () => {

@@ -8,7 +8,7 @@ import {
   useState,
 } from 'react';
 import { toggleItem, useListItems } from '../../data/items';
-import { useCurrentListId } from '../../data/lists';
+import { useCurrentListId, useListExists } from '../../data/lists';
 import type { Item } from '../../data/types';
 import { formatListDate } from '../../lib/dates';
 import { orderForShopping } from '../../lib/items';
@@ -43,6 +43,7 @@ export function ShoppingPage() {
   // The loader checked this is the current list, but a newer list can appear while the page is
   // open (e.g. "New list" in another tab). Derived live, like ListPage's "current" check.
   const currentListId = useCurrentListId();
+  const listExists = useListExists(listId);
 
   // UI-only state for the delayed move (R11, D-24); the stored items never change order.
   // Ticked here but not moved yet: they stay in place, struck through.
@@ -135,6 +136,11 @@ export function ShoppingPage() {
   }, [allDone, inBasket.length]);
 
   if (currentListId !== undefined && currentListId !== listId) {
+    // The list itself is gone: it moved to today (R17), so shopping goes on there. RootLayout
+    // navigates there too when the move happens in this tab; both go to the same place.
+    if (!listExists) {
+      return <Navigate to="/lists/$listId/shop" params={{ listId: currentListId }} replace />;
+    }
     return <Navigate to="/lists/$listId" params={{ listId }} replace />;
   }
 

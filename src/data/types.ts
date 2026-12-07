@@ -1,6 +1,11 @@
 /** One shopping trip. The id IS the local date, which enforces one list per date (R2, D-06). */
 export type ShoppingList = {
-  id: string; // "YYYY-MM-DD", local time
+  id: string; // "YYYY-MM-DD", local time; can change when an unstarted list moves to today (R17)
+  /**
+   * crypto.randomUUID(); never changes, for a future sync (D-33). Lists saved before slice 13 get
+   * one on start (`ensureListUids` in src/data/lists.ts), so every list has one once the app runs.
+   */
+  uid: string;
   createdAt: string; // ISO timestamp
 };
 
