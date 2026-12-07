@@ -51,7 +51,7 @@ export function serializeBackup(
  * fields (`$key`, `$origin`…), which don't belong in the file.
  */
 function listFields(list: ShoppingList): ShoppingList {
-  return { id: list.id, createdAt: list.createdAt };
+  return { id: list.id, uid: list.uid, createdAt: list.createdAt };
 }
 
 /** An item with only its stored fields; `sortKey` only when it has one (D-25). */
@@ -88,13 +88,21 @@ export function isListId(value: unknown): value is string {
   return date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
 }
 
-function parseList(value: unknown, index: number): ShoppingList {
+/** A list as read from the file: `uid` is optional there (D-33), filled in once all are read. */
+type ParsedList = Omit<ShoppingList, 'uid'> & { uid: string | undefined };
+
+function parseList(value: unknown, index: number): ParsedList {
   const where = `List ${index + 1}`;
   if (!isRecord(value)) fail(`${where} isn't a list.`);
   if (!isListId(value.id)) fail(`${where} doesn't have a date as its id (YYYY-MM-DD).`);
   if (!isTimestamp(value.createdAt)) fail(`${where} has no valid creation time.`);
+  const { uid } = value;
+  // Files exported before slice 13 have no `uid`; one that is there must be a non-empty string.
+  if (uid !== undefined && (typeof uid !== 'string' || uid === '')) {
+    fail(`${where} has an invalid uid.`);
+  }
   // A new object with only the known fields: anything else in the file is dropped.
-  return listFields({ id: value.id, createdAt: value.createdAt });
+  return { id: value.id, uid, createdAt: value.createdAt };
 }
 
 function parseItem(value: unknown, index: number, listIds: ReadonlySet<string>): Item {
@@ -134,12 +142,21 @@ function parseBackupValue(value: unknown): Backup {
     fail('The file has no lists or items.');
   }
 
-  const lists = value.lists.map(parseList);
+  const parsedLists = value.lists.map(parseList);
   const listIds = new Set<string>();
-  for (const list of lists) {
+  const listUids = new Set<string>();
+  for (const list of parsedLists) {
     if (listIds.has(list.id)) fail(`The list for ${list.id} is in the file twice.`);
     listIds.add(list.id);
+    if (list.uid !== undefined) {
+      if (listUids.has(list.uid)) fail(`The list for ${list.id} has the same uid as another list.`);
+      listUids.add(list.uid);
+    }
   }
+  // A list without a `uid` gets a new one (D-33), so older files still import.
+  const lists = parsedLists.map((list) =>
+    listFields({ ...list, uid: list.uid ?? crypto.randomUUID() }),
+  );
 
   const items = value.items.map((item, index) => parseItem(item, index, listIds));
   const itemIds = new Set<string>();
@@ -159,7 +176,8 @@ function parseBackupValue(value: unknown): Backup {
 
 /**
  * Reads an import file's text (R16). The file is untrusted, so everything is checked: the app name,
- * `schemaVersion` 1, every list id a real `YYYY-MM-DD` date with no repeats, every item complete
+ * `schemaVersion` 1, every list id a real `YYYY-MM-DD` date with no repeats, an optional `uid` per
+ * list (a non-empty string, unique in the file; generated when missing), every item complete
  * (non-empty name, boolean `checked`, parseable `createdAt`, optional finite `sortKey`) with a
  * unique id and a `listId` that's in the file. Unknown fields are dropped and names are trimmed.
  * Returns the data, or the first problem as a message for the user.

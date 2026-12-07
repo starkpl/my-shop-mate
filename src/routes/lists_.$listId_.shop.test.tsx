@@ -168,7 +168,11 @@ describe('shopping mode /lists/$listId/shop (R11, R12)', () => {
     await screen.findByText('Shopping');
 
     // E.g. "New list" in another tab: this list is no longer the current one.
-    listsCollection.insert({ id: '2026-12-04', createdAt: new Date().toISOString() });
+    listsCollection.insert({
+      id: '2026-12-04',
+      uid: 'uid-2026-12-04',
+      createdAt: new Date().toISOString(),
+    });
 
     expect(await screen.findByText('Previous list')).toBeInTheDocument();
     expect(router.state.location.pathname).toBe('/lists/2026-12-03');

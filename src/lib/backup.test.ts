@@ -10,8 +10,8 @@ import {
 import { sortItems } from './items';
 
 const lists: ShoppingList[] = [
-  { id: '2026-11-28', createdAt: '2026-11-28T08:00:00.000Z' },
-  { id: '2026-12-04', createdAt: '2026-12-04T08:00:00.000Z' },
+  { id: '2026-11-28', uid: 'uid-2026-11-28', createdAt: '2026-11-28T08:00:00.000Z' },
+  { id: '2026-12-04', uid: 'uid-2026-12-04', createdAt: '2026-12-04T08:00:00.000Z' },
 ];
 
 const items: Item[] = [
@@ -82,6 +82,13 @@ describe('serializeBackup', () => {
     expect(file.items).toEqual(items);
   });
 
+  it("writes each list's uid (D-33)", () => {
+    expect(validFile().lists.map((list: { uid: string }) => list.uid)).toEqual([
+      'uid-2026-12-04',
+      'uid-2026-11-28',
+    ]);
+  });
+
   it('keeps a missing sortKey missing', () => {
     expect(validFile().items[2]).not.toHaveProperty('sortKey');
   });
@@ -108,6 +115,29 @@ describe('parseBackup', () => {
       ok: true,
       backup: expect.objectContaining({ lists: [], items: [] }),
     });
+  });
+
+  it("keeps each list's uid (D-33)", () => {
+    const result = parseBackup(JSON.stringify(validFile()));
+    expect(result.ok && result.backup.lists.map((list) => list.uid)).toEqual([
+      'uid-2026-12-04',
+      'uid-2026-11-28',
+    ]);
+  });
+
+  it('gives a list without a uid a new one, so files from before slice 13 import', () => {
+    const file = validFile();
+    delete file.lists[0].uid;
+    delete file.lists[1].uid;
+
+    const result = parseBackup(JSON.stringify(file));
+
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+    const [first, second] = result.backup.lists;
+    expect(first).toEqual({ ...lists[1], uid: expect.any(String) });
+    expect(first?.uid).not.toBe('');
+    expect(second?.uid).not.toBe(first?.uid);
   });
 
   it('drops unknown fields and trims names', () => {
@@ -186,6 +216,20 @@ describe('parseBackup', () => {
     const file = validFile();
     file.lists.push({ ...file.lists[0] });
     expect(errorFor(file)).toBe('The list for 2026-12-04 is in the file twice.');
+  });
+
+  it('rejects a uid that is not a non-empty string', () => {
+    const file = validFile();
+    file.lists[1].uid = 42;
+    expect(errorFor(file)).toBe('List 2 has an invalid uid.');
+    file.lists[1].uid = '';
+    expect(errorFor(file)).toBe('List 2 has an invalid uid.');
+  });
+
+  it('rejects two lists with the same uid', () => {
+    const file = validFile();
+    file.lists[1].uid = file.lists[0].uid;
+    expect(errorFor(file)).toBe('The list for 2026-11-28 has the same uid as another list.');
   });
 
   it('rejects an item whose list is not in the file', () => {

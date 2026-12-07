@@ -90,8 +90,8 @@ describe('export and import (R16)', () => {
 
     await replaceAllData({
       lists: [
-        { id: '2026-12-04', createdAt: '2026-12-04T08:00:00.000Z' },
-        { id: '2026-10-10', createdAt: '2026-10-10T08:00:00.000Z' },
+        { id: '2026-12-04', uid: 'uid-2026-12-04', createdAt: '2026-12-04T08:00:00.000Z' },
+        { id: '2026-10-10', uid: 'uid-2026-10-10', createdAt: '2026-10-10T08:00:00.000Z' },
       ],
       items: [
         {

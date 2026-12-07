@@ -36,3 +36,33 @@ export function formatListMeta(itemCount: number, checkedCount: number): string 
   const basket = checkedCount === itemCount ? 'all' : String(checkedCount);
   return `${items} · ${basket} in the basket`;
 }
+
+/**
+ * Which list should move to today's date (R17, D-32): the current (newest) list, when its date is
+ * before `today` and none of its items is checked. An empty list counts as not started. Returns
+ * its id, or `undefined` when nothing should move (no lists, dated today or later, or started).
+ */
+export function listToMoveToToday(
+  lists: readonly ShoppingList[],
+  items: readonly Item[],
+  today: string,
+): string | undefined {
+  const current = getCurrentListId(lists);
+  if (current === undefined || current >= today) return undefined;
+  const started = items.some((item) => item.listId === current && item.checked);
+  return started ? undefined : current;
+}
+
+/**
+ * The path to show after a list moved from `fromId` to `toId`: the list's page and its shopping
+ * mode follow the list. Returns `undefined` for every other path, which stays as it is.
+ */
+export function pathAfterListMove(
+  pathname: string,
+  fromId: string,
+  toId: string,
+): string | undefined {
+  if (pathname === `/lists/${fromId}`) return `/lists/${toId}`;
+  if (pathname === `/lists/${fromId}/shop`) return `/lists/${toId}/shop`;
+  return undefined;
+}
