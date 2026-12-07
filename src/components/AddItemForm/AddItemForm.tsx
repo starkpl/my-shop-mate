@@ -55,7 +55,8 @@ export function AddItemForm({ onAdd, variant, placeholder, suggestFor }: AddItem
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (suggestions.length === 0) return;
+    // While an input method is composing text (e.g. a CJK keyboard), the arrows and Enter are its own.
+    if (event.nativeEvent.isComposing || suggestions.length === 0) return;
     const last = suggestions.length - 1;
     switch (event.key) {
       case 'ArrowDown':
