@@ -15,7 +15,7 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 ### D-02 — React + TypeScript + Vite (2026-12-04)
 
 **Decision:** React with strict TypeScript, built with Vite.
-**Why:** The owner is learning React (coming from advanced Angular + TypeScript). Vite is the standard React tooling.
+**Why:** A mainstream, well-supported stack. Vite is the standard React tooling.
 **Consequences:** Code should be idiomatic, modern React (function components, hooks) and follow good patterns without overengineering.
 
 ### D-03 — Mobile-first, no hover interactions (2026-12-04)
@@ -65,7 +65,7 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 ### D-11 — Plain CSS + CSS Modules (2026-12-04)
 
 **Decision:** No UI or component library; CSS Modules with CSS variables for theming.
-**Why:** The UI is tiny and meant to be minimal. This avoids dependencies and keeps the focus on learning React itself.
+**Why:** The UI is tiny and meant to be minimal. This avoids dependencies and keeps the code plain React and CSS.
 
 ### D-12 — Testing with Vitest + React Testing Library (2026-12-04)
 
@@ -98,14 +98,14 @@ Format: **Decision**, **Why**, and optionally **Consequences** / **Alternatives 
 ### D-17 — Dark theme by default, manual light/dark switch (2026-12-04)
 
 **Decision:** Two themes, dark and light. Dark is the default, regardless of `prefers-color-scheme`. The user switches under "Appearance" on the All lists screen. Themes are CSS variables keyed on `<html data-theme>`. The choice lives in a plain localStorage key read by an inline script before first paint, and React reads it via a small `useSyncExternalStore` hook in `src/data/theme.ts`.
-**Why:** The owner prefers dark and wants it as the default. Supporting both themes is a good learning exercise: design tokens, CSS variables, and syncing React with an external store. Setting the attribute before React loads avoids a flash of the wrong theme.
+**Why:** The owner prefers dark and wants it as the default. Supporting both themes keeps the styling disciplined: every colour goes through design tokens and CSS variables. Setting the attribute before React loads avoids a flash of the wrong theme.
 **Consequences:** This is the one persisted value that doesn't go through TanStack DB: the inline script has to read it before any JS bundle loads, and a TanStack DB collection's storage format isn't meant to be read by hand. It's still accessed only from `src/data/`. Every UI change has to be checked in both themes. This supersedes the earlier "respect `prefers-color-scheme`" guideline in architecture.md.
 **Alternatives considered:** Following `prefers-color-scheme` only: no code, but light for most people and no override. A third "System" option: easy to add later, not needed now. Storing the theme in a TanStack DB collection: consistent, but can't be read before React starts, so the wrong theme would flash.
 
 ### D-18 — AI code review in a separate session; the owner merges (2026-12-04)
 
 **Decision:** Each PR gets an AI self-check from the authoring agent (`/code-review medium --fix` inside `/work-issue`), then an independent AI review in a fresh session (`/code-review high <n> --comment`), then the owner's review. `/steward` addresses comments. High-risk slices (1, 8) may also get `/code-review ultra`, and slice 8 gets `/security-review`. The flow is described in [AGENTS.md](../AGENTS.md#code-review).
-**Why:** An agent reviewing its own work in the same context tends to agree with its own choices, so a fresh session finds more. Inline PR comments keep the AI and human review in one place. The owner's time goes to behaviour, scope and the React learning notes, rather than hunting bugs.
+**Why:** An agent reviewing its own work in the same context tends to agree with its own choices, so a fresh session finds more. Inline PR comments keep the AI and human review in one place. The owner's time goes to behaviour, scope and the React notes, rather than hunting bugs.
 **Consequences:** AI approval is never a merge requirement; only CI (once it exists) and the owner's merge gate `main`.
 **Alternatives considered:** An automatic review on every PR via a GitHub Action (`anthropics/claude-code-action`): needs an API key secret and costs money per run, so it's not worth it for 8 slices. Revisit if PRs arrive faster than the owner can review them.
 
