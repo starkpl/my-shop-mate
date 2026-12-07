@@ -21,7 +21,7 @@ Closes #
 
 ## React notes
 
-<!-- For the owner's learning: briefly explain any non-obvious React / TanStack pattern used. Delete if nothing notable. -->
+<!-- Briefly explain any non-obvious React / TanStack pattern used. Delete if nothing notable. -->
 
 ## Docs
 

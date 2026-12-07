@@ -98,7 +98,7 @@ A review by a **fresh subagent** that has none of your implementation context, s
    - Summary
    - How it was verified, including the acceptance-criteria checklist with every box filled in honestly
    - **Review:** how many findings the reviewer reported, and one line each: fixed (with the commit), rejected (with the reason), moved to a follow-up, or waiting for the owner's decision (see the comments)
-   - React notes: explain the React/TanStack patterns used, for an Angular developer learning React
+   - React notes: explain any non-obvious React/TanStack pattern used
    - Docs
    - Follow-ups
    - The PR attribution footer from your instructions

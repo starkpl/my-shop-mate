@@ -6,7 +6,7 @@ Instructions for coding agents (and humans) working in this repository.
 
 MyShopMate is a personal, offline-first, mobile-first grocery list app. It's frontend-only (React + TypeScript + Vite) with data in browser localStorage via TanStack DB, routing by TanStack Router, and offline support through a PWA service worker. It's deployed to GitHub Pages.
 
-The owner is an experienced Angular + TypeScript developer **learning React**. Write idiomatic, modern React that teaches good patterns. Keep it simple: no overengineering.
+Write idiomatic, modern React that shows good patterns. Keep it simple: no overengineering.
 
 ## Read before you start
 
@@ -45,7 +45,7 @@ npm run check       # lint + typecheck + format:check + test; must pass before y
 - One issue → one branch → one PR. Branch name: `issue/<number>-<short-slug>`, e.g. `issue/3-new-list`.
 - Keep the PR scoped to the issue. Note follow-up ideas in the PR description; don't implement them. Exception: small tooling or docs improvements found along the way (a script, a doc gap, a skill fix) go into the same PR and are listed in its summary, rather than a separate PR.
 - Commit messages: [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `test:`, `docs:`, `chore:`, `refactor:`, `ci:`).
-- The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner's learning; skip if nothing notable).
+- The PR description must include `Closes #<issue>`, a summary, how you verified the change, and a short **"React notes"** section explaining any non-obvious React or TanStack pattern you used (for the owner; skip if nothing notable).
 - Never push to `main` directly and never merge PRs. The owner reviews and merges. A branch ruleset on `main` enforces this: every change, including docs, lands through a PR with a green `check` job.
 
 ### Follow-ups and later slices
