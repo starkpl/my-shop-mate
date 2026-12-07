@@ -37,6 +37,7 @@ I keep my weekly grocery list in a notes app on my phone. During the week I add 
 - **R3 — Current list = newest.** The app opens on the current list. If no list exists yet, it shows an empty state with a "new list" action.
 - **R4 — Move between lists.** It's easy to move between the current list and previous lists (e.g. a history view listing all lists, newest first).
 - **R5 — Previous lists are editable.** For now, previous lists support every action the current list does. (Making them read-only may come later.)
+- **R17 — An unstarted list moves to today.** When the app starts or comes back to the front, if the current list's date is before today and none of its items is ticked, the list moves to today's date, with all its items in the same order. Ticking anything marks the trip as started, so the list keeps its date; if every tick is undone, it can move again. Previous lists never move. It isn't real-time: a list doesn't change date while the app is open across midnight. A link to the old date opens the moved list.
 
 ### Items
 
