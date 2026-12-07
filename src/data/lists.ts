@@ -134,6 +134,15 @@ export function useCurrentListId(): string | undefined {
   return getCurrentListId(data);
 }
 
+/**
+ * Whether the list with this id exists, kept up to date: it turns false when the list moves to
+ * today (R17), possibly from another tab.
+ */
+export function useListExists(id: string): boolean {
+  const { data } = useLiveQuery({ query: (q) => q.from({ list: listsCollection }) });
+  return data.some((list) => list.id === id);
+}
+
 /** Every list, newest first, with its item counts, for the history screen (R4). */
 export function useListSummaries(): ListSummary[] {
   const { data: lists } = useLiveQuery({ query: (q) => q.from({ list: listsCollection }) });
