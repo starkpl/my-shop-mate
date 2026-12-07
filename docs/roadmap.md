@@ -4,20 +4,21 @@ The app is built in **thin slices**. Each slice is a small, end-to-end, usable i
 
 Requirement ids (R*, N*) refer to [product.md](product.md).
 
-| #                                                       | Slice                                            | Covers                  | Status |
-| ------------------------------------------------------- | ------------------------------------------------ | ----------------------- | ------ |
-| [1](https://github.com/starkpl/my-shop-mate/issues/1)   | Project scaffold, CI and deploy                  | —                       | Done   |
-| [2](https://github.com/starkpl/my-shop-mate/issues/2)   | A single list: add, tick, delete (persisted)     | R3 (partly), R6, R7, R8 | Done   |
-| [3](https://github.com/starkpl/my-shop-mate/issues/3)   | Multiple lists and navigation                    | R1, R2, R3, R4, R5      | Done   |
-| [4](https://github.com/starkpl/my-shop-mate/issues/4)   | Copy item from a previous list                   | R9, R10                 | Done   |
-| [5](https://github.com/starkpl/my-shop-mate/issues/5)   | Shopping mode                                    | R11, R12                | Done   |
-| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done   |
-| [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done   |
-| [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | R16                     | Done   |
-| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Done   |
-| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done   |
-| [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done   |
-| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done   |
+| #                                                       | Slice                                            | Covers                  | Status      |
+| ------------------------------------------------------- | ------------------------------------------------ | ----------------------- | ----------- |
+| [1](https://github.com/starkpl/my-shop-mate/issues/1)   | Project scaffold, CI and deploy                  | —                       | Done        |
+| [2](https://github.com/starkpl/my-shop-mate/issues/2)   | A single list: add, tick, delete (persisted)     | R3 (partly), R6, R7, R8 | Done        |
+| [3](https://github.com/starkpl/my-shop-mate/issues/3)   | Multiple lists and navigation                    | R1, R2, R3, R4, R5      | Done        |
+| [4](https://github.com/starkpl/my-shop-mate/issues/4)   | Copy item from a previous list                   | R9, R10                 | Done        |
+| [5](https://github.com/starkpl/my-shop-mate/issues/5)   | Shopping mode                                    | R11, R12                | Done        |
+| [6](https://github.com/starkpl/my-shop-mate/issues/6)   | Light/dark theme switch                          | N5                      | Done        |
+| [7](https://github.com/starkpl/my-shop-mate/issues/7)   | Offline and installable (PWA)                    | N1, N2                  | Done        |
+| [8](https://github.com/starkpl/my-shop-mate/issues/8)   | Export / import JSON file                        | R16                     | Done        |
+| [9](https://github.com/starkpl/my-shop-mate/issues/14)  | Better desktop experience (sidebar with lists)   | R13                     | Done        |
+| [10](https://github.com/starkpl/my-shop-mate/issues/18) | Ticked items move to the bottom in shopping mode | R11                     | Done        |
+| [11](https://github.com/starkpl/my-shop-mate/issues/20) | Reorder items by dragging (normal view)          | R14                     | Done        |
+| [12](https://github.com/starkpl/my-shop-mate/issues/24) | Edit an item's name (long press, normal view)    | R15                     | Done        |
+| [13](https://github.com/starkpl/my-shop-mate/issues/33) | An unstarted current list moves to today's date  | R17                     | Not started |
 
 ---
 
@@ -138,6 +139,16 @@ Issue [#24](https://github.com/starkpl/my-shop-mate/issues/24). Independent of t
 - `renameItem` in `src/data/items.ts`; no data model change. Position and checked state are kept. Shopping mode is unchanged.
 
 **Done when:** I can fix a typo on any list without deleting the item and losing its place.
+
+## 13. An unstarted current list moves to today's date
+
+Issue [#33](https://github.com/starkpl/my-shop-mate/issues/33). Independent; it can run any time.
+
+- On start and when the app comes back to the front: if the current list is dated before today and has no ticked item, it moves to today (a new id, D-06), in one transaction across lists and items.
+- Old-date URLs (the list and its shopping mode) lead to the moved list. Silent: no message, no timer.
+- Pure decision helpers in `src/lib/lists.ts`; `moveCurrentListToToday()` in `src/data/lists.ts`. No data model change.
+
+**Done when:** a list I started days ago and haven't shopped from yet shows today's date when I open the app.
 
 ## Later (unscheduled)
 
